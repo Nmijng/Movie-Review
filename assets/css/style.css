@@ -1,0 +1,2237 @@
+/* ===================== GENERAL ===================== */
+:root {
+    --bg: #07131D;
+    --bg-2: #0C1E2E;
+    --accent: #E83E78;
+    --accent-glow: rgba(232, 62, 120, 0.35);
+    --text: #FFFFFF;
+    --text-2: #B0BCC4;
+    --muted: #6B7D8B;
+    --border: rgba(255, 255, 255, 0.1);
+    --card: #12263A;
+    --panel: #1A324B;
+    --yellow: #FFD700;
+    --radius: 12px;
+    --shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    margin: 0;
+    line-height: 1.6;
+    opacity: 1;
+    transition: opacity 0.22s ease;
+}
+body.page-ready { opacity: 1; }
+body.page-leaving { opacity: 0; }
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+/* ===================== HEADER ===================== */
+.site-header {
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 70px;
+}
+
+.nav-left { display: flex; align-items: center; }
+.logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); }
+.logo-img { height: 40px; width: auto; }
+.logo-text { font-size: 24px; font-weight: 800; letter-spacing: -1px; }
+.logo-text em { color: var(--accent); font-style: normal; }
+
+.nav-menu { display: flex; list-style: none; gap: 24px; margin: 0; padding: 0; }
+.nav-menu a { position: relative; text-decoration: none; color: var(--text-2); font-weight: 600; transition: color 0.2s; font-size: 15px; padding: 24px 0 20px; }
+.nav-menu a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 14px; height: 2px; border-radius: 2px; background: var(--accent); transform: scaleX(0); transform-origin: center; transition: transform 0.2s ease; }
+.nav-menu a:hover, .nav-menu a.active { color: var(--accent); }
+.nav-menu a:hover::after, .nav-menu a.active::after { transform: scaleX(1); }
+
+.nav-right { display: flex; align-items: center; gap: 16px; }
+.nav-search { position: relative; display: flex; align-items: center; }
+.nav-search input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px 8px 36px;
+    border-radius: 20px;
+    font-size: 14px;
+    width: 200px;
+    transition: border-color 0.2s;
+}
+.nav-search input:focus { outline: none; border-color: var(--accent); }
+.nav-search-btn {
+    position: absolute;
+    left: 10px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.nav-user { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: inherit; text-decoration: none; }
+.nav-user:hover { color: var(--accent); text-decoration: none; }
+.nav-user-avatar {
+    width: 32px;
+    height: 32px;
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+}
+
+.nav-toggle { display: none; background: none; border: none; cursor: pointer; }
+
+/* ===================== GENRE DROPDOWN (NAV) ===================== */
+.nav-genres-item { position: relative; display: block; }
+.nav-genres-btn { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; padding: 0; font: inherit; color: var(--text-2); font-weight: 600; font-size: 15px; cursor: pointer; transition: color 0.2s; }
+.nav-genres-btn i { font-size: 10px; color: var(--muted); transition: transform 0.2s ease; }
+.nav-genres-btn:hover, .nav-genres-item.open .nav-genres-btn { color: var(--accent); }
+.nav-genres-item.open .nav-genres-btn i { transform: rotate(180deg); }
+.nav-genres-menu { display: none; position: absolute; top: calc(100% + 8px); left: 0; min-width: 180px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; margin: 0; list-style: none; box-shadow: var(--shadow); z-index: 1200; }
+.nav-genres-item.open .nav-genres-menu { display: block; }
+.nav-genres-menu a { display: block; position: static; padding: 10px 12px; border-radius: 8px; color: var(--text-2); text-decoration: none; font-size: 14px; font-weight: 600; }
+.nav-genres-menu a::after { content: none; }
+.nav-genres-menu a:hover, .nav-genres-menu a.active { background: var(--panel); color: var(--accent); }
+@media (max-width: 768px) {
+    .nav-genres-item { position: static; }
+    .nav-genres-menu { position: static; top: auto; left: auto; min-width: 0; box-shadow: none; background: var(--bg); border: 1px solid var(--border); }
+}
+
+/* ===================== BUTTONS ===================== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s;
+    cursor: pointer;
+    border: none;
+    font-size: 14px;
+}
+.btn-primary {
+    background: linear-gradient(135deg, var(--accent), #ff5288);
+    color: white;
+    box-shadow: 0 4px 15px var(--accent-glow);
+}
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(232, 62, 120, 0.5);
+    opacity: 1;
+}
+.btn-dark {
+    background: var(--card);
+    color: white;
+    border: 1px solid var(--border);
+}
+.btn-dark:hover {
+    background: var(--panel);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+.btn-ghost { background: transparent; color: var(--text-2); border: 1px solid var(--border); }
+.btn-ghost:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+.btn-sm { padding: 6px 12px; font-size: 13px; }
+
+/* ===================== CINEMATIC DETAIL ===================== */
+.cinematic-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 60px 0;
+    text-align: left;
+    background: var(--bg-2);
+    color: var(--text);
+    min-height: 480px;
+    display: flex;
+    align-items: center;
+}
+.cinematic-hero::before {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    /* The movie poster fills and softly blurs the entire detail banner. */
+    inset: -18px;
+    background: var(--game-bg, none) center / cover no-repeat;
+    filter: blur(12px) brightness(0.46) saturate(1.05);
+    transform: scale(1.04);
+    opacity: 0.95;
+}
+.cinematic-hero-backdrop { position: absolute; z-index: 0; inset: -18px; width: calc(100% + 36px); height: calc(100% + 36px); object-fit: cover; filter: blur(13px) brightness(.44) saturate(1.12); transform: scale(1.04); opacity: .98; }
+.cinematic-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgba(7,19,29,1) 0%, rgba(7,19,29,0.7) 50%, rgba(7,19,29,0.3) 100%),
+                linear-gradient(to bottom, rgba(7,19,29,0) 0%, rgba(7,19,29,0.8) 80%, rgba(7,19,29,1) 100%);
+    z-index: 1;
+}
+.cinematic-hero-wrapper {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    padding: 20px 0;
+}
+.overview-poster {
+    width: 240px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    transition: transform 0.3s ease;
+}
+.overview-poster:hover {
+    transform: scale(1.03);
+}
+.overview-poster img {
+    width: 100%;
+    display: block;
+    aspect-ratio: 2/3;
+    object-fit: cover;
+}
+.cinematic-hero-left {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+.hero-status-badge {
+    background: rgba(232, 62, 120, 0.2);
+    border: 1px solid var(--accent);
+    color: #ff85b0;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    width: fit-content;
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+}
+.cinematic-hero-title {
+    font-size: 48px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    margin: 0 0 10px;
+    line-height: 1.15;
+}
+.cinematic-hero-basic-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-2);
+    font-size: 16px;
+    font-weight: 500;
+}
+.info-sep { color: var(--muted); }
+.cinematic-hero-rating-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin: 8px 0 20px;
+}
+.rating-score {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--yellow);
+}
+.rating-count {
+    color: var(--text-2);
+    font-size: 14px;
+}
+.rating-age { display: flex; align-items: center; gap: 6px; }
+.age-badge { background: var(--accent); color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 800; }
+.age-text { color: var(--text-2); font-size: 12px; }
+.cinematic-hero-tagline {
+    font-style: italic;
+    color: var(--text-2);
+    font-size: 16px;
+    margin: 0 0 16px;
+    opacity: 0.9;
+}
+.cinematic-hero-description {
+    color: var(--text-2);
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+    max-width: 700px;
+}
+.cinematic-hero-actions {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 0;
+}
+.favorite-form { margin: 0; }
+.btn-cinematic { padding: 11px 22px; font-size: 14px; gap: 8px; }
+
+.cinematic-hero-overview {
+    margin-top: 20px;
+}
+.overview-layout {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+}
+.overview-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.overview-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 1px;
+}
+.overview-content {
+    color: var(--text-2);
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0;
+}
+.cinematic-hero-additional {
+    display: flex;
+    gap: 24px;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+}
+.add-item { display: flex; flex-direction: column; gap: 4px; }
+.add-label { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.add-value { font-size: 14px; color: var(--text); font-weight: 600; }
+
+.cinematic-hero-right {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.trailer-play-btn {
+    width: 80px;
+    height: 80px;
+    background: rgba(232, 62, 120, 0.2);
+    border: 3px solid var(--accent);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+}
+.trailer-play-btn:hover {
+    background: var(--accent);
+    transform: scale(1.1);
+    box-shadow: 0 0 30px var(--accent);
+}
+.play-icon {
+    width: 0;
+    height: 0;
+    border-top: 12px solid transparent;
+    border-bottom: 12px solid transparent;
+    border-left: 20px solid white;
+    margin-left: 5px;
+}
+
+.trailer-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.9);
+    z-index: 3000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+}
+.trailer-modal-content {
+    position: relative;
+    width: 100%;
+    max-width: 1000px;
+    aspect-ratio: 16/9;
+}
+.close-trailer {
+    position: absolute;
+    top: -40px;
+    right: 0;
+    color: white;
+    font-size: 30px;
+    cursor: pointer;
+}
+.video-container { width: 100%; height: 100%; }
+.video-container iframe { width: 100%; height: 100%; border-radius: 12px; }
+
+.cinematic-detail { padding: 60px 0; }
+.section-title { font-size: 32px; font-weight: 800; margin-bottom: 16px; letter-spacing: -0.5px; }
+
+/* ===================== MOVIE GRID & CARDS ===================== */
+.game-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.game-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
+.game-card:hover { transform: translateY(-6px); border-color: rgba(232, 62, 120, 0.4); box-shadow: 0 18px 40px rgba(0,0,0,0.45); }
+.game-card-link { display: block; text-decoration: none; color: inherit; }
+.game-card-cover { position: relative; aspect-ratio: 2 / 3; background: var(--panel); overflow: hidden; }
+.game-card-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.game-rating-badge { position: absolute; top: 12px; right: 12px; background: var(--yellow); color: #000; font-weight: 800; font-size: 13px; padding: 4px 10px; border-radius: 6px; z-index: 2; }
+.game-card-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,19,29,0) 30%, rgba(7,19,29,0.92) 100%); display: flex; align-items: flex-end; justify-content: center; padding: 16px; opacity: 0; transition: opacity 0.2s; }
+.game-card:hover .game-card-overlay { opacity: 1; }
+.game-card-view { background: var(--accent); color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+.game-card-info { padding: 16px; }
+.game-card-title { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: var(--text); }
+.game-card-meta { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px; align-items: flex-start; }
+.genre-tag { display: inline-flex; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--text); background: var(--panel); border: 1px solid var(--border); }
+
+/* ===================== REVIEWS ===================== */
+.reviews-section { margin-top: 60px; }
+.reviews-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; gap: 24px; }
+.reviews-actions { display: flex; gap: 16px; align-items: center; }
+.select { background: var(--bg-2); color: var(--text); border: 1px solid var(--border); padding: 8px 16px; border-radius: 8px; font-size: 14px; }
+.reviews-list { display: flex; flex-direction: column; gap: 24px; }
+.review-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; transition: border-color 0.2s; }
+.review-header { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+.review-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
+.review-user { font-weight: 700; font-size: 15px; }
+.review-date { color: var(--muted); font-size: 12px; }
+.review-stars { color: var(--yellow); letter-spacing: 2px; font-size: 14px; }
+.review-title { margin: 0 0 10px; font-size: 19px; }
+.review-content { color: var(--text-2); font-size: 14px; white-space: pre-line; }
+
+/* ===================== FOOTER ===================== */
+.site-footer { background: var(--bg-2); border-top: 1px solid var(--border); padding: 56px 0 28px; margin-top: 40px; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; }
+.footer-bottom { border-top: 1px solid var(--border); margin-top: 44px; padding-top: 22px; }
+.footer-bottom .container { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width: 992px) {
+    .cinematic-hero-wrapper {
+        flex-direction: column;
+        text-align: center;
+        padding: 56px 0;
+    }
+    .cinematic-hero-left { align-items: center; margin: 0 auto; }
+    .cinematic-hero-actions { justify-content: center; }
+    .overview-layout { flex-direction: column; align-items: center; text-align: center; }
+    .cinematic-hero-right { display: none; }
+    .game-grid { grid-template-columns: repeat(3, 1fr); }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* A single compact card system keeps every movie collection at six cards on desktop. */
+.game-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+.game-card { border-radius: 10px; }
+.game-card-info { padding: 10px; }
+.game-card-title { font-size: 14px; line-height: 1.3; min-height: 36px; }
+.game-card-meta { font-size: 11px; margin-bottom: 6px; }
+.game-card-reviews { font-size: 12px; }
+.game-card-stars { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--yellow); margin-bottom: 6px; }
+.game-card-stars .star-full { color: var(--yellow); font-size: 13px; }
+.game-card-stars .rating-val { color: var(--text); font-weight: 700; }
+.game-rating-badge { top: 8px; right: 8px; padding: 3px 7px; font-size: 11px; }
+.game-age-badge { background: var(--accent); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 4px; letter-spacing: .5px; text-transform: uppercase; }
+
+/* Restored Home banner: media stays inside the hero instead of appearing as a page element. */
+.home-video-hero { position: relative; isolation: isolate; width: 100%; min-height: calc(100vh - 70px); display: flex; align-items: center; overflow: hidden; background: #07131d; }
+.home-video-hero:not(.has-video) { background: var(--bg-2) var(--home-hero-poster) center / cover no-repeat; }
+.home-video-hero:not(.has-video)::before { content: ''; position: absolute; z-index: -2; inset: -18px; background: var(--home-hero-poster) center / cover no-repeat; filter: blur(10px) brightness(.43); transform: scale(1.05); }
+.home-video-hero-youtube, .home-video-hero-media {
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    left: 50%;
+    /* Tăng kích thước lên một chút (ví dụ 120%) để đẩy các nút UI của Youtube ra khỏi mép màn hình */
+    width: 220vw;
+    height: 220vh;
+    min-width: 220vw;
+    min-height: 220vh;
+    transform: translate(-50%, -50%);
+    border: 0;
+    object-fit: cover;
+    opacity: .88;
+    pointer-events: none; /* Đảm bảo đã có thuộc tính này */
+}
+.home-video-hero-overlay { position: absolute; z-index: 0; inset: 0; background: linear-gradient(90deg, rgba(7,19,29,.85) 0%, rgba(7,19,29,.58) 45%, rgba(7,19,29,.20) 100%), linear-gradient(0deg, rgba(7,19,29,.65) 0%, transparent 40%); }
+.home-video-hero-content { position: relative; z-index: 1; max-width: 700px; padding-top: 76px; padding-bottom: 76px; }
+.home-video-hero-kicker { display: inline-flex; padding: 5px 11px; border-radius: 99px; background: rgba(232,62,120,.17); border: 1px solid rgba(232,62,120,.5); color: #fff; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+.home-video-hero-title { margin: 13px 0 10px; font-size: clamp(42px, 5vw, 68px); line-height: 1.05; letter-spacing: -2px; }
+.home-video-hero-meta { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 17px; color: var(--text-2); font-weight: 700; }
+.home-video-hero-rating { color: var(--yellow); }
+.home-video-hero-description { max-width: 660px; margin: 0 0 24px; color: var(--text-2); font-size: 17px; }
+.home-video-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.home-video-hero-note { color: var(--text-2); font-size: 13px; }
+
+/* Home benefits return to their original three-up layout. */
+.feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.feature-card { padding: 28px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+.feature-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: rgba(232,62,120,.16); font-size: 23px; }
+.feature-card h3 { margin: 16px 0 7px; font-size: 18px; }
+.feature-card p { margin: 0; color: var(--text-2); font-size: 14px; }
+/* Discover's popular row uses the same six-column footprint as the shared card. */
+.featured-cinema-card { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+.featured-cinema-poster { position: relative; aspect-ratio: 2 / 3; overflow: hidden; background: var(--panel); }
+.featured-cinema-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.featured-cinema-info { padding: 10px; }
+.featured-cinema-info h3 { margin: 0; font-size: 14px; line-height: 1.3; min-height: 36px; }
+.featured-cinema-info p { margin: 3px 0 0; font-size: 12px; color: var(--text-2); }
+.featured-cinema-poster .featured-age, .featured-cinema-poster .featured-number, .featured-cinema-poster .featured-play { position: absolute; }
+.featured-cinema-poster .featured-age { top: 8px; left: 8px; padding: 2px 6px; border-radius: 4px; background: var(--accent); font-size: 10px; font-weight: 800; }
+.featured-cinema-poster .featured-number { right: 8px; bottom: 4px; color: #fff; font-size: 38px; font-weight: 900; line-height: 1; text-shadow: 0 2px 8px rgba(0,0,0,.95), 0 0 4px #000; letter-spacing: -1.5px; }
+.featured-cinema-poster .featured-play { inset: 0; display: grid; place-items: center; font-size: 28px; color: #fff; opacity: 0; background: rgba(0,0,0,.35); transition: opacity .2s; }
+.featured-cinema-card:hover .featured-play { opacity: 1; }
+
+/* Movie list and genre-filter pages. The header search is the only text search. */
+.page-hero { padding: 72px max(24px, calc((100% - 1200px) / 2)); background: radial-gradient(circle at 70% 10%, rgba(232,62,120,.20), transparent 35%), var(--bg-2); border-bottom: 1px solid var(--border); }
+.page-hero-title { margin: 0; font-size: clamp(36px, 5vw, 58px); letter-spacing: -1.5px; }
+.page-hero-sub { max-width: 650px; margin: 10px 0 24px; color: var(--text-2); font-size: 17px; }
+.hero-stats { display: flex; gap: 34px; }
+.hero-stat { display: flex; flex-direction: column; }
+.hero-stat-num { color: var(--accent); font-size: 22px; font-weight: 800; }
+.hero-stat-label { color: var(--text-2); font-size: 13px; }
+.toolbar { max-width: 1200px; margin: 28px auto 0; padding: 0 24px; }
+.toolbar-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+.toolbar .select { min-width: 164px; background: var(--bg-2); }
+.view-toggle { display: none; }
+.filter-submit { margin-left: auto; }
+
+/* Discover matches the five-poster popular-film carousel reference. */
+.featured-cinema { position: relative; padding: 0 52px 28px; overflow: hidden; background: linear-gradient(180deg, transparent 48%, rgba(100,0,0,.5)), #050708; }
+.featured-cinema-track { display: flex; gap: 28px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 22px 0 0; }
+.featured-cinema-track::-webkit-scrollbar { display: none; }
+.featured-cinema-card { flex: 0 0 calc((100% - 112px) / 5); min-width: 0; border: 0; border-radius: 8px; background: transparent; scroll-snap-align: start; }
+.featured-cinema-poster { border: 1px solid rgba(255,255,255,.45); border-radius: 8px; }
+.featured-cinema-info { padding: 8px 0; }
+.featured-cinema-info h3 { color: #fff; min-height: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.featured-cinema-info p { color: rgba(255,255,255,.78); font-size: 13px; }
+.featured-rating { color: var(--yellow) !important; font-weight: 800; }
+.carousel-arrow { position: absolute; z-index: 2; top: 42%; width: 52px; height: 52px; border: 0; border-radius: 50%; background: #fff; color: #111; font-size: 34px; line-height: 1; cursor: pointer; }
+.carousel-prev { left: -8px; }.carousel-next { right: -8px; }
+
+.section-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; }
+.section-head .section-title { margin-bottom: 0; }
+.cast-section, .related-section { margin: 0 0 56px; }
+.cast-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.cast-card { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+.cast-card img { width: 54px; height: 54px; flex: 0 0 54px; border-radius: 50%; object-fit: cover; background: var(--panel); }
+.cast-card h3 { margin: 0; font-size: 14px; line-height: 1.25; }
+.cast-card p { margin: 3px 0 0; color: var(--text-2); font-size: 12px; }
+
+.review-summary { display: grid; grid-template-columns: 32% 1fr; gap: 32px; align-items: center; padding: 26px 30px; margin-bottom: 34px; border: 1px solid var(--border); border-radius: 20px; background: linear-gradient(105deg, rgba(232,62,120,.10), rgba(18,38,58,.9)); }
+.review-summary-score { display: flex; flex-direction: column; align-items: flex-start; border-right: 1px solid var(--border); }
+.review-summary-score strong { font-size: 54px; line-height: .95; letter-spacing: -2px; }
+.summary-star { color: var(--yellow); font-size: 32px; margin: -38px 0 5px 112px; }
+.review-summary-score b { font-size: 20px; }
+.review-summary-score small { color: var(--text-2); margin-top: 4px; }
+.review-summary-bars { display: grid; gap: 8px; }
+.rating-bar-row { display: grid; grid-template-columns: 58px 1fr 44px; gap: 12px; align-items: center; font-size: 14px; }
+.rating-bar { height: 10px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,.10); }
+.rating-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), #ff66b4); }
+.rating-bar-row b { text-align: right; }
+.reviews-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.review-card { padding: 20px; min-width: 0; }
+.review-header { align-items: flex-start; }
+.review-header-right { margin-left: auto; text-align: right; }
+.review-status { display: block; color: var(--accent); font-size: 12px; }
+.review-title { font-size: 16px; }
+.review-content, .review-content-short, .review-content-full { color: var(--text-2); font-size: 14px; }
+.review-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+.review-actions .btn { padding: 5px 8px; font-size: 11px; }
+.review-actions [data-review-like].is-liked { color: #fff; border-color: var(--accent); background: var(--accent); }
+.review-like-form { margin: 0; }.review-like-persistent.is-liked { color: #fff; border-color: var(--accent); background: var(--accent); }.review-card[data-review-id]:not([data-review-id="0"]) [data-review-like] { display: none; }
+.review-comment-form { display:flex;gap:6px;width:100%;margin-top:5px; }.review-comment-form input { min-width:0;flex:1;background:var(--bg-2);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:5px 8px;font:inherit;font-size:11px; }
+.account-favorites { margin: 0 0 44px; }
+.account-empty { color: var(--text-2); margin: -6px 0 24px; }
+.reviews-list .review-card:nth-child(n+4) { display: none; }
+.reviews-list .review-card.is-revealed { display: block; }
+.review-show-more { display: block; margin: 22px auto 0; }
+.review-pagination { display: flex; justify-content: center; gap: 8px; margin: 22px 0 8px; }
+.page-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 8px; color: var(--text); text-decoration: none; background: var(--card); }
+.page-btn.active { background: var(--accent); border-color: var(--accent); }
+
+/* Persistent review form */
+.review-form-section { max-width: 760px; margin: 58px auto 80px; padding: 34px; border: 1px solid var(--border); border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
+.review-form-section .section-title { margin-top: 0; }
+.review-form { display: grid; gap: 20px; }
+.form-group { display: grid; gap: 8px; }
+.form-group label { font-size: 14px; font-weight: 800; color: var(--text); }
+.form-group input[type="text"], .form-group textarea, .form-group select { box-sizing: border-box; width: 100%; border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; color: var(--text); background: var(--bg-2); font: inherit; }
+.form-group textarea { min-height: 150px; resize: vertical; }
+.star-rating-input { display: flex; gap: 8px; }
+.star-btn { width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 9px; color: var(--muted); background: var(--bg-2); cursor: pointer; font-size: 22px; }
+.star-btn:hover, .star-btn.selected { color: #181000; background: var(--yellow); border-color: var(--yellow); }
+.checkbox-group label { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; }
+.form-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Footer */
+.site-footer { margin-top: 70px; background: #091d2d; }
+.footer-grid { padding-top: 8px; }
+.footer-col { display: flex; flex-direction: column; gap: 8px; }
+.footer-col h4 { margin: 0 0 4px; font-size: 15px; }
+.footer-col a, .footer-desc { color: var(--text-2); font-size: 14px; text-decoration: none; }
+.footer-col a:hover { color: var(--accent); }
+.footer-desc { max-width: 320px; line-height: 1.55; }
+
+@media (max-width: 992px) {
+    .game-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cast-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .reviews-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+    .game-grid, .cast-grid, .reviews-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .review-summary { grid-template-columns: 1fr; gap: 20px; padding: 22px; }
+    .review-summary-score { border-right: 0; border-bottom: 1px solid var(--border); padding-bottom: 18px; }
+    .cinematic-detail { padding: 38px 0; }
+    .home-video-hero { min-height: 500px; }
+    .home-video-hero-content { padding-top: 60px; padding-bottom: 60px; }
+    .feature-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 16px; }.filter-submit { margin-left: 0; }.toolbar .select { min-width: 140px; }
+    .featured-cinema { padding-left: 42px; padding-right: 42px; }.featured-cinema-card { flex-basis: calc((100% - 14px) / 2); }.carousel-arrow { width: 38px; height: 38px; font-size: 25px; }
+}
+@media (max-width: 768px) {
+    .game-grid { grid-template-columns: repeat(2, 1fr); }
+    .footer-grid { grid-template-columns: 1fr; }
+}
+
+/* Account: premium community profile */
+.profile-hero { position:relative; min-height:310px; display:flex; align-items:flex-end; background:var(--profile-bg) center 35% / cover; isolation:isolate; }
+.profile-hero-shade { position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(6,8,14,.94),rgba(13,9,26,.64),rgba(6,8,14,.88)),linear-gradient(0deg,var(--bg),transparent 65%); }
+.profile-hero-inner { width:100%; display:flex; align-items:center; gap:22px; padding-bottom:38px; }.profile-avatar { width:96px;height:96px;border-radius:50%;display:grid;place-items:center;flex:0 0 96px;background:linear-gradient(135deg,#8b5cf6,#ec4899);border:3px solid rgba(255,255,255,.8);font-size:38px;font-weight:900;box-shadow:0 12px 40px #000; }.profile-identity { flex:1; }.profile-identity h1 { margin:0;font-size:34px; }.profile-identity h1 i { color:#a78bfa;font-size:18px; }.profile-identity p,.profile-identity small { color:var(--text-2);margin:5px 0; }.profile-page { padding:28px 24px 80px; }.profile-edit-form { display:grid;gap:12px;max-width:720px;margin:0 auto 24px;padding:20px;background:var(--card);border:1px solid var(--border);border-radius:14px; }.profile-edit-form label { display:grid;gap:6px;font-weight:700; }.profile-edit-form input,.profile-edit-form textarea { box-sizing:border-box;width:100%;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:10px;color:var(--text);font:inherit; }.profile-edit-form textarea{min-height:90px}.profile-stats { display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px; }.profile-stats div,.profile-card { background:linear-gradient(145deg,rgba(31,27,49,.95),rgba(13,20,32,.98));border:1px solid rgba(167,139,250,.2);border-radius:14px; }.profile-stats div { padding:18px;text-align:center; }.profile-stats b { display:block;color:#fbbf24;font-size:27px; }.profile-stats span { color:var(--text-2);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em; }.profile-tabs { display:flex;gap:8px;overflow:auto;padding-bottom:14px;border-bottom:1px solid var(--border); }.profile-tabs button,.profile-card-head button { cursor:pointer;border:0;background:transparent;color:var(--text-2);font:inherit;font-weight:700;padding:9px 12px;white-space:nowrap; }.profile-tabs button.active { color:#fff;background:#6d28d9;border-radius:8px; }.profile-panel { display:none;padding-top:24px; }.profile-panel.active { display:block; }.profile-columns { display:grid;grid-template-columns:minmax(240px,.75fr) minmax(0,1.5fr);gap:20px; }.profile-columns aside,.profile-columns main { display:grid;align-content:start;gap:20px; }.profile-card { padding:20px; }.profile-card h2 { margin:0 0 13px;font-size:19px; }.profile-card p { color:var(--text-2); }.profile-card-head { display:flex;justify-content:space-between;align-items:center; }.profile-card-head button { color:#c4b5fd;padding:0; }.genre-tags { display:flex;flex-wrap:wrap;gap:7px; }.genre-tags span { background:rgba(139,92,246,.18);border:1px solid rgba(167,139,250,.35);color:#ddd6fe;border-radius:999px;padding:4px 9px;font-size:12px; }.mini-posters { display:grid;grid-template-columns:repeat(3,1fr);gap:7px; }.mini-posters img { width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:7px; }.profile-review { padding:14px 0;border-top:1px solid var(--border); }.profile-review:first-of-type{border-top:0}.profile-review strong { display:block; }.profile-review p { margin:5px 0; }.profile-review a,.activity-list a { color:#c4b5fd;text-decoration:none; }.gold { color:#fbbf24;float:right; }.activity-list p { border-left:2px solid #7c3aed;padding-left:12px; }.activity-list i { color:#f472b6;margin-right:7px; }.activity-list small { color:var(--muted);margin-left:7px; }.muted { color:var(--muted)!important; }.wide { min-height:200px; }.profile-movie-grid { display:grid;grid-template-columns:repeat(6,1fr);gap:14px; }.profile-movie-grid article { display:grid;gap:7px; }.profile-movie-grid a { color:var(--text);text-decoration:none; }.profile-movie-grid img { width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px; }.profile-movie-grid b { display:block;font-size:13px;padding-top:5px; }.rating-history p { display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:10px 0;margin:0; }
+@media(max-width:760px){.profile-hero-inner{align-items:flex-start;flex-wrap:wrap}.profile-hero-inner>.btn{margin-left:118px;margin-top:-55px}.profile-stats{grid-template-columns:repeat(2,1fr)}.profile-columns{grid-template-columns:1fr}.profile-movie-grid{grid-template-columns:repeat(3,1fr)}.profile-hero{min-height:330px}}
+
+/* ===================== AUTHENTICATION (LOGIN / REGISTER) ===================== */
+.auth-container {
+    min-height: calc(100vh - 200px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 24px;
+    background: radial-gradient(circle at 50% 30%, rgba(232, 62, 120, 0.08), transparent 70%), var(--bg);
+    box-sizing: border-box;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    background: linear-gradient(145deg, rgba(18, 38, 58, 0.95), rgba(12, 30, 46, 0.98));
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 38px 34px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6), 0 0 25px rgba(232, 62, 120, 0.08);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-sizing: border-box;
+}
+
+.auth-title {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 800;
+    text-align: center;
+    color: var(--text);
+    letter-spacing: -0.5px;
+}
+
+.auth-sub {
+    margin: 0 0 24px;
+    font-size: 14px;
+    color: var(--text-2);
+    text-align: center;
+    line-height: 1.5;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.auth-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.auth-form .form-group label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.auth-form .form-group input {
+    box-sizing: border-box;
+    width: 100%;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    color: var(--text);
+    font-size: 15px;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    outline: none;
+}
+
+.auth-form .form-group input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(232, 62, 120, 0.2);
+    background: #0f2437;
+}
+
+.auth-form .form-group input::placeholder {
+    color: var(--muted);
+}
+
+.btn-block {
+    width: 100%;
+    padding: 13px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.auth-switch {
+    margin: 22px 0 0;
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-2);
+}
+
+.auth-switch a {
+    color: var(--accent);
+    font-weight: 700;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.auth-switch a:hover {
+    text-decoration: underline;
+    color: #ff5288;
+}
+
+.auth-demo-hint {
+    margin-top: 22px;
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px dashed rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--text-2);
+    line-height: 1.7;
+}
+
+.auth-demo-hint strong {
+    color: var(--yellow);
+    display: block;
+    margin-bottom: 5px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.auth-demo-hint code {
+    background: rgba(0, 0, 0, 0.45);
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 12px;
+    font-family: Consolas, monospace;
+}
+
+/* ===================== ALERTS ===================== */
+.alert {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.alert.error {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+}
+
+.alert.error strong {
+    color: #ef4444;
+}
+
+.alert.success {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #6ee7b7;
+}
+
+.alert.success strong {
+    color: #10b981;
+}
+
+/* ==========================================================================
+   DISCOVER PAGE & NETFLIX TOP 10 LEADERBOARD & CINEMA GENRES
+   ========================================================================== */
+
+/* 1. Discover Hero Banner */
+.discover-hero {
+    position: relative;
+    padding: 60px 0 45px;
+    background: radial-gradient(circle at 50% 0%, rgba(232, 62, 120, 0.12), transparent 70%),
+                radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.1), transparent 60%),
+                var(--bg);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+}
+.discover-hero-backdrop {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 32px 32px;
+    opacity: 0.4;
+    pointer-events: none;
+}
+.discover-hero-inner {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    max-width: 900px;
+    margin: 0 auto;
+}
+.discover-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(232, 62, 120, 0.12);
+    border: 1px solid rgba(232, 62, 120, 0.35);
+    color: #ff5288;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+.discover-pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    animation: pulseGlow 1.8s infinite;
+}
+@keyframes pulseGlow {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.5; }
+}
+.discover-hero-title {
+    font-size: 44px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: -1.2px;
+    line-height: 1.15;
+    margin: 0 0 14px;
+    background: linear-gradient(180deg, #ffffff 40%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.discover-hero-desc {
+    font-size: 16px;
+    color: var(--text-2);
+    max-width: 680px;
+    margin: 0 auto 30px;
+    line-height: 1.6;
+}
+
+/* Discover Quick Navigation Pills */
+.discover-quick-nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.quick-nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+.quick-nav-pill:hover {
+    background: var(--panel);
+    border-color: rgba(255, 255, 255, 0.3);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+.qpill-icon {
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+}
+.qpill-icon.red { color: var(--accent); }
+.qpill-icon.purple { color: #a855f7; }
+.qpill-icon.cyan { color: #06b6d4; }
+.qpill-icon.amber { color: #f59e0b; }
+.qpill-badge {
+    background: var(--accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.qpill-count {
+    background: rgba(168, 85, 247, 0.2);
+    border: 1px solid rgba(168, 85, 247, 0.4);
+    color: #d8b4fe;
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 999px;
+}
+
+/* ==========================================================================
+   2. NETFLIX-STYLE TOP 10 SECTION & CAROUSEL
+   ========================================================================== */
+.netflix-top10-section {
+    position: relative;
+    padding: 40px 0 55px;
+    background: linear-gradient(180deg, rgba(232, 62, 120, 0.06) 0%, rgba(11, 15, 25, 0) 100%), var(--bg);
+    overflow: hidden;
+}
+.netflix-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.netflix-header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+/* Netflix TOP 10 Shield / Emblem Badge */
+.netflix-top10-badge-large {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 52px;
+    background: linear-gradient(135deg, var(--accent) 0%, #c2185b 100%);
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(232, 62, 120, 0.45);
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.netflix-top10-badge-large .badge-top {
+    font-size: 10px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 0.5px;
+    line-height: 1;
+}
+.netflix-top10-badge-large .badge-ten {
+    font-size: 20px;
+    font-weight: 900;
+    color: #fff;
+    line-height: 1;
+    font-family: 'Impact', 'Bebas Neue', sans-serif;
+}
+.netflix-section-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: #fff;
+    margin: 0 0 4px;
+    letter-spacing: -0.5px;
+}
+.netflix-section-sub {
+    font-size: 13px;
+    color: var(--text-2);
+    margin: 0;
+}
+.text-netflix {
+    color: var(--accent);
+}
+
+/* Netflix Carousel */
+.netflix-carousel-container {
+    position: relative;
+    padding: 10px 0 20px;
+}
+.netflix-carousel-track {
+    display: flex;
+    gap: 24px;
+    overflow-x: auto;
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding: 14px 4px 20px;
+}
+.netflix-carousel-track::-webkit-scrollbar {
+    display: none;
+}
+
+/* Netflix Top 10 Card */
+.netflix-top10-card {
+    flex: 0 0 calc((100% - 72px) / 4);
+    min-width: 250px;
+    max-width: 320px;
+    display: flex;
+    align-items: flex-end;
+    position: relative;
+    scroll-snap-align: none;
+    transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
+.netflix-top10-card:hover {
+    transform: translateY(-6px);
+}
+
+/* Giant Netflix Outline Rank Number */
+.netflix-rank-number-box {
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 1;
+    margin-right: -24px;
+    margin-bottom: 24px;
+    user-select: none;
+    pointer-events: none;
+}
+.netflix-rank-number {
+    display: block;
+    font-family: 'Impact', 'Bebas Neue', 'Arial Black', sans-serif;
+    font-size: 160px;
+    font-weight: 900;
+    line-height: 0.76;
+    color: #0b0f19;
+    -webkit-text-stroke: 4.5px #4b5563;
+    text-shadow: 0 6px 20px rgba(0, 0, 0, 0.95);
+    letter-spacing: -10px;
+    transition: all 0.3s ease;
+}
+.netflix-rank-number[data-num="10"] {
+    letter-spacing: -18px;
+    font-size: 140px;
+}
+.netflix-top10-card:hover .netflix-rank-number {
+    -webkit-text-stroke-color: var(--accent);
+    color: #111827;
+    filter: drop-shadow(0 0 16px rgba(232, 62, 120, 0.55));
+}
+
+/* Poster Box */
+.netflix-poster-box {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    z-index: 2;
+}
+.netflix-poster-link {
+    display: block;
+    text-decoration: none;
+}
+.netflix-poster-frame {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+    transition: all 0.3s ease;
+}
+.netflix-poster-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+.netflix-top10-card:hover .netflix-poster-frame img {
+    transform: scale(1.06);
+}
+.netflix-top10-card:hover .netflix-poster-frame {
+    border-color: rgba(232, 62, 120, 0.7);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85), 0 0 25px rgba(232, 62, 120, 0.3);
+}
+
+/* Top 10 Badges on Card */
+.netflix-card-top10-ribbon {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 3;
+    background: var(--accent);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 900;
+    padding: 3px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+}
+.netflix-card-age-pill {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 3;
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #f1f5f9;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+.netflix-card-rating-pill {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    z-index: 3;
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    color: #fbbf24;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Hover Overlay */
+.netflix-hover-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(11, 15, 25, 0.95) 90%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 14px;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+.netflix-top10-card:hover .netflix-hover-overlay {
+    opacity: 1;
+}
+.netflix-play-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    box-shadow: 0 0 20px rgba(232, 62, 120, 0.7);
+    transition: transform 0.2s ease;
+    margin-bottom: 10px;
+}
+.netflix-top10-card:hover .netflix-play-btn {
+    transform: scale(1.1);
+}
+.netflix-hover-details {
+    width: 100%;
+}
+.netflix-hover-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    margin: 0 0 4px;
+    line-height: 1.25;
+}
+.netflix-hover-genre {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.75);
+    margin: 0 0 10px;
+}
+.netflix-hover-cta {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #ff5288;
+    background: rgba(232, 62, 120, 0.15);
+    border: 1px solid rgba(232, 62, 120, 0.4);
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+/* Netflix Info Bar Below Poster */
+.netflix-info-bar {
+    padding: 8px 0 0;
+}
+.netflix-movie-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 0 3px;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.netflix-movie-title a {
+    color: #fff;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+.netflix-movie-title a:hover {
+    color: var(--accent);
+}
+.netflix-movie-subinfo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--text-2);
+}
+.netflix-primary-genre {
+    color: #94a3b8;
+    font-weight: 600;
+}
+.netflix-reviews-count {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* Netflix Carousel Navigation Arrows */
+.netflix-carousel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    transition: all 0.2s ease;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+}
+.netflix-carousel-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    transform: translateY(-50%) scale(1.1);
+    box-shadow: 0 0 20px rgba(232, 62, 120, 0.6);
+}
+.netflix-carousel-btn.prev-btn {
+    left: -14px;
+}
+.netflix-carousel-btn.next-btn {
+    right: -14px;
+}
+
+/* ==========================================================================
+   3. CINEMA GENRES SECTION ("PHẦN GENDERS")
+   ========================================================================== */
+.discover-genres-section {
+    position: relative;
+    padding: 55px 0;
+    background: radial-gradient(circle at 10% 50%, rgba(139, 92, 246, 0.06), transparent 50%),
+                radial-gradient(circle at 90% 80%, rgba(6, 182, 212, 0.06), transparent 50%),
+                var(--bg);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+.section-head-cinema {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.section-tag-cinema {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+}
+.section-tag-cinema.purple {
+    background: rgba(139, 92, 246, 0.15);
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    color: #c4b5fd;
+}
+.section-tag-cinema.cyan {
+    background: rgba(6, 182, 212, 0.15);
+    border: 1px solid rgba(6, 182, 212, 0.35);
+    color: #67e8f9;
+}
+.section-tag-cinema.amber {
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fde68a;
+}
+.section-title-cinema {
+    font-size: 26px;
+    font-weight: 800;
+    color: #fff;
+    margin: 0 0 6px;
+    letter-spacing: -0.5px;
+}
+.section-desc-cinema {
+    font-size: 14px;
+    color: var(--text-2);
+    margin: 0;
+}
+
+/* Cinema Genres Grid */
+.cinema-genres-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+/* Individual Cinema Genre Card */
+.cinema-genre-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 195px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--genre-gradient, linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95)));
+    border: 1px solid var(--genre-border, rgba(255, 255, 255, 0.1));
+    text-decoration: none;
+    padding: 22px;
+    box-sizing: border-box;
+    transition: all 0.35s cubic-bezier(0.2, 0, 0, 1);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.cinema-genre-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--genre-color, var(--accent));
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 0 25px color-mix(in srgb, var(--genre-color) 40%, transparent);
+}
+
+/* Subtle movie backdrop in card */
+.genre-backdrop {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0.15;
+    filter: blur(1.5px) grayscale(25%);
+    transition: opacity 0.35s ease, transform 0.6s ease;
+    z-index: 1;
+}
+.cinema-genre-card:hover .genre-backdrop {
+    opacity: 0.28;
+    transform: scale(1.08);
+}
+.genre-tint {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(11, 15, 25, 0.2) 0%, rgba(11, 15, 25, 0.92) 100%);
+    z-index: 2;
+}
+.genre-ambient-glow {
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: var(--genre-color);
+    opacity: 0.18;
+    filter: blur(35px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    z-index: 2;
+    pointer-events: none;
+}
+.cinema-genre-card:hover .genre-ambient-glow {
+    opacity: 0.4;
+    transform: scale(1.3);
+}
+
+.genre-card-body {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+}
+.genre-card-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+.genre-icon-container {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 19px;
+    color: var(--genre-color);
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(6px);
+    transition: all 0.3s ease;
+}
+.cinema-genre-card:hover .genre-icon-container {
+    transform: scale(1.1) rotate(-6deg);
+    background: var(--genre-color);
+    color: #fff;
+    box-shadow: 0 0 16px var(--genre-color);
+}
+.genre-count-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: #e2e8f0;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(4px);
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.genre-card-bottom-row {
+    display: flex;
+    flex-direction: column;
+}
+.genre-name {
+    font-size: 21px;
+    font-weight: 800;
+    color: #fff;
+    margin: 0 0 6px;
+    letter-spacing: -0.3px;
+    transition: color 0.2s ease;
+}
+.cinema-genre-card:hover .genre-name {
+    color: #fff;
+    text-shadow: 0 0 12px var(--genre-color);
+}
+.genre-tagline {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.72);
+    margin: 0 0 14px;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.genre-link-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--genre-color);
+}
+.genre-arrow {
+    transition: transform 0.25s ease;
+}
+.cinema-genre-card:hover .genre-arrow {
+    transform: translateX(6px);
+}
+
+/* Discover Rows Spacing */
+.discover-row-section {
+    padding: 40px 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+    .cinema-genres-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .netflix-top10-card {
+        flex: 0 0 calc((100% - 48px) / 3);
+    }
+}
+
+@media (max-width: 900px) {
+    .cinema-genres-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .netflix-top10-card {
+        flex: 0 0 calc((100% - 24px) / 2);
+    }
+    .discover-hero-title {
+        font-size: 34px;
+    }
+}
+
+@media (max-width: 600px) {
+    .cinema-genres-grid {
+        grid-template-columns: 1fr;
+    }
+    .netflix-top10-card {
+        flex: 0 0 85%;
+        min-width: 220px;
+    }
+    .discover-hero-title {
+        font-size: 28px;
+    }
+    .discover-quick-nav {
+        gap: 8px;
+    }
+    .quick-nav-pill {
+        padding: 8px 14px;
+        font-size: 12px;
+    }
+    .netflix-carousel-btn {
+        display: none;
+    }
+}
+
+/* ==========================================================================
+   4. TOP 10 AUTO-SLIDING CAROUSEL HEADER ACTIONS
+   ========================================================================== */
+.netflix-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   5. SYNCHRONIZED MOVIES CATALOGUE PAGE & ENHANCED MOVIE CARDS
+   ========================================================================== */
+.movies-catalogue-hero {
+    position: relative;
+    padding: 58px 0 42px;
+    background: radial-gradient(circle at 50% 0%, rgba(232, 62, 120, 0.14), transparent 68%),
+                radial-gradient(circle at 85% 25%, rgba(139, 92, 246, 0.10), transparent 55%),
+                var(--bg);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    text-align: center;
+}
+.movies-hero-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 960px;
+    margin: 0 auto;
+}
+.movies-hero-title {
+    font-size: clamp(36px, 4.5vw, 50px);
+    font-weight: 900;
+    letter-spacing: -1.2px;
+    line-height: 1.12;
+    margin: 0 0 12px;
+    background: linear-gradient(180deg, #ffffff 45%, #cbd5e1 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.movies-hero-sub {
+    max-width: 680px;
+    margin: 0 auto 28px;
+    font-size: 16px;
+    color: var(--text-2);
+    line-height: 1.6;
+}
+.movies-stats-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 28px;
+}
+.movies-stat-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, rgba(18, 38, 58, 0.92), rgba(12, 30, 46, 0.95));
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    text-align: left;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+.movies-stat-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(232, 62, 120, 0.45);
+}
+.movies-stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+    background: rgba(232, 62, 120, 0.16);
+    color: var(--accent);
+    border: 1px solid rgba(232, 62, 120, 0.35);
+    flex-shrink: 0;
+}
+.movies-stat-icon.gold {
+    background: rgba(255, 215, 0, 0.14);
+    color: var(--yellow);
+    border-color: rgba(255, 215, 0, 0.35);
+}
+.movies-stat-icon.cyan {
+    background: rgba(6, 182, 212, 0.14);
+    color: #22d3ee;
+    border-color: rgba(6, 182, 212, 0.35);
+}
+.movies-stat-text {
+    display: flex;
+    flex-direction: column;
+}
+.movies-stat-card .hero-stat-num {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.1;
+}
+.movies-stat-card .hero-stat-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-2);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-top: 2px;
+}
+
+/* Genre Quick Filter Ribbon on Movies Page */
+.movies-genre-ribbon {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.movies-genre-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 15px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+.movies-genre-pill:hover {
+    color: #fff;
+    border-color: rgba(232, 62, 120, 0.55);
+    background: var(--panel);
+    transform: translateY(-1px);
+}
+.movies-genre-pill.active {
+    background: linear-gradient(135deg, var(--accent), #ff5288);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 14px var(--accent-glow);
+}
+
+/* Movies Toolbar */
+.movies-toolbar-wrap {
+    max-width: 1200px;
+    margin: 26px auto 0;
+    padding: 0 24px;
+}
+.movies-toolbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, var(--card), rgba(12, 30, 46, 0.96));
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+.movies-filter-search {
+    position: relative;
+    flex: 1 1 220px;
+    min-width: 200px;
+    display: flex;
+    align-items: center;
+}
+.movies-filter-search i {
+    position: absolute;
+    left: 14px;
+    color: var(--muted);
+    font-size: 13px;
+    pointer-events: none;
+}
+.movies-filter-search input {
+    width: 100%;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px 10px 38px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.movies-filter-search input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(232, 62, 120, 0.18);
+}
+.movies-select-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.movies-select-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+.movies-select-wrap i {
+    position: absolute;
+    left: 12px;
+    color: var(--accent);
+    font-size: 13px;
+    pointer-events: none;
+}
+.movies-select-wrap .select {
+    padding: 10px 14px 10px 34px;
+    border-radius: 10px;
+    min-width: 155px;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+.movies-select-wrap .select:hover,
+.movies-select-wrap .select:focus {
+    border-color: var(--accent);
+    outline: none;
+}
+.movies-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+}
+.movies-view-toggle {
+    display: inline-flex !important;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 4px;
+}
+.movies-view-toggle .view-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 7px;
+    display: inline-grid;
+    place-items: center;
+    color: var(--text-2);
+    text-decoration: none;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+.movies-view-toggle .view-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.06);
+}
+.movies-view-toggle .view-btn.active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 10px var(--accent-glow);
+}
+
+/* Results Meta Bar */
+.movies-results-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 14px;
+    padding: 0 4px;
+    font-size: 13px;
+    color: var(--text-2);
+}
+.movies-results-count strong {
+    color: var(--text);
+}
+.movies-meta-sep {
+    margin: 0 8px;
+    color: var(--muted);
+}
+.movies-active-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.movies-active-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(232, 62, 120, 0.14);
+    border: 1px solid rgba(232, 62, 120, 0.4);
+    color: #ff85b0;
+}
+
+/* Movies Catalogue Section & 6-Column Balanced Grid */
+.movies-catalogue-section {
+    padding: 26px 0 56px;
+}
+.movies-catalogue-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
+}
+.movies-catalogue-grid .game-card-info {
+    padding: 12px;
+}
+.movies-catalogue-grid .game-card-title {
+    font-size: 14px;
+}
+
+/* Synchronized Movie Card Enhancements */
+.game-card {
+    background: linear-gradient(165deg, var(--card) 0%, #0d1f30 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.28s cubic-bezier(0.2, 0, 0, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+}
+.game-card:hover {
+    transform: translateY(-7px);
+    border-color: rgba(232, 62, 120, 0.6);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), 0 0 24px rgba(232, 62, 120, 0.22);
+}
+.game-card-cover {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    background: var(--panel);
+    overflow: hidden;
+}
+.game-card-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.45s ease;
+}
+.game-card:hover .game-card-cover img {
+    transform: scale(1.06);
+}
+.game-card-cover .game-age-badge {
+    top: 10px;
+    left: 10px;
+    right: auto;
+    background: rgba(7, 19, 29, 0.85);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #f8fafc;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+.game-card-score-pill {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    background: rgba(7, 19, 29, 0.88);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 215, 0, 0.4);
+    color: var(--yellow);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.game-card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(7, 19, 29, 0.15) 0%, rgba(7, 19, 29, 0.94) 92%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+.game-card:hover .game-card-overlay {
+    opacity: 1;
+}
+.game-card-play-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #ff5288);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    box-shadow: 0 0 20px var(--accent-glow);
+    transform: scale(0.9);
+    transition: transform 0.25s ease;
+}
+.game-card:hover .game-card-play-icon {
+    transform: scale(1.05);
+}
+.game-card-view {
+    background: rgba(232, 62, 120, 0.2);
+    border: 1px solid rgba(232, 62, 120, 0.55);
+    color: #fff;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+}
+.game-card-info {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.game-card-top-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+}
+.game-card-stars {
+    margin-bottom: 0;
+}
+.game-card-year {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+}
+.game-card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.3;
+    min-height: 20px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 0.2s ease;
+}
+.game-card:hover .game-card-title {
+    color: var(--accent);
+}
+.game-card-meta {
+    margin-bottom: 2px;
+}
+.game-card-genres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+.game-card-reviews {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-2);
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.game-card-reviews i {
+    color: var(--accent);
+}
+
+/* Color-Synchronized Genre Tags */
+.genre-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    background: rgba(232, 62, 120, 0.12);
+    border: 1px solid rgba(232, 62, 120, 0.32);
+    color: #ff85b0;
+}
+.genre-tag.genre-action { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.38); color: #fca5a5; }
+.genre-tag.genre-sci-fi { background: rgba(6, 182, 212, 0.14); border-color: rgba(6, 182, 212, 0.38); color: #67e8f9; }
+.genre-tag.genre-drama { background: rgba(139, 92, 246, 0.14); border-color: rgba(139, 92, 246, 0.38); color: #c4b5fd; }
+.genre-tag.genre-horror { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.38); color: #fda4af; }
+.genre-tag.genre-comedy { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.38); color: #fde68a; }
+.genre-tag.genre-crime { background: rgba(148, 163, 184, 0.16); border-color: rgba(148, 163, 184, 0.38); color: #cbd5e1; }
+.genre-tag.genre-animation { background: rgba(236, 72, 153, 0.14); border-color: rgba(236, 72, 153, 0.38); color: #f9a8d4; }
+.genre-tag.genre-romance { background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.38); color: #fecdd3; }
+.genre-tag.genre-adventure { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.38); color: #6ee7b7; }
+.genre-tag.genre-thriller { background: rgba(59, 130, 246, 0.14); border-color: rgba(59, 130, 246, 0.38); color: #93c5fd; }
+
+/* Movies List View (game-row) */
+.movies-list-view {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.game-row {
+    background: linear-gradient(145deg, var(--card), #0d1f30);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.game-row:hover {
+    transform: translateY(-4px);
+    border-color: rgba(232, 62, 120, 0.55);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+}
+.game-row-link {
+    display: flex;
+    gap: 22px;
+    padding: 16px;
+    text-decoration: none;
+    color: inherit;
+    align-items: center;
+}
+.game-row-cover {
+    position: relative;
+    width: 110px;
+    flex-shrink: 0;
+    aspect-ratio: 2 / 3;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--panel);
+}
+.game-row-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.game-row-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.game-row-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.game-row-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text);
+    transition: color 0.2s;
+}
+.game-row:hover .game-row-title {
+    color: var(--accent);
+}
+.game-row-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255, 215, 0, 0.12);
+    border: 1px solid rgba(255, 215, 0, 0.35);
+    color: var(--yellow);
+    font-weight: 800;
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: 8px;
+}
+.game-row-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--text-2);
+}
+.game-row-genres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.game-row-desc {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.game-row-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 13px;
+}
+.game-row-reviews {
+    color: var(--text-2);
+    font-weight: 600;
+}
+.game-row-reviews i {
+    color: var(--accent);
+    margin-right: 4px;
+}
+.game-row-cta {
+    color: var(--accent);
+    font-weight: 800;
+}
+
+/* Movies Empty State & Pagination */
+.movies-empty-state {
+    text-align: center;
+    padding: 56px 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+}
+.movies-empty-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    margin: 0 auto 14px;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    background: rgba(232, 62, 120, 0.14);
+    color: var(--accent);
+}
+.movies-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 38px;
+    flex-wrap: wrap;
+}
+.movies-pagination .page-btn {
+    min-width: 40px;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: all 0.2s ease;
+}
+.movies-pagination .page-btn:hover:not(.disabled):not(.active) {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+}
+.movies-pagination .page-btn.active {
+    background: linear-gradient(135deg, var(--accent), #ff5288);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 14px var(--accent-glow);
+}
+.movies-pagination .page-btn.disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.movies-pagination .page-nav-btn {
+    gap: 6px;
+}
+
+@media (max-width: 992px) {
+    .movies-catalogue-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+@media (max-width: 768px) {
+    .movies-catalogue-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+    .movies-toolbar-actions {
+        width: 100%;
+        justify-content: space-between;
+        margin-left: 0;
+    }
+    .game-row-link {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .game-row-cover {
+        width: 100%;
+        max-height: 220px;
+    }
+}
+@media (max-width: 480px) {
+    .movies-catalogue-grid {
+        grid-template-columns: 1fr;
+    }
+}
