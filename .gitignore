@@ -3,3 +3,7 @@ config/mail.local.php
 
 # Office temporary lock files
 ~$*
+
+# Exclude part2 and report folders from git
+part2/
+report/
