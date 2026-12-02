@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wireframe Blueprints & UI/UX Gallery - COMP1841</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --primary: #3b82f6;
+      --accent: #f59e0b;
+      --emerald: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .header-left h1 {
+      font-size: 1.4rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .header-left p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: #1e293b;
+      padding: 0.3rem;
+      border-radius: 8px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      padding: 0.45rem 1rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .btn {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn:hover { background: #334155; border-color: #64748b; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); }
+    .btn-primary:hover { background: #2563eb; }
+    main {
+      flex: 1;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .diagram-container {
+      background: #0b0f19;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: auto;
+      padding: 1.5rem;
+      display: flex;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      min-height: 500px;
+    }
+    .diagram-container img {
+      max-width: 100%;
+      height: auto;
+      transition: transform 0.2s ease;
+      transform-origin: top center;
+    }
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.2rem;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.2rem;
+    }
+    .card h3 {
+      font-size: 1.05rem;
+      color: #60a5fa;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .card p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .callout-list {
+      margin-top: 0.6rem;
+      padding-left: 1.2rem;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+    .callout-list li { margin-bottom: 0.25rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-left">
+      <h1><i class="fa-solid fa-layer-group" style="color: #60a5fa;"></i> UI/UX Wireframe Blueprints</h1>
+      <p>COMP1841 Web Programming 1 • Low & Mid-Fidelity Wireframes • Responsive Grid System</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchView('desktop')"><i class="fa-solid fa-desktop"></i> Desktop View (1280px+)</button>
+      <button class="tab-btn" onclick="switchView('mobile')"><i class="fa-solid fa-mobile-screen"></i> Mobile View (375px)</button>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn" onclick="zoomIn()"><i class="fa-solid fa-magnifying-glass-plus"></i> Zoom In</button>
+      <button class="btn" onclick="zoomOut()"><i class="fa-solid fa-magnifying-glass-minus"></i> Zoom Out</button>
+      <button class="btn" onclick="resetZoom()"><i class="fa-solid fa-arrows-rotate"></i> Reset</button>
+      <a id="downloadBtn" href="wireframes_desktop.svg" download="COMP1841_Wireframes_Desktop.svg" class="btn btn-primary"><i class="fa-solid fa-download"></i> Download SVG</a>
+      <a href="../system_design_report.md" class="btn"><i class="fa-solid fa-file-lines"></i> View Report</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="diagram-container">
+      <img id="wfSvg" src="wireframes_desktop.svg" alt="Wireframe Blueprints" style="width: 100%; max-width: 1550px; height: auto;">
+    </div>
+
+    <h2 style="font-size: 1.2rem; color: #f9fafb; margin-top: 1rem;"><i class="fa-solid fa-circle-info"></i> Wireframe Page Design Specifications</h2>
+
+    <div class="spec-grid">
+      <div class="card">
+        <h3><i class="fa-solid fa-house"></i> 1. Home Page (action=home)</h3>
+        <p>Entry gateway providing immediate visual immersion with a prominent cinema hero banner.</p>
+        <ul class="callout-list">
+          <li>Hero card: 16:9 high-res poster backdrop with editorial rating & direct trailer modal button.</li>
+          <li>Featured 6: Curated 6-movie grid with critic ratings, genre badges, and direct detail links.</li>
+          <li>Community showcase: Latest approved user reviews with like counter and author avatar.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><i class="fa-solid fa-film"></i> 2. Movie Catalog (action=movies) [Admin View]</h3>
+        <p>Primary CRUD listing page with flexible browsing, responsive filter controls, and admin toolbar.</p>
+        <ul class="callout-list">
+          <li>Search input with live genre category dropdown dynamically loaded from MySQL.</li>
+          <li>Sorting selector: Highest rated, newest release, and alphabetical order.</li>
+          <li>Administrator toolbar: + Add New Movie, Manage Reviews, and Messages inbox shortcuts.</li>
+          <li>Inline management controls: Conditional Edit and Delete (CSRF protected) buttons for admin.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><i class="fa-solid fa-clapperboard"></i> 3. Movie Detail (action=detail&id=X)</h3>
+        <p>Deep-dive view presenting comprehensive metadata, dual rating scales, and verified community reviews.</p>
+        <ul class="callout-list">
+          <li>Dual rating scale: Critic Score (0-10 editorial base) vs Community Score (1-5 user review average).</li>
+          <li>Left column: Portrait poster artwork with YouTube trailer player modal button.</li>
+          <li>Right column: Star scores, genre tags, duration, synopsis, favorites, and watchlist buttons.</li>
+          <li>Community section: 5-to-1 star rating distribution chart and verified review threads.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><i class="fa-solid fa-pen-to-square"></i> 4. Add / Edit Movie (action=add / edit)</h3>
+        <p>Admin management form for creating and updating film records in the database.</p>
+        <ul class="callout-list">
+          <li>HTML5 inputs with client-side pattern and required constraints.</li>
+          <li>Genre dropdown: Dynamically populated from <code>genres</code> table via PDO.</li>
+          <li>Rating input: Explicit 0.0 - 10.0 scale for editorial/critic evaluation.</li>
+          <li>Poster upload: Secure file validation (JPG/PNG/WebP, max 5MB) into <code>uploads/</code>.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><i class="fa-solid fa-right-to-bracket"></i> 5. Auth Modal (action=login / register)</h3>
+        <p>Unified modal dialog for member login and new user account registration.</p>
+        <ul class="callout-list">
+          <li>Tabbed interface switching smoothly between Sign In and Create Account modes.</li>
+          <li>Password security: Validated using <code>password_verify()</code> with Bcrypt hash.</li>
+          <li>Flash alert states: Gracefully redisplays old username on failed authentication.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><i class="fa-solid fa-pen-nib"></i> 6. Write Review (action=review&id=X)</h3>
+        <p>Community contribution interface with rating selection, spoiler flags, and moderation queueing.</p>
+        <ul class="callout-list">
+          <li>1 to 5 star rating picker with validation preventing out-of-bound scores.</li>
+          <li>Spoiler shield checkbox: Conceals review body with a blur layer until clicked.</li>
+          <li>Workflow: Saves as 'pending' for review by an administrator before public publication.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><i class="fa-solid fa-user"></i> 7. Account Dashboard (action=account)</h3>
+        <p>Member profile desk for managing watchlists, favorites, and personal review history.</p>
+        <ul class="callout-list">
+          <li>Profile overview: Username, registration date, member bio, and favorite genre preferences.</li>
+          <li>Interactive tabs: Quick access to personal Watchlist grid, Favorites list, and My Reviews.</li>
+          <li>Submission tracker: Displays review status badges (Pending, Accepted, Rejected).</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><i class="fa-solid fa-shield-halved"></i> 8. Review Moderation (action=manageReviews)</h3>
+        <p>Administrative editorial desk for monitoring, approving, and pruning community content.</p>
+        <ul class="callout-list">
+          <li>KPI metric counters: Instant totals for Pending, Accepted, Rejected, and Total reviews.</li>
+          <li>Review moderation: One-click Accept, Reject, or permanently Delete submitted reviews.</li>
+          <li>Comment moderation: Dedicated admin tool to purge abusive comments on reviews.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let currentView = 'desktop';
+    let scale = 1.0;
+    const svgImg = document.getElementById('wfSvg');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+
+      if (view === 'desktop') {
+        svgImg.src = 'wireframes_desktop.svg';
+        downloadBtn.href = 'wireframes_desktop.svg';
+        downloadBtn.download = 'COMP1841_Wireframes_Desktop.svg';
+      } else {
+        svgImg.src = 'wireframes_mobile.svg';
+        downloadBtn.href = 'wireframes_mobile.svg';
+        downloadBtn.download = 'COMP1841_Wireframes_Mobile.svg';
+      }
+      resetZoom();
+    }
+
+    function zoomIn() {
+      scale = Math.min(2.5, scale + 0.15);
+      svgImg.style.transform = `scale(${scale})`;
+    }
+    function zoomOut() {
+      scale = Math.max(0.6, scale - 0.15);
+      svgImg.style.transform = `scale(${scale})`;
+    }
+    function resetZoom() {
+      scale = 1.0;
+      svgImg.style.transform = `scale(${scale})`;
+    }
+  </script>
+</body>
+</html>

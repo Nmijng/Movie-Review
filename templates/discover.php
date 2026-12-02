@@ -86,141 +86,146 @@ $genreMeta = array(
 );
 ?>
 
-<!-- Discover Showcase Hero -->
-<section class="discover-hero">
-    <div class="discover-hero-backdrop"></div>
-    <div class="container discover-hero-inner">
-        <div class="discover-hero-badge">
-            <span class="discover-pulse"></span>
-            <i class="fa-solid fa-compass"></i>
-            <span>Curated Cinema Guide</span>
-        </div>
-        <h1 class="discover-hero-title">Discover The Greatest Cinema</h1>
-        <p class="discover-hero-desc">
-            Explore official Netflix-style Top 10 rankings, hand-picked genre universes, new theatrical releases, and community-verified ratings.
-        </p>
+<!-- Top 10 Strips -->
 
-        <!-- Quick Jump Bar -->
-        <div class="discover-quick-nav" role="navigation" aria-label="Quick page navigation">
-            <a href="#top10-ranking" class="quick-nav-pill">
-                <span class="qpill-icon red"><i class="fa-solid fa-trophy"></i></span>
-                <span class="qpill-text">Top 10 Chart</span>
-                <span class="qpill-badge">Hot</span>
-            </a>
-            <a href="#browse-genres" class="quick-nav-pill">
-                <span class="qpill-icon purple"><i class="fa-solid fa-layer-group"></i></span>
-                <span class="qpill-text">All Genres</span>
-                <span class="qpill-count"><?php echo count($discover['genres']); ?></span>
-            </a>
-            <a href="#new-releases" class="quick-nav-pill">
-                <span class="qpill-icon cyan"><i class="fa-solid fa-sparkles"></i></span>
-                <span class="qpill-text">New Releases</span>
-            </a>
-            <a href="#most-reviewed" class="quick-nav-pill">
-                <span class="qpill-icon amber"><i class="fa-solid fa-comments"></i></span>
-                <span class="qpill-text">Most Reviewed</span>
-            </a>
-        </div>
-    </div>
-</section>
+<?php
+$top10Strips = array(
+    array(
+        'id' => 'top10-ranking',
+        'title' => 'Top 10 Movies',
+        'items' => !empty($discover['top10_movies']) ? $discover['top10_movies'] : $discover['popular'],
+        'cta_url' => 'index.php?action=movies&type=movie&sort=rating',
+        'cta_label' => 'All Movies',
+        'aria_prefix' => 'Top 10 Movies',
+    ),
+    array(
+        'id' => 'top10-tv-ranking',
+        'title' => 'Top 10 TV Shows',
+        'items' => !empty($discover['top10_tv']) ? $discover['top10_tv'] : array(),
+        'cta_url' => 'index.php?action=movies&type=tv&sort=rating',
+        'cta_label' => 'All TV Shows',
+        'aria_prefix' => 'Top 10 TV Shows',
+    ),
+);
+?>
 
-<!-- SECTION 1: NETFLIX-STYLE TOP 10 MOVIES CHART -->
-<section class="section netflix-top10-section" id="top10-ranking">
-    <div class="container">
+<?php foreach ($top10Strips as $strip): ?>
+<?php if (empty($strip['items'])) { continue; } ?>
+<?php
+    $totalStripItems = count($strip['items']);
+    $firstItem = $strip['items'][0];
+    $firstGenres = is_array($firstItem['genres']) ? $firstItem['genres'] : array($firstItem['genres']);
+    $firstGenreText = implode(' • ', array_slice($firstGenres, 0, 2));
+?>
+<section class="section netflix-top10-section arc-top10-section" id="<?php echo htmlspecialchars($strip['id']); ?>">
+    <div class="container arc-top10-container">
         <div class="netflix-section-header">
             <div class="netflix-header-left">
-                <div class="netflix-top10-badge-large" aria-label="Netflix Style Top 10 Badge">
-                    <span class="badge-top">TOP</span>
-                    <span class="badge-ten">10</span>
-                </div>
-                <div class="netflix-header-titles">
-                    <h2 class="netflix-section-title">Top 10 Movies Today</h2>
-                    <p class="netflix-section-sub">
-                        <i class="fa-solid fa-fire text-netflix"></i> Official ranking voted and reviewed by movie lovers worldwide
-                    </p>
-                </div>
+                <span class="top10-red-bar" aria-hidden="true"></span>
+                <h2 class="netflix-section-title"><?php echo htmlspecialchars($strip['title']); ?></h2>
+                <span class="arc-range-badge" data-arc-range aria-live="polite">#1 / <?php echo $totalStripItems; ?></span>
             </div>
             <div class="netflix-header-actions">
-                <a href="index.php?action=games&amp;sort=rating" class="btn btn-ghost btn-sm">
-                    <span>Full Leaderboard</span> <i class="fa-solid fa-arrow-right"></i>
+                <div class="arc-header-nav" aria-label="<?php echo htmlspecialchars($strip['aria_prefix']); ?> navigation">
+                    <button type="button" class="arc-nav-btn arc-prev-btn" data-arc-prev aria-label="Previous <?php echo htmlspecialchars($strip['aria_prefix']); ?>">
+                        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="arc-nav-btn arc-next-btn" data-arc-next aria-label="Next <?php echo htmlspecialchars($strip['aria_prefix']); ?>">
+                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <a href="<?php echo htmlspecialchars($strip['cta_url']); ?>" class="btn btn-ghost btn-sm">
+                    <span><?php echo htmlspecialchars($strip['cta_label']); ?></span> <i class="fa-solid fa-arrow-right"></i>
                 </a>
             </div>
         </div>
 
-        <!-- Netflix Style Top 10 Carousel (Auto-running 10 movies) -->
-        <div class="netflix-carousel-container" data-carousel>
-            <button type="button" class="netflix-carousel-btn prev-btn" data-carousel-prev aria-label="Previous Top 10 Movies">
-                <i class="fa-solid fa-chevron-left"></i>
+        <div class="arc-carousel fan-carousel" data-arc-carousel data-carousel-id="<?php echo htmlspecialchars($strip['id']); ?>">
+            <button type="button" class="arc-side-btn prev-btn" data-arc-prev-side aria-label="Previous <?php echo htmlspecialchars($strip['aria_prefix']); ?>">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
             </button>
-            <div class="netflix-carousel-track" data-carousel-track tabindex="0" aria-label="Top 10 Movies Ranking Carousel">
-                <?php foreach ($discover['popular'] as $index => $game): ?>
-                    <?php
-                        $rank = (int)$index + 1;
-                        $age = isset($game['platforms'][0]) ? $game['platforms'][0] : 'PG-13';
-                        $genreList = is_array($game['genres']) ? $game['genres'] : array($game['genres']);
-                        $primaryGenre = !empty($genreList[0]) ? $genreList[0] : 'Cinema';
-                        $genreText = implode(' • ', array_slice($genreList, 0, 2));
-                    ?>
-                    <article class="netflix-top10-card" data-rank="<?php echo $rank; ?>" data-card-index="<?php echo (int)$index; ?>">
-                        <!-- Netflix Giant Rank Number -->
-                        <div class="netflix-rank-number-box" aria-hidden="true">
-                            <span class="netflix-rank-number" data-num="<?php echo $rank; ?>"><?php echo $rank; ?></span>
-                        </div>
 
-                        <!-- Movie Poster and Details -->
-                        <div class="netflix-poster-box">
-                            <a href="index.php?action=detail&amp;id=<?php echo (int)$game['game_id']; ?>" class="netflix-poster-link" aria-label="View <?php echo htmlspecialchars($game['title']); ?> rank <?php echo $rank; ?>">
-                                <div class="netflix-poster-frame">
-                                    <img src="<?php echo htmlspecialchars($game['image_path']); ?>" alt="<?php echo htmlspecialchars($game['title']); ?> poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
-                                    
-                                    <!-- Netflix Top 10 Red Ribbon Badge -->
-                                    <div class="netflix-card-top10-ribbon">
-                                        <span>TOP 10</span>
-                                    </div>
+            <div class="arc-carousel-viewport fan-stage" data-arc-viewport tabindex="0" role="region" aria-label="<?php echo htmlspecialchars($strip['aria_prefix']); ?> Showcase Carousel">
+                <div class="arc-carousel-track fan-track" data-arc-track>
+                    <?php foreach ($strip['items'] as $index => $game): ?>
+                        <?php
+                            $rank = (int)$index + 1;
+                            $age = isset($game['platforms'][0]) ? $game['platforms'][0] : 'PG-13';
+                            $genreList = is_array($game['genres']) ? $game['genres'] : array($game['genres']);
+                            $primaryGenre = !empty($genreList[0]) ? $genreList[0] : 'Cinema';
+                            $genreText = implode(' • ', array_slice($genreList, 0, 2));
+                            $detailUrl = 'index.php?action=detail&id=' . (int)$game['game_id'];
+                        ?>
+                        <article
+                            class="arc-poster-card netflix-top10-card"
+                            data-arc-card
+                            data-rank="<?php echo $rank; ?>"
+                            data-card-index="<?php echo (int)$index; ?>"
+                            data-title="<?php echo htmlspecialchars($game['title']); ?>"
+                            data-genre="<?php echo htmlspecialchars($genreText); ?>"
+                            data-rating="<?php echo htmlspecialchars($game['rating']); ?>"
+                            data-age="<?php echo htmlspecialchars($age); ?>"
+                            data-reviews="<?php echo number_format((int)$game['review_count']); ?>"
+                            data-url="<?php echo htmlspecialchars($detailUrl); ?>"
+                        >
+                            <div class="arc-poster-box">
+                                <a href="<?php echo htmlspecialchars($detailUrl); ?>" class="arc-poster-link" aria-label="View <?php echo htmlspecialchars($game['title']); ?> rank <?php echo $rank; ?>">
+                                    <div class="arc-poster-frame">
+                                        <img src="<?php echo htmlspecialchars($game['image_path']); ?>" alt="<?php echo htmlspecialchars($game['title']); ?> poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
 
-                                    <!-- Age rating pill -->
-                                    <span class="netflix-card-age-pill"><?php echo htmlspecialchars($age); ?></span>
+                                        <span class="arc-rank-number" data-rank="<?php echo $rank; ?>" aria-label="Rank <?php echo $rank; ?>"><?php echo $rank; ?></span>
 
-                                    <!-- Rating badge -->
-                                    <span class="netflix-card-rating-pill">
-                                        <i class="fa-solid fa-star"></i> <?php echo htmlspecialchars($game['rating']); ?>
-                                    </span>
+                                        <span class="netflix-card-age-pill"><?php echo htmlspecialchars($age); ?></span>
 
-                                    <!-- Interactive hover overlay -->
-                                    <div class="netflix-hover-overlay">
-                                        <div class="netflix-play-btn" aria-hidden="true">
-                                            <i class="fa-solid fa-play"></i>
+                                        <span class="netflix-card-rating-pill">
+                                            <i class="fa-solid fa-star" aria-hidden="true"></i> <?php echo htmlspecialchars($game['rating']); ?>
+                                        </span>
+
+                                        <div class="netflix-hover-overlay">
+                                            <div class="netflix-play-btn" aria-hidden="true">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <div class="netflix-hover-details">
+                                                <h4 class="netflix-hover-title"><?php echo htmlspecialchars($game['title']); ?></h4>
+                                                <p class="netflix-hover-genre"><?php echo htmlspecialchars($genreText); ?></p>
+                                                <span class="netflix-hover-cta">Read Reviews &rarr;</span>
+                                            </div>
                                         </div>
-                                        <div class="netflix-hover-details">
-                                            <h4 class="netflix-hover-title"><?php echo htmlspecialchars($game['title']); ?></h4>
-                                            <p class="netflix-hover-genre"><?php echo htmlspecialchars($genreText); ?></p>
-                                            <span class="netflix-hover-cta">Read Reviews &rarr;</span>
-                                        </div>
                                     </div>
-                                </div>
-                            </a>
-
-                            <div class="netflix-info-bar">
-                                <h3 class="netflix-movie-title">
-                                    <a href="index.php?action=detail&amp;id=<?php echo (int)$game['game_id']; ?>"><?php echo htmlspecialchars($game['title']); ?></a>
-                                </h3>
-                                <div class="netflix-movie-subinfo">
-                                    <span class="netflix-primary-genre"><?php echo htmlspecialchars($primaryGenre); ?></span>
-                                    <span class="netflix-reviews-count"><i class="fa-regular fa-comment-dots"></i> <?php echo number_format((int)$game['review_count']); ?></span>
-                                </div>
+                                </a>
                             </div>
-                        </div>
-                    </article>
-                <?php endforeach; ?>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
             </div>
-            <button type="button" class="netflix-carousel-btn next-btn" data-carousel-next aria-label="Next Top 10 Movies">
-                <i class="fa-solid fa-chevron-right"></i>
+
+            <button type="button" class="arc-side-btn next-btn" data-arc-next-side aria-label="Next <?php echo htmlspecialchars($strip['aria_prefix']); ?>">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
             </button>
+
+            <div class="fan-spotlight-meta" data-fan-meta>
+                <div class="fan-spotlight-title-row">
+                    <span class="fan-spotlight-rank" data-fan-rank>#1</span>
+                    <h3 class="fan-spotlight-title">
+                        <a href="index.php?action=detail&amp;id=<?php echo (int)$firstItem['game_id']; ?>" data-fan-title><?php echo htmlspecialchars($firstItem['title']); ?></a>
+                    </h3>
+                </div>
+                <div class="fan-spotlight-sub">
+                    <span class="fan-spotlight-rating"><i class="fa-solid fa-star" aria-hidden="true"></i> <span data-fan-rating><?php echo htmlspecialchars($firstItem['rating']); ?></span></span>
+                    <span class="fan-spotlight-dot" aria-hidden="true">•</span>
+                    <span data-fan-genre><?php echo htmlspecialchars($firstGenreText); ?></span>
+                    <span class="fan-spotlight-dot" aria-hidden="true">•</span>
+                    <span><i class="fa-regular fa-comment-dots" aria-hidden="true"></i> <span data-fan-reviews><?php echo number_format((int)$firstItem['review_count']); ?></span> reviews</span>
+                </div>
+            </div>
+
+            <div class="arc-carousel-dots" data-arc-dots aria-label="<?php echo htmlspecialchars($strip['aria_prefix']); ?> items"></div>
         </div>
     </div>
 </section>
+<?php endforeach; ?>
 
-<!-- SECTION 2: BROWSE BY GENRE ("PHẦN GENDERS") -->
+<!-- SECTION 2: BROWSE BY GENRE -->
 <section class="section discover-genres-section" id="browse-genres">
     <div class="container">
         <div class="section-head-cinema">
@@ -230,7 +235,7 @@ $genreMeta = array(
                 <p class="section-desc-cinema">Discover curated collections categorized by mood, theme, and storytelling atmosphere.</p>
             </div>
             <div class="head-cinema-right">
-                <a href="index.php?action=games" class="btn btn-ghost btn-sm">Explore All Movies &rarr;</a>
+                <a href="index.php?action=movies" class="btn btn-ghost btn-sm">Explore All Movies &rarr;</a>
             </div>
         </div>
 
@@ -248,12 +253,11 @@ $genreMeta = array(
                     );
                     $sampleImg = $discover['genre_samples'][$g] ?? '';
                 ?>
-                <a href="index.php?action=games&amp;genre=<?php echo urlencode($g); ?>" class="cinema-genre-card <?php echo $meta['theme']; ?>" style="--genre-color: <?php echo $meta['color']; ?>; --genre-gradient: <?php echo $meta['gradient']; ?>; --genre-border: <?php echo $meta['border']; ?>;" aria-label="Explore <?php echo htmlspecialchars($g); ?> movies (<?php echo (int)$count; ?> titles)">
+                <a href="index.php?action=movies&amp;genre=<?php echo urlencode($g); ?>" class="cinema-genre-card <?php echo $meta['theme']; ?>" style="--genre-color: <?php echo $meta['color']; ?>; --genre-gradient: <?php echo $meta['gradient']; ?>; --genre-border: <?php echo $meta['border']; ?>;" aria-label="Explore <?php echo htmlspecialchars($g); ?> movies (<?php echo (int)$count; ?> titles)">
                     <?php if (!empty($sampleImg)): ?>
                         <div class="genre-backdrop" style="background-image: url('<?php echo htmlspecialchars($sampleImg); ?>');" aria-hidden="true"></div>
                     <?php endif; ?>
                     <div class="genre-tint" aria-hidden="true"></div>
-                    <div class="genre-ambient-glow" aria-hidden="true"></div>
 
                     <div class="genre-card-body">
                         <div class="genre-card-top-row">
@@ -290,7 +294,7 @@ $genreMeta = array(
                 <p class="section-desc-cinema">The freshest arrivals, recent theatrical releases, and newly rated editions.</p>
             </div>
             <div class="head-cinema-right">
-                <a href="index.php?action=games&amp;sort=recent" class="btn btn-ghost btn-sm">View All New Releases &rarr;</a>
+                <a href="index.php?action=movies&amp;sort=recent" class="btn btn-ghost btn-sm">View All New Releases &rarr;</a>
             </div>
         </div>
         <div class="game-grid">
@@ -311,7 +315,7 @@ $genreMeta = array(
                 <p class="section-desc-cinema">The most discussed, passionate, and widely rated movies by community critics.</p>
             </div>
             <div class="head-cinema-right">
-                <a href="index.php?action=games&amp;sort=mostReviewed" class="btn btn-ghost btn-sm">View All Top Reviewed &rarr;</a>
+                <a href="index.php?action=movies&amp;sort=mostReviewed" class="btn btn-ghost btn-sm">View All Top Reviewed &rarr;</a>
             </div>
         </div>
         <div class="game-grid">

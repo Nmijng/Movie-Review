@@ -18,9 +18,10 @@ class AuthController {
 
     public function isAdmin() {
         if (!$this->isLoggedIn()) { return false; }
+        $role = isset($_SESSION['user']['role']) ? trim((string) $_SESSION['user']['role']) : '';
+        if (strcasecmp($role, 'admin') === 0) { return true; }
         $username = isset($_SESSION['user']['username']) ? trim((string) $_SESSION['user']['username']) : '';
-        // Keep the legacy adminn account while granting the seeded admin
-        // account access to the review moderation dashboard as well.
+        // Keep fallback check for seeded/legacy admin handles
         $adminUsers = array('admin', 'adminn');
         foreach ($adminUsers as $adminUser) {
             if (strcasecmp($adminUser, $username) === 0) { return true; }
@@ -31,7 +32,7 @@ class AuthController {
     private function findUserByUsername($username, $password = '') {
         if ($this->pdo) {
             try {
-                $stmt = $this->pdo->prepare("SELECT user_id, username, email, password_hash FROM users WHERE username = ? OR email = ? LIMIT 1");
+                $stmt = $this->pdo->prepare("SELECT user_id, username, email, password_hash, role FROM users WHERE username = ? OR email = ? LIMIT 1");
                 $stmt->execute([$username, $username]);
                 $user = $stmt->fetch();
                 if ($user && !empty($user['password_hash']) && password_verify($password, $user['password_hash'])) {
@@ -43,8 +44,8 @@ class AuthController {
         }
         // Demo fallback accounts (used when the users table is not available)
         foreach (array(
-            array('username' => 'admin', 'password' => 'admin123', 'email' => 'admin@moviereview.local'),
-            array('username' => 'player', 'password' => 'player123', 'email' => 'player@moviereview.local'),
+            array('username' => 'admin', 'password' => 'admin123', 'email' => 'admin@moviereview.local', 'role' => 'admin'),
+            array('username' => 'player', 'password' => 'player123', 'email' => 'player@moviereview.local', 'role' => 'member'),
         ) as $demo) {
             if ((strcasecmp($demo['username'], $username) === 0 || strcasecmp($demo['email'], $username) === 0) && hash_equals($demo['password'], $password)) {
                 return array(
@@ -52,6 +53,7 @@ class AuthController {
                     'username' => $demo['username'],
                     'email' => $demo['email'],
                     'password_hash' => $demo['password'],
+                    'role' => $demo['role'],
                 );
             }
         }
@@ -76,6 +78,7 @@ class AuthController {
             'user_id' => isset($user['user_id']) ? (int) $user['user_id'] : 0,
             'username' => $user['username'],
             'email' => isset($user['email']) ? $user['email'] : '',
+            'role' => isset($user['role']) ? $user['role'] : 'member',
         );
 
         return null;
@@ -95,7 +98,7 @@ class AuthController {
         if ($password === '' || strlen($password) < 6) {
             return 'Password must be at least 6 characters long.';
         }
-        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             return 'Please enter a valid email address.';
         }
 
@@ -106,8 +109,13 @@ class AuthController {
                 if ($check->fetch()) {
                     return 'That username is already taken. Please choose another one.';
                 }
+                $checkEmail = $this->pdo->prepare("SELECT user_id FROM users WHERE email = ? LIMIT 1");
+                $checkEmail->execute([$email]);
+                if ($checkEmail->fetch()) {
+                    return 'That email address is already in use. Please use another email.';
+                }
                 $hash = password_hash($password, PASSWORD_BCRYPT);
-                $insert = $this->pdo->prepare("INSERT INTO users (username, password_hash, email) VALUES (?, ?, ?)");
+                $insert = $this->pdo->prepare("INSERT INTO users (username, password_hash, email, role) VALUES (?, ?, ?, 'member')");
                 $insert->execute([$username, $hash, $email]);
                 $user = $this->findUserByUsername($username, $password);
                 if (session_status() === PHP_SESSION_NONE) { session_start(); }
@@ -115,6 +123,7 @@ class AuthController {
                     'user_id' => isset($user['user_id']) ? (int) $user['user_id'] : 0,
                     'username' => $user['username'],
                     'email' => isset($user['email']) ? $user['email'] : '',
+                    'role' => isset($user['role']) ? $user['role'] : 'member',
                 );
                 return null;
             } catch (\PDOException $e) {

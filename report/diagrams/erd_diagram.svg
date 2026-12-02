@@ -1,0 +1,768 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1760 1200" width="1760" height="1200">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Inter:wght@400;600;700&amp;display=swap');
+      .bg { fill: #0b0f19; }
+      .grid { stroke: #1e293b; stroke-width: 1; stroke-opacity: 0.35; }
+      .header-title { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 26px; font-weight: 700; fill: #f8fafc; letter-spacing: 0.5px; }
+      .header-sub { font-family: 'Inter', sans-serif; font-size: 13px; fill: #94a3b8; }
+      .tbl-title { font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 700; fill: #ffffff; letter-spacing: 0.7px; }
+      .tbl-desc { font-family: 'Inter', sans-serif; font-size: 10px; fill: #e2e8f0; opacity: 0.85; }
+      .col-name { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; fill: #f1f5f9; }
+      .col-type { font-family: 'JetBrains Mono', monospace; font-size: 11px; fill: #94a3b8; }
+      .badge-pk { font-family: 'Inter', sans-serif; font-size: 9px; font-weight: 700; fill: #fbbf24; }
+      .badge-fk { font-family: 'Inter', sans-serif; font-size: 9px; font-weight: 700; fill: #38bdf8; }
+      .badge-uk { font-family: 'Inter', sans-serif; font-size: 9px; font-weight: 700; fill: #a3e635; }
+      .badge-idx { font-family: 'Inter', sans-serif; font-size: 9px; font-weight: 700; fill: #c084fc; }
+      .conn-line { fill: none; stroke: #38bdf8; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
+      .conn-badge { fill: #0f172a; stroke: #38bdf8; stroke-width: 1.2; rx: 4; }
+      .conn-text { font-family: 'Inter', sans-serif; font-size: 9.5px; font-weight: 600; fill: #e2e8f0; text-anchor: middle; }
+      .card-bg { fill: #111827; stroke: #1f2937; stroke-width: 1.5; rx: 10; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5)); }
+      .row-even { fill: #151e2e; }
+      .row-odd { fill: #111827; }
+      .legend-text { font-family: 'Inter', sans-serif; font-size: 11px; fill: #cbd5e1; }
+    </style>
+
+          <linearGradient id="grad-core" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#1e3a8a" />
+        <stop offset="100%" stop-color="#3b82f6" />
+      </linearGradient>
+          <linearGradient id="grad-transaction" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#065f46" />
+        <stop offset="100%" stop-color="#10b981" />
+      </linearGradient>
+          <linearGradient id="grad-junction" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#6b21a8" />
+        <stop offset="100%" stop-color="#a855f7" />
+      </linearGradient>
+          <linearGradient id="grad-lookup" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#854d0e" />
+        <stop offset="100%" stop-color="#eab308" />
+      </linearGradient>
+          <linearGradient id="grad-extension" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#9f1239" />
+        <stop offset="100%" stop-color="#f43f5e" />
+      </linearGradient>
+          <linearGradient id="grad-utility" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#374151" />
+        <stop offset="100%" stop-color="#6b7280" />
+      </linearGradient>
+    
+    <!-- Crow's Foot: Mandatory One (||) at parent entity start -->
+    <marker id="marker-one" viewBox="0 0 20 16" refX="1" refY="8" markerWidth="10" markerHeight="8" orient="auto">
+      <line x1="6" y1="2" x2="6" y2="14" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+      <line x1="12" y1="2" x2="12" y2="14" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+    </marker>
+
+    <!-- Crow's Foot: Optional Many (o<) at child entity end -->
+    <marker id="marker-many" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="12" markerHeight="8" orient="auto">
+      <circle cx="5" cy="8" r="3.2" fill="#0b0f19" stroke="#38bdf8" stroke-width="1.8"/>
+      <path d="M 10 8 L 23 1.5 M 10 8 L 23 8 M 10 8 L 23 14.5" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <!-- Crow's Foot: Optional One (o|) for 1:1 extension at user_profiles end -->
+    <marker id="marker-one-optional" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="12" markerHeight="8" orient="auto">
+      <circle cx="8" cy="8" r="3.2" fill="#0b0f19" stroke="#38bdf8" stroke-width="1.8"/>
+      <line x1="18" y1="2" x2="18" y2="14" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+    </marker>
+  </defs>
+
+  <rect width="100%" height="100%" class="bg" />
+
+  <g class="grid">
+          <line x1="0" y1="0" x2="0" y2="1200" />
+          <line x1="40" y1="0" x2="40" y2="1200" />
+          <line x1="80" y1="0" x2="80" y2="1200" />
+          <line x1="120" y1="0" x2="120" y2="1200" />
+          <line x1="160" y1="0" x2="160" y2="1200" />
+          <line x1="200" y1="0" x2="200" y2="1200" />
+          <line x1="240" y1="0" x2="240" y2="1200" />
+          <line x1="280" y1="0" x2="280" y2="1200" />
+          <line x1="320" y1="0" x2="320" y2="1200" />
+          <line x1="360" y1="0" x2="360" y2="1200" />
+          <line x1="400" y1="0" x2="400" y2="1200" />
+          <line x1="440" y1="0" x2="440" y2="1200" />
+          <line x1="480" y1="0" x2="480" y2="1200" />
+          <line x1="520" y1="0" x2="520" y2="1200" />
+          <line x1="560" y1="0" x2="560" y2="1200" />
+          <line x1="600" y1="0" x2="600" y2="1200" />
+          <line x1="640" y1="0" x2="640" y2="1200" />
+          <line x1="680" y1="0" x2="680" y2="1200" />
+          <line x1="720" y1="0" x2="720" y2="1200" />
+          <line x1="760" y1="0" x2="760" y2="1200" />
+          <line x1="800" y1="0" x2="800" y2="1200" />
+          <line x1="840" y1="0" x2="840" y2="1200" />
+          <line x1="880" y1="0" x2="880" y2="1200" />
+          <line x1="920" y1="0" x2="920" y2="1200" />
+          <line x1="960" y1="0" x2="960" y2="1200" />
+          <line x1="1000" y1="0" x2="1000" y2="1200" />
+          <line x1="1040" y1="0" x2="1040" y2="1200" />
+          <line x1="1080" y1="0" x2="1080" y2="1200" />
+          <line x1="1120" y1="0" x2="1120" y2="1200" />
+          <line x1="1160" y1="0" x2="1160" y2="1200" />
+          <line x1="1200" y1="0" x2="1200" y2="1200" />
+          <line x1="1240" y1="0" x2="1240" y2="1200" />
+          <line x1="1280" y1="0" x2="1280" y2="1200" />
+          <line x1="1320" y1="0" x2="1320" y2="1200" />
+          <line x1="1360" y1="0" x2="1360" y2="1200" />
+          <line x1="1400" y1="0" x2="1400" y2="1200" />
+          <line x1="1440" y1="0" x2="1440" y2="1200" />
+          <line x1="1480" y1="0" x2="1480" y2="1200" />
+          <line x1="1520" y1="0" x2="1520" y2="1200" />
+          <line x1="1560" y1="0" x2="1560" y2="1200" />
+          <line x1="1600" y1="0" x2="1600" y2="1200" />
+          <line x1="1640" y1="0" x2="1640" y2="1200" />
+          <line x1="1680" y1="0" x2="1680" y2="1200" />
+          <line x1="1720" y1="0" x2="1720" y2="1200" />
+          <line x1="1760" y1="0" x2="1760" y2="1200" />
+              <line x1="0" y1="0" x2="1760" y2="0" />
+          <line x1="0" y1="40" x2="1760" y2="40" />
+          <line x1="0" y1="80" x2="1760" y2="80" />
+          <line x1="0" y1="120" x2="1760" y2="120" />
+          <line x1="0" y1="160" x2="1760" y2="160" />
+          <line x1="0" y1="200" x2="1760" y2="200" />
+          <line x1="0" y1="240" x2="1760" y2="240" />
+          <line x1="0" y1="280" x2="1760" y2="280" />
+          <line x1="0" y1="320" x2="1760" y2="320" />
+          <line x1="0" y1="360" x2="1760" y2="360" />
+          <line x1="0" y1="400" x2="1760" y2="400" />
+          <line x1="0" y1="440" x2="1760" y2="440" />
+          <line x1="0" y1="480" x2="1760" y2="480" />
+          <line x1="0" y1="520" x2="1760" y2="520" />
+          <line x1="0" y1="560" x2="1760" y2="560" />
+          <line x1="0" y1="600" x2="1760" y2="600" />
+          <line x1="0" y1="640" x2="1760" y2="640" />
+          <line x1="0" y1="680" x2="1760" y2="680" />
+          <line x1="0" y1="720" x2="1760" y2="720" />
+          <line x1="0" y1="760" x2="1760" y2="760" />
+          <line x1="0" y1="800" x2="1760" y2="800" />
+          <line x1="0" y1="840" x2="1760" y2="840" />
+          <line x1="0" y1="880" x2="1760" y2="880" />
+          <line x1="0" y1="920" x2="1760" y2="920" />
+          <line x1="0" y1="960" x2="1760" y2="960" />
+          <line x1="0" y1="1000" x2="1760" y2="1000" />
+          <line x1="0" y1="1040" x2="1760" y2="1040" />
+          <line x1="0" y1="1080" x2="1760" y2="1080" />
+          <line x1="0" y1="1120" x2="1760" y2="1120" />
+          <line x1="0" y1="1160" x2="1760" y2="1160" />
+          <line x1="0" y1="1200" x2="1760" y2="1200" />
+      </g>
+
+  <!-- Title Banner (No Unicode Emojis for PDF / Word compatibility) -->
+  <g transform="translate(50, 45)">
+    <text x="0" y="0" class="header-title">MovieReview Platform — Relational Database Architecture (Strict 3NF)</text>
+    <text x="0" y="22" class="header-sub">COMP1841 Web Programming 1 • 13 Relational &amp; System Tables in 3NF • 15 Active Foreign Keys (InnoDB) • UTF-8 Unicode</text>
+  </g>
+
+  <!-- Legend Box (Expanded & Spaced to avoid overlaps) -->
+  <g transform="translate(1080, 20)">
+    <rect width="620" height="48" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1" />
+    <circle cx="20" cy="24" r="6" fill="#eab308" /><text x="32" y="28" class="legend-text">Lookup</text>
+    <circle cx="95" cy="24" r="6" fill="#3b82f6" /><text x="107" y="28" class="legend-text">Core Entity</text>
+    <circle cx="195" cy="24" r="6" fill="#10b981" /><text x="207" y="28" class="legend-text">Transactional</text>
+    <circle cx="310" cy="24" r="6" fill="#a855f7" /><text x="322" y="28" class="legend-text">M:N Junction</text>
+    <circle cx="425" cy="24" r="6" fill="#f43f5e" /><text x="437" y="28" class="legend-text">1:1 Extension</text>
+    <rect x="530" y="16" width="28" height="16" rx="4" fill="#78350f" /><text x="544" y="28" text-anchor="middle" class="badge-pk">PK</text>
+    <rect x="568" y="16" width="28" height="16" rx="4" fill="#075985" /><text x="582" y="28" text-anchor="middle" class="badge-fk">FK</text>
+  </g>
+
+  <!-- 1. Relationship Connector Lines Layer (rendered underneath tables) -->
+  <g id="connectors">
+          <path d="M 195 215 L 195 285" class="conn-line" marker-start="url(#marker-one)" marker-end="url(#marker-many)" />
+          <path d="M 450 200 L 395 200 L 395 360 L 340 360" class="conn-line" marker-start="url(#marker-one)" marker-end="url(#marker-many)" />
+          <path d="M 340 155 L 420 155 L 420 395 L 1330 395" class="conn-line" marker-start="url(#marker-one)" marker-end="url(#marker-many)" />
+          <path d="M 1220 170 L 1330 170" class="conn-line" marker-start="url(#marker-one)" marker-end="url(#marker-one-optional)" />
+          <path d="M 1220 220 L 1275 220 L 1275 355 L 1330 355" class="conn-line" marker-start="url(#marker-one)" marker-end="url(#marker-many)" />
+          <path d="M 615 371 L 615 440" class="conn-line" marker-start="url(#marker-one)" marker-end="url(#marker-many)" />
+          <path d="M 780 220 L 835 220 L 835 460 L 890 460" class="conn-line" marker-start="url(#marker-one)" marker-end="url(#marker-many)" />
+          <path d="M 780 260 L 855 260 L 855 675 L 890 675" class="conn-line" marker-start="url(#marker-one)" marker-end="url(#marker-many)" />
+          <path d="M 890 280 L 815 280 L 815 500 L 780 500" class="conn-line" marker-start="url(#marker-one)" marker-end="url(#marker-many)" />
+          <path d="M 1050 335 L 1050 410" class="conn-line" marker-start="url(#marker-one)" marker-end="url(#marker-many)" />
+          <path d="M 1220 280 L 1245 280 L 1245 660 L 1210 660" class="conn-line" marker-start="url(#marker-one)" marker-end="url(#marker-many)" />
+          <path d="M 450 660 L 395 660 L 395 910 L 340 910" class="conn-line" marker-start="url(#marker-one)" marker-end="url(#marker-many)" />
+          <path d="M 890 310 L 875 310 L 875 815 L 195 815 L 195 860" class="conn-line" marker-start="url(#marker-one)" marker-end="url(#marker-many)" />
+          <path d="M 615 770 L 615 860" class="conn-line" marker-start="url(#marker-one)" marker-end="url(#marker-many)" />
+          <path d="M 960 335 L 960 835 L 710 835 L 710 860" class="conn-line" marker-start="url(#marker-one)" marker-end="url(#marker-many)" />
+      </g>
+
+  <!-- 2. Tables Render Layer -->
+  <g id="tables-layer">
+        <g id="table-genres" transform="translate(50, 95)">
+      <rect width="290" height="120" rx="10" class="card-bg" />
+      <path d="M 0 10 A 10 10 0 0 1 10 0 L 280 0 A 10 10 0 0 1 290 10 L 290 46 L 0 46 Z" fill="url(#grad-lookup)" />
+      <text x="14" y="24" class="tbl-title">GENRES</text>
+      <text x="14" y="38" class="tbl-desc">Film Genre Taxonomy (Lookup)</text>
+
+      <g transform="translate(0, 46)">
+                <rect x="0" y="0" width="290" height="28" class="row-even" />
+        <line x1="0" y1="28" x2="290" y2="28" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="6" width="22" height="16" rx="4" fill="#78350f" />
+          <text x="21" y="18" text-anchor="middle" class="badge-pk">PK</text>
+          <text x="40" y="18" class="col-name">genre_id</text>
+        
+        <text x="278" y="18" text-anchor="end" class="col-type">INT UNSIGNED</text>
+                <rect x="0" y="28" width="290" height="28" class="row-odd" />
+        <line x1="0" y1="56" x2="290" y2="56" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="34" width="22" height="16" rx="4" fill="#365314" />
+          <text x="21" y="46" text-anchor="middle" class="badge-uk">UK</text>
+          <text x="40" y="46" class="col-name">genre_name</text>
+        
+        <text x="278" y="46" text-anchor="end" class="col-type">VARCHAR(50)</text>
+              </g>
+    </g>
+        <g id="table-movie_genres" transform="translate(50, 285)">
+      <rect width="290" height="150" rx="10" class="card-bg" />
+      <path d="M 0 10 A 10 10 0 0 1 10 0 L 280 0 A 10 10 0 0 1 290 10 L 290 46 L 0 46 Z" fill="url(#grad-junction)" />
+      <text x="14" y="24" class="tbl-title">MOVIE_GENRES</text>
+      <text x="14" y="38" class="tbl-desc">M:N Movie Categorisation (3NF)</text>
+
+      <g transform="translate(0, 46)">
+                <rect x="0" y="0" width="290" height="28" class="row-even" />
+        <line x1="0" y1="28" x2="290" y2="28" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="6" width="36" height="16" rx="4" fill="#78350f" />
+          <text x="28" y="18" text-anchor="middle" class="badge-pk">PK,FK</text>
+          <text x="54" y="18" class="col-name">movie_id</text>
+        
+        <text x="278" y="18" text-anchor="end" class="col-type">INT UNSIGNED</text>
+                <rect x="0" y="28" width="290" height="28" class="row-odd" />
+        <line x1="0" y1="56" x2="290" y2="56" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="34" width="36" height="16" rx="4" fill="#78350f" />
+          <text x="28" y="46" text-anchor="middle" class="badge-pk">PK,FK</text>
+          <text x="54" y="46" class="col-name">genre_id</text>
+        
+        <text x="278" y="46" text-anchor="end" class="col-type">INT UNSIGNED</text>
+                <rect x="0" y="56" width="290" height="28" class="row-even" />
+        <line x1="0" y1="84" x2="290" y2="84" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="74" class="col-name" style="fill: #cbd5e1;">created_at</text>
+        
+        <text x="278" y="74" text-anchor="end" class="col-type">TIMESTAMP</text>
+              </g>
+    </g>
+        <g id="table-movies" transform="translate(450, 95)">
+      <rect width="330" height="276" rx="10" class="card-bg" />
+      <path d="M 0 10 A 10 10 0 0 1 10 0 L 320 0 A 10 10 0 0 1 330 10 L 330 46 L 0 46 Z" fill="url(#grad-core)" />
+      <text x="14" y="24" class="tbl-title">MOVIES</text>
+      <text x="14" y="38" class="tbl-desc">Core Film Catalog &amp; Metadata (3NF)</text>
+
+      <g transform="translate(0, 46)">
+                <rect x="0" y="0" width="330" height="28" class="row-even" />
+        <line x1="0" y1="28" x2="330" y2="28" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="6" width="22" height="16" rx="4" fill="#78350f" />
+          <text x="21" y="18" text-anchor="middle" class="badge-pk">PK</text>
+          <text x="40" y="18" class="col-name">movie_id</text>
+        
+        <text x="318" y="18" text-anchor="end" class="col-type">INT UNSIGNED</text>
+                <rect x="0" y="28" width="330" height="28" class="row-odd" />
+        <line x1="0" y1="56" x2="330" y2="56" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="46" class="col-name" style="fill: #cbd5e1;">title</text>
+        
+        <text x="318" y="46" text-anchor="end" class="col-type">VARCHAR(255)</text>
+                <rect x="0" y="56" width="330" height="28" class="row-even" />
+        <line x1="0" y1="84" x2="330" y2="84" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="74" class="col-name" style="fill: #cbd5e1;">description</text>
+        
+        <text x="318" y="74" text-anchor="end" class="col-type">TEXT</text>
+                <rect x="0" y="84" width="330" height="28" class="row-odd" />
+        <line x1="0" y1="112" x2="330" y2="112" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="102" class="col-name" style="fill: #cbd5e1;">rating</text>
+        
+        <text x="318" y="102" text-anchor="end" class="col-type">DECIMAL(3,1)</text>
+                <rect x="0" y="112" width="330" height="28" class="row-even" />
+        <line x1="0" y1="140" x2="330" y2="140" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="130" class="col-name" style="fill: #cbd5e1;">image_path</text>
+        
+        <text x="318" y="130" text-anchor="end" class="col-type">VARCHAR(255)</text>
+                <rect x="0" y="140" width="330" height="28" class="row-odd" />
+        <line x1="0" y1="168" x2="330" y2="168" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="158" class="col-name" style="fill: #cbd5e1;">media_type</text>
+        
+        <text x="318" y="158" text-anchor="end" class="col-type">VARCHAR(16)</text>
+                <rect x="0" y="168" width="330" height="28" class="row-even" />
+        <line x1="0" y1="196" x2="330" y2="196" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="186" class="col-name" style="fill: #cbd5e1;">created_at</text>
+        
+        <text x="318" y="186" text-anchor="end" class="col-type">TIMESTAMP</text>
+              </g>
+    </g>
+        <g id="table-users" transform="translate(890, 95)">
+      <rect width="330" height="240" rx="10" class="card-bg" />
+      <path d="M 0 10 A 10 10 0 0 1 10 0 L 320 0 A 10 10 0 0 1 330 10 L 330 46 L 0 46 Z" fill="url(#grad-core)" />
+      <text x="14" y="24" class="tbl-title">USERS</text>
+      <text x="14" y="38" class="tbl-desc">Member Accounts &amp; Roles (Candidate Keys)</text>
+
+      <g transform="translate(0, 46)">
+                <rect x="0" y="0" width="330" height="28" class="row-even" />
+        <line x1="0" y1="28" x2="330" y2="28" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="6" width="22" height="16" rx="4" fill="#78350f" />
+          <text x="21" y="18" text-anchor="middle" class="badge-pk">PK</text>
+          <text x="40" y="18" class="col-name">user_id</text>
+        
+        <text x="318" y="18" text-anchor="end" class="col-type">INT UNSIGNED</text>
+                <rect x="0" y="28" width="330" height="28" class="row-odd" />
+        <line x1="0" y1="56" x2="330" y2="56" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="34" width="22" height="16" rx="4" fill="#365314" />
+          <text x="21" y="46" text-anchor="middle" class="badge-uk">UK</text>
+          <text x="40" y="46" class="col-name">username</text>
+        
+        <text x="318" y="46" text-anchor="end" class="col-type">VARCHAR(50)</text>
+                <rect x="0" y="56" width="330" height="28" class="row-even" />
+        <line x1="0" y1="84" x2="330" y2="84" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="74" class="col-name" style="fill: #cbd5e1;">password_hash</text>
+        
+        <text x="318" y="74" text-anchor="end" class="col-type">VARCHAR(255)</text>
+                <rect x="0" y="84" width="330" height="28" class="row-odd" />
+        <line x1="0" y1="112" x2="330" y2="112" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="90" width="22" height="16" rx="4" fill="#365314" />
+          <text x="21" y="102" text-anchor="middle" class="badge-uk">UK</text>
+          <text x="40" y="102" class="col-name">email</text>
+        
+        <text x="318" y="102" text-anchor="end" class="col-type">VARCHAR(255)</text>
+                <rect x="0" y="112" width="330" height="28" class="row-even" />
+        <line x1="0" y1="140" x2="330" y2="140" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="130" class="col-name" style="fill: #cbd5e1;">role</text>
+        
+        <text x="318" y="130" text-anchor="end" class="col-type">ENUM(&#039;member&#039;,&#039;admin&#039;)</text>
+                <rect x="0" y="140" width="330" height="28" class="row-odd" />
+        <line x1="0" y1="168" x2="330" y2="168" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="158" class="col-name" style="fill: #cbd5e1;">created_at</text>
+        
+        <text x="318" y="158" text-anchor="end" class="col-type">TIMESTAMP</text>
+              </g>
+    </g>
+        <g id="table-user_profiles" transform="translate(1330, 95)">
+      <rect width="310" height="150" rx="10" class="card-bg" />
+      <path d="M 0 10 A 10 10 0 0 1 10 0 L 300 0 A 10 10 0 0 1 310 10 L 310 46 L 0 46 Z" fill="url(#grad-extension)" />
+      <text x="14" y="24" class="tbl-title">USER_PROFILES</text>
+      <text x="14" y="38" class="tbl-desc">Member Bio Extension (1:1 with users)</text>
+
+      <g transform="translate(0, 46)">
+                <rect x="0" y="0" width="310" height="28" class="row-even" />
+        <line x1="0" y1="28" x2="310" y2="28" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="6" width="36" height="16" rx="4" fill="#78350f" />
+          <text x="28" y="18" text-anchor="middle" class="badge-pk">PK,FK</text>
+          <text x="54" y="18" class="col-name">user_id</text>
+        
+        <text x="298" y="18" text-anchor="end" class="col-type">INT UNSIGNED</text>
+                <rect x="0" y="28" width="310" height="28" class="row-odd" />
+        <line x1="0" y1="56" x2="310" y2="56" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="46" class="col-name" style="fill: #cbd5e1;">biography</text>
+        
+        <text x="298" y="46" text-anchor="end" class="col-type">VARCHAR(500)</text>
+                <rect x="0" y="56" width="310" height="28" class="row-even" />
+        <line x1="0" y1="84" x2="310" y2="84" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="74" class="col-name" style="fill: #cbd5e1;">updated_at</text>
+        
+        <text x="298" y="74" text-anchor="end" class="col-type">TIMESTAMP</text>
+              </g>
+    </g>
+        <g id="table-user_favorite_genres" transform="translate(1330, 320)">
+      <rect width="310" height="150" rx="10" class="card-bg" />
+      <path d="M 0 10 A 10 10 0 0 1 10 0 L 300 0 A 10 10 0 0 1 310 10 L 310 46 L 0 46 Z" fill="url(#grad-junction)" />
+      <text x="14" y="24" class="tbl-title">USER_FAVORITE_GENRES</text>
+      <text x="14" y="38" class="tbl-desc">M:N Member Genre Preferences (3NF)</text>
+
+      <g transform="translate(0, 46)">
+                <rect x="0" y="0" width="310" height="28" class="row-even" />
+        <line x1="0" y1="28" x2="310" y2="28" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="6" width="36" height="16" rx="4" fill="#78350f" />
+          <text x="28" y="18" text-anchor="middle" class="badge-pk">PK,FK</text>
+          <text x="54" y="18" class="col-name">user_id</text>
+        
+        <text x="298" y="18" text-anchor="end" class="col-type">INT UNSIGNED</text>
+                <rect x="0" y="28" width="310" height="28" class="row-odd" />
+        <line x1="0" y1="56" x2="310" y2="56" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="34" width="36" height="16" rx="4" fill="#78350f" />
+          <text x="28" y="46" text-anchor="middle" class="badge-pk">PK,FK</text>
+          <text x="54" y="46" class="col-name">genre_id</text>
+        
+        <text x="298" y="46" text-anchor="end" class="col-type">INT UNSIGNED</text>
+                <rect x="0" y="56" width="310" height="28" class="row-even" />
+        <line x1="0" y1="84" x2="310" y2="84" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="74" class="col-name" style="fill: #cbd5e1;">created_at</text>
+        
+        <text x="298" y="74" text-anchor="end" class="col-type">TIMESTAMP</text>
+              </g>
+    </g>
+        <g id="table-submitted_reviews" transform="translate(450, 440)">
+      <rect width="330" height="330" rx="10" class="card-bg" />
+      <path d="M 0 10 A 10 10 0 0 1 10 0 L 320 0 A 10 10 0 0 1 330 10 L 330 46 L 0 46 Z" fill="url(#grad-transaction)" />
+      <text x="14" y="24" class="tbl-title">REVIEWS</text>
+      <text x="14" y="38" class="tbl-desc">Community Reviews (submitted_reviews)</text>
+
+      <g transform="translate(0, 46)">
+                <rect x="0" y="0" width="330" height="28" class="row-even" />
+        <line x1="0" y1="28" x2="330" y2="28" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="6" width="22" height="16" rx="4" fill="#78350f" />
+          <text x="21" y="18" text-anchor="middle" class="badge-pk">PK</text>
+          <text x="40" y="18" class="col-name">review_id</text>
+        
+        <text x="318" y="18" text-anchor="end" class="col-type">INT UNSIGNED</text>
+                <rect x="0" y="28" width="330" height="28" class="row-odd" />
+        <line x1="0" y1="56" x2="330" y2="56" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="34" width="22" height="16" rx="4" fill="#075985" />
+          <text x="21" y="46" text-anchor="middle" class="badge-fk">FK</text>
+          <text x="40" y="46" class="col-name">movie_id</text>
+        
+        <text x="318" y="46" text-anchor="end" class="col-type">INT UNSIGNED</text>
+                <rect x="0" y="56" width="330" height="28" class="row-even" />
+        <line x1="0" y1="84" x2="330" y2="84" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="62" width="22" height="16" rx="4" fill="#075985" />
+          <text x="21" y="74" text-anchor="middle" class="badge-fk">FK</text>
+          <text x="40" y="74" class="col-name">user_id</text>
+        
+        <text x="318" y="74" text-anchor="end" class="col-type">INT UNSIGNED</text>
+                <rect x="0" y="84" width="330" height="28" class="row-odd" />
+        <line x1="0" y1="112" x2="330" y2="112" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="102" class="col-name" style="fill: #cbd5e1;">title</text>
+        
+        <text x="318" y="102" text-anchor="end" class="col-type">VARCHAR(120)</text>
+                <rect x="0" y="112" width="330" height="28" class="row-even" />
+        <line x1="0" y1="140" x2="330" y2="140" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="130" class="col-name" style="fill: #cbd5e1;">content</text>
+        
+        <text x="318" y="130" text-anchor="end" class="col-type">TEXT</text>
+                <rect x="0" y="140" width="330" height="28" class="row-odd" />
+        <line x1="0" y1="168" x2="330" y2="168" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="158" class="col-name" style="fill: #cbd5e1;">rating</text>
+        
+        <text x="318" y="158" text-anchor="end" class="col-type">TINYINT UNSIGNED</text>
+                <rect x="0" y="168" width="330" height="28" class="row-even" />
+        <line x1="0" y1="196" x2="330" y2="196" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="174" width="22" height="16" rx="4" fill="#581c87" />
+          <text x="21" y="186" text-anchor="middle" class="badge-idx">IDX</text>
+          <text x="40" y="186" class="col-name">status</text>
+        
+        <text x="318" y="186" text-anchor="end" class="col-type">VARCHAR(20)</text>
+                <rect x="0" y="196" width="330" height="28" class="row-odd" />
+        <line x1="0" y1="224" x2="330" y2="224" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="214" class="col-name" style="fill: #cbd5e1;">moderation_reason</text>
+        
+        <text x="318" y="214" text-anchor="end" class="col-type">VARCHAR(255)</text>
+                <rect x="0" y="224" width="330" height="28" class="row-even" />
+        <line x1="0" y1="252" x2="330" y2="252" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="242" class="col-name" style="fill: #cbd5e1;">spoiler</text>
+        
+        <text x="318" y="242" text-anchor="end" class="col-type">TINYINT(1)</text>
+                <rect x="0" y="252" width="330" height="28" class="row-odd" />
+        <line x1="0" y1="280" x2="330" y2="280" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="270" class="col-name" style="fill: #cbd5e1;">created_at</text>
+        
+        <text x="318" y="270" text-anchor="end" class="col-type">TIMESTAMP</text>
+                <rect x="0" y="280" width="330" height="28" class="row-even" />
+        <line x1="0" y1="308" x2="330" y2="308" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="298" class="col-name" style="fill: #cbd5e1;">updated_at</text>
+        
+        <text x="318" y="298" text-anchor="end" class="col-type">TIMESTAMP</text>
+              </g>
+    </g>
+        <g id="table-movie_favorites" transform="translate(890, 410)">
+      <rect width="320" height="150" rx="10" class="card-bg" />
+      <path d="M 0 10 A 10 10 0 0 1 10 0 L 310 0 A 10 10 0 0 1 320 10 L 320 46 L 0 46 Z" fill="url(#grad-junction)" />
+      <text x="14" y="24" class="tbl-title">MOVIE_FAVORITES</text>
+      <text x="14" y="38" class="tbl-desc">M:N Member Favorite Films</text>
+
+      <g transform="translate(0, 46)">
+                <rect x="0" y="0" width="320" height="28" class="row-even" />
+        <line x1="0" y1="28" x2="320" y2="28" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="6" width="36" height="16" rx="4" fill="#78350f" />
+          <text x="28" y="18" text-anchor="middle" class="badge-pk">PK,FK</text>
+          <text x="54" y="18" class="col-name">user_id</text>
+        
+        <text x="308" y="18" text-anchor="end" class="col-type">INT UNSIGNED</text>
+                <rect x="0" y="28" width="320" height="28" class="row-odd" />
+        <line x1="0" y1="56" x2="320" y2="56" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="34" width="36" height="16" rx="4" fill="#78350f" />
+          <text x="28" y="46" text-anchor="middle" class="badge-pk">PK,FK</text>
+          <text x="54" y="46" class="col-name">movie_id</text>
+        
+        <text x="308" y="46" text-anchor="end" class="col-type">INT UNSIGNED</text>
+                <rect x="0" y="56" width="320" height="28" class="row-even" />
+        <line x1="0" y1="84" x2="320" y2="84" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="74" class="col-name" style="fill: #cbd5e1;">created_at</text>
+        
+        <text x="308" y="74" text-anchor="end" class="col-type">TIMESTAMP</text>
+              </g>
+    </g>
+        <g id="table-movie_watchlist" transform="translate(890, 625)">
+      <rect width="320" height="150" rx="10" class="card-bg" />
+      <path d="M 0 10 A 10 10 0 0 1 10 0 L 310 0 A 10 10 0 0 1 320 10 L 320 46 L 0 46 Z" fill="url(#grad-junction)" />
+      <text x="14" y="24" class="tbl-title">MOVIE_WATCHLIST</text>
+      <text x="14" y="38" class="tbl-desc">M:N Member Plan-to-Watch Queue</text>
+
+      <g transform="translate(0, 46)">
+                <rect x="0" y="0" width="320" height="28" class="row-even" />
+        <line x1="0" y1="28" x2="320" y2="28" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="6" width="36" height="16" rx="4" fill="#78350f" />
+          <text x="28" y="18" text-anchor="middle" class="badge-pk">PK,FK</text>
+          <text x="54" y="18" class="col-name">user_id</text>
+        
+        <text x="308" y="18" text-anchor="end" class="col-type">INT UNSIGNED</text>
+                <rect x="0" y="28" width="320" height="28" class="row-odd" />
+        <line x1="0" y1="56" x2="320" y2="56" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="34" width="36" height="16" rx="4" fill="#78350f" />
+          <text x="28" y="46" text-anchor="middle" class="badge-pk">PK,FK</text>
+          <text x="54" y="46" class="col-name">movie_id</text>
+        
+        <text x="308" y="46" text-anchor="end" class="col-type">INT UNSIGNED</text>
+                <rect x="0" y="56" width="320" height="28" class="row-even" />
+        <line x1="0" y1="84" x2="320" y2="84" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="74" class="col-name" style="fill: #cbd5e1;">created_at</text>
+        
+        <text x="308" y="74" text-anchor="end" class="col-type">TIMESTAMP</text>
+              </g>
+    </g>
+        <g id="table-review_likes" transform="translate(50, 860)">
+      <rect width="290" height="150" rx="10" class="card-bg" />
+      <path d="M 0 10 A 10 10 0 0 1 10 0 L 280 0 A 10 10 0 0 1 290 10 L 290 46 L 0 46 Z" fill="url(#grad-junction)" />
+      <text x="14" y="24" class="tbl-title">REVIEW_LIKES</text>
+      <text x="14" y="38" class="tbl-desc">M:N Review Upvotes &amp; Helpfulness</text>
+
+      <g transform="translate(0, 46)">
+                <rect x="0" y="0" width="290" height="28" class="row-even" />
+        <line x1="0" y1="28" x2="290" y2="28" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="6" width="36" height="16" rx="4" fill="#78350f" />
+          <text x="28" y="18" text-anchor="middle" class="badge-pk">PK,FK</text>
+          <text x="54" y="18" class="col-name">user_id</text>
+        
+        <text x="278" y="18" text-anchor="end" class="col-type">INT UNSIGNED</text>
+                <rect x="0" y="28" width="290" height="28" class="row-odd" />
+        <line x1="0" y1="56" x2="290" y2="56" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="34" width="36" height="16" rx="4" fill="#78350f" />
+          <text x="28" y="46" text-anchor="middle" class="badge-pk">PK,FK</text>
+          <text x="54" y="46" class="col-name">review_id</text>
+        
+        <text x="278" y="46" text-anchor="end" class="col-type">INT UNSIGNED</text>
+                <rect x="0" y="56" width="290" height="28" class="row-even" />
+        <line x1="0" y1="84" x2="290" y2="84" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="74" class="col-name" style="fill: #cbd5e1;">created_at</text>
+        
+        <text x="278" y="74" text-anchor="end" class="col-type">TIMESTAMP</text>
+              </g>
+    </g>
+        <g id="table-review_comments" transform="translate(450, 840)">
+      <rect width="330" height="240" rx="10" class="card-bg" />
+      <path d="M 0 10 A 10 10 0 0 1 10 0 L 320 0 A 10 10 0 0 1 330 10 L 330 46 L 0 46 Z" fill="url(#grad-transaction)" />
+      <text x="14" y="24" class="tbl-title">REVIEW_COMMENTS</text>
+      <text x="14" y="38" class="tbl-desc">Review Comments under Reviews (1:N)</text>
+
+      <g transform="translate(0, 46)">
+                <rect x="0" y="0" width="330" height="28" class="row-even" />
+        <line x1="0" y1="28" x2="330" y2="28" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="6" width="22" height="16" rx="4" fill="#78350f" />
+          <text x="21" y="18" text-anchor="middle" class="badge-pk">PK</text>
+          <text x="40" y="18" class="col-name">comment_id</text>
+        
+        <text x="318" y="18" text-anchor="end" class="col-type">INT UNSIGNED</text>
+                <rect x="0" y="28" width="330" height="28" class="row-odd" />
+        <line x1="0" y1="56" x2="330" y2="56" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="34" width="22" height="16" rx="4" fill="#075985" />
+          <text x="21" y="46" text-anchor="middle" class="badge-fk">FK</text>
+          <text x="40" y="46" class="col-name">review_id</text>
+        
+        <text x="318" y="46" text-anchor="end" class="col-type">INT UNSIGNED</text>
+                <rect x="0" y="56" width="330" height="28" class="row-even" />
+        <line x1="0" y1="84" x2="330" y2="84" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="62" width="22" height="16" rx="4" fill="#075985" />
+          <text x="21" y="74" text-anchor="middle" class="badge-fk">FK</text>
+          <text x="40" y="74" class="col-name">user_id</text>
+        
+        <text x="318" y="74" text-anchor="end" class="col-type">INT UNSIGNED</text>
+                <rect x="0" y="84" width="330" height="28" class="row-odd" />
+        <line x1="0" y1="112" x2="330" y2="112" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="102" class="col-name" style="fill: #cbd5e1;">content</text>
+        
+        <text x="318" y="102" text-anchor="end" class="col-type">TEXT</text>
+                <rect x="0" y="112" width="330" height="28" class="row-even" />
+        <line x1="0" y1="140" x2="330" y2="140" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="118" width="22" height="16" rx="4" fill="#581c87" />
+          <text x="21" y="130" text-anchor="middle" class="badge-idx">IDX</text>
+          <text x="40" y="130" class="col-name">status</text>
+        
+        <text x="318" y="130" text-anchor="end" class="col-type">VARCHAR(20)</text>
+                <rect x="0" y="140" width="330" height="28" class="row-odd" />
+        <line x1="0" y1="168" x2="330" y2="168" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="158" class="col-name" style="fill: #cbd5e1;">moderation_reason</text>
+        
+        <text x="318" y="158" text-anchor="end" class="col-type">VARCHAR(255)</text>
+                <rect x="0" y="168" width="330" height="28" class="row-even" />
+        <line x1="0" y1="196" x2="330" y2="196" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="186" class="col-name" style="fill: #cbd5e1;">created_at</text>
+        
+        <text x="318" y="186" text-anchor="end" class="col-type">TIMESTAMP</text>
+              </g>
+    </g>
+        <g id="table-contact_messages" transform="translate(890, 840)">
+      <rect width="330" height="270" rx="10" class="card-bg" />
+      <path d="M 0 10 A 10 10 0 0 1 10 0 L 320 0 A 10 10 0 0 1 330 10 L 330 46 L 0 46 Z" fill="url(#grad-utility)" />
+      <text x="14" y="24" class="tbl-title">CONTACT_MESSAGES</text>
+      <text x="14" y="38" class="tbl-desc">Public Inquiries &amp; Admin Inbox</text>
+
+      <g transform="translate(0, 46)">
+                <rect x="0" y="0" width="330" height="28" class="row-even" />
+        <line x1="0" y1="28" x2="330" y2="28" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="6" width="22" height="16" rx="4" fill="#78350f" />
+          <text x="21" y="18" text-anchor="middle" class="badge-pk">PK</text>
+          <text x="40" y="18" class="col-name">message_id</text>
+        
+        <text x="318" y="18" text-anchor="end" class="col-type">INT</text>
+                <rect x="0" y="28" width="330" height="28" class="row-odd" />
+        <line x1="0" y1="56" x2="330" y2="56" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="46" class="col-name" style="fill: #cbd5e1;">name</text>
+        
+        <text x="318" y="46" text-anchor="end" class="col-type">VARCHAR(120)</text>
+                <rect x="0" y="56" width="330" height="28" class="row-even" />
+        <line x1="0" y1="84" x2="330" y2="84" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="74" class="col-name" style="fill: #cbd5e1;">email</text>
+        
+        <text x="318" y="74" text-anchor="end" class="col-type">VARCHAR(255)</text>
+                <rect x="0" y="84" width="330" height="28" class="row-odd" />
+        <line x1="0" y1="112" x2="330" y2="112" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="102" class="col-name" style="fill: #cbd5e1;">message</text>
+        
+        <text x="318" y="102" text-anchor="end" class="col-type">TEXT</text>
+                <rect x="0" y="112" width="330" height="28" class="row-even" />
+        <line x1="0" y1="140" x2="330" y2="140" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="130" class="col-name" style="fill: #cbd5e1;">is_read</text>
+        
+        <text x="318" y="130" text-anchor="end" class="col-type">TINYINT(1)</text>
+                <rect x="0" y="140" width="330" height="28" class="row-odd" />
+        <line x1="0" y1="168" x2="330" y2="168" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="158" class="col-name" style="fill: #cbd5e1;">reply_message</text>
+        
+        <text x="318" y="158" text-anchor="end" class="col-type">TEXT</text>
+                <rect x="0" y="168" width="330" height="28" class="row-even" />
+        <line x1="0" y1="196" x2="330" y2="196" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="186" class="col-name" style="fill: #cbd5e1;">replied_at</text>
+        
+        <text x="318" y="186" text-anchor="end" class="col-type">TIMESTAMP</text>
+                <rect x="0" y="196" width="330" height="28" class="row-odd" />
+        <line x1="0" y1="224" x2="330" y2="224" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="214" class="col-name" style="fill: #cbd5e1;">created_at</text>
+        
+        <text x="318" y="214" text-anchor="end" class="col-type">TIMESTAMP</text>
+              </g>
+    </g>
+        <g id="table-app_settings" transform="translate(1330, 540)">
+      <rect width="310" height="130" rx="10" class="card-bg" />
+      <path d="M 0 10 A 10 10 0 0 1 10 0 L 300 0 A 10 10 0 0 1 310 10 L 310 46 L 0 46 Z" fill="url(#grad-utility)" />
+      <text x="14" y="24" class="tbl-title">APP_SETTINGS</text>
+      <text x="14" y="38" class="tbl-desc">System &amp; Catalog Sync Config</text>
+
+      <g transform="translate(0, 46)">
+                <rect x="0" y="0" width="310" height="28" class="row-even" />
+        <line x1="0" y1="28" x2="310" y2="28" stroke="#1f2937" stroke-width="1" />
+
+                            <rect x="10" y="6" width="22" height="16" rx="4" fill="#78350f" />
+          <text x="21" y="18" text-anchor="middle" class="badge-pk">PK</text>
+          <text x="40" y="18" class="col-name">setting_key</text>
+        
+        <text x="298" y="18" text-anchor="end" class="col-type">VARCHAR(100)</text>
+                <rect x="0" y="28" width="310" height="28" class="row-odd" />
+        <line x1="0" y1="56" x2="310" y2="56" stroke="#1f2937" stroke-width="1" />
+
+                  <text x="14" y="46" class="col-name" style="fill: #cbd5e1;">setting_value</text>
+        
+        <text x="298" y="46" text-anchor="end" class="col-type">VARCHAR(255)</text>
+              </g>
+    </g>
+      </g>
+
+  <!-- 3. Relationship Badges Layer (rendered ON TOP of tables and lines so labels are NEVER clipped) -->
+  <g id="badges-layer">
+                          <rect x="110.1" y="240" width="169.8" height="20" class="conn-badge" />
+        <text x="195" y="253.5" class="conn-text">categorises • CASCADE</text>
+                                <rect x="300.2" y="320" width="189.6" height="20" class="conn-badge" />
+        <text x="395" y="333.5" class="conn-text">categorised_in • CASCADE</text>
+                                <rect x="951.8" y="385" width="176.4" height="20" class="conn-badge" />
+        <text x="1040" y="398.5" class="conn-text">preferred_by • CASCADE</text>
+                                <rect x="1171.9" y="155" width="196.2" height="20" class="conn-badge" />
+        <text x="1270" y="168.5" class="conn-text">extends_profile • CASCADE</text>
+                                <rect x="1176.9" y="285" width="196.2" height="20" class="conn-badge" />
+        <text x="1275" y="298.5" class="conn-text">favorite_genres • CASCADE</text>
+                                <rect x="540" y="395" width="150" height="20" class="conn-badge" />
+        <text x="615" y="408.5" class="conn-text">receives • CASCADE</text>
+                                <rect x="746.8" y="210" width="176.4" height="20" class="conn-badge" />
+        <text x="835" y="223.5" class="conn-text">favorited_by • CASCADE</text>
+                                <rect x="760.2" y="250" width="189.6" height="20" class="conn-badge" />
+        <text x="855" y="263.5" class="conn-text">watchlisted_by • CASCADE</text>
+                                <rect x="743.3" y="480" width="143.4" height="20" class="conn-badge" />
+        <text x="815" y="493.5" class="conn-text">authors • CASCADE</text>
+                                <rect x="971.7" y="360" width="156.6" height="20" class="conn-badge" />
+        <text x="1050" y="373.5" class="conn-text">favorites • CASCADE</text>
+                                <rect x="1163.4" y="480" width="163.2" height="20" class="conn-badge" />
+        <text x="1245" y="493.5" class="conn-text">watchlists • CASCADE</text>
+                                <rect x="320" y="700" width="150" height="20" class="conn-badge" />
+        <text x="395" y="713.5" class="conn-text">liked_by • CASCADE</text>
+                                <rect x="454.9" y="805" width="130.2" height="20" class="conn-badge" />
+        <text x="520" y="818.5" class="conn-text">likes • CASCADE</text>
+                                <rect x="526.8" y="805" width="176.4" height="20" class="conn-badge" />
+        <text x="615" y="818.5" class="conn-text">has_comments • CASCADE</text>
+                                <rect x="670" y="805" width="150" height="20" class="conn-badge" />
+        <text x="745" y="818.5" class="conn-text">comments • CASCADE</text>
+            </g>
+
+  <!-- Footer Information -->
+  <g transform="translate(50, 1165)">
+    <text x="0" y="0" class="header-sub">Generated for COMP1841 Coursework Part 2 &amp; Part 3 • Strict Third Normal Form (3NF) • 15 Foreign Keys Enforced with Cascade • Clean Entity Corridors</text>
+  </g>
+</svg>

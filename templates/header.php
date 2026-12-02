@@ -3,22 +3,82 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MovieReview — Discover films and TV shows, explore community star ratings, read moderated reviews, and track your watchlist.">
     <title>MovieReview | Movie Reviews &amp; Ratings</title>
-    <link rel="stylesheet" href="assets/css/style.css?v=20261114-movies-discover-admin-v4">
+    <script>
+        (function(){try{var t=localStorage.getItem('mr_theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+    </script>
+    <link rel="stylesheet" href="assets/css/style.css?v=<?php echo @filemtime(__DIR__ . '/../assets/css/style.css') ?: time(); ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .nav-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #e11d48;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 0 6px;
+            border-radius: 999px;
+            margin-left: 6px;
+            min-width: 18px;
+            height: 18px;
+            line-height: 18px;
+            vertical-align: middle;
+        }
+    </style>
 </head>
-<body>
 <?php
     $currentAction = isset($_GET['action']) ? $_GET['action'] : 'home';
-    $isMoviesPage = in_array($currentAction, array('games', 'detail', 'review', 'list', 'add', 'edit', 'delete'), true);
-    $isGenresPage = $currentAction === 'games' && !empty($_GET['genre']);
+    $isHeroHeaderPage = in_array($currentAction, array('home', 'account'), true) || ($currentAction === 'detail' && !isset($result));
+    $isMoviesPage = in_array($currentAction, array('movies', 'games', 'detail', 'review', 'list', 'add', 'edit', 'delete'), true);
+    $isGenresPage = in_array($currentAction, array('movies', 'games'), true) && !empty($_GET['genre']);
     $isManagePage = in_array($currentAction, array('list', 'add', 'edit', 'delete'), true);
     $isManageReviewsPage = ($currentAction === 'manageReviews');
+    $isMessagesPage = ($currentAction === 'messages');
     $isAdminNav = (!empty($authController) && method_exists($authController, 'isAdmin') && $authController->isAdmin())
         || (!empty($_SESSION['user']['username']) && in_array(strtolower(trim((string)$_SESSION['user']['username'])), array('admin', 'adminn'), true));
+
+    $unreadMsgCount = 0;
+    $userNotifItems = array();
+    $userNotifUnread = 0;
+
+    global $pdo;
+    $navDb = $pdo ?? ($this->pdo ?? null);
+    if (!$navDb) {
+        @include_once __DIR__ . '/../config/db.php';
+        $navDb = $pdo ?? null;
+    }
+
+    if ($isAdminNav && $navDb) {
+        try {
+            $unreadStmt = $navDb->query("SELECT COUNT(*) FROM contact_messages WHERE is_read = 0");
+            if ($unreadStmt) { $unreadMsgCount = (int)$unreadStmt->fetchColumn(); }
+        } catch (\Throwable $e) {}
+    }
+
+    if (!empty($_SESSION['user']) && !$isAdminNav && $navDb) {
+        try {
+            require_once __DIR__ . '/../controllers/movie_controller.php';
+            $navMovieCtrl = new MovieController($navDb);
+            $navUid = !empty($_SESSION['user']['user_id']) ? (int) $_SESSION['user']['user_id'] : 0;
+            $navEmail = (string) ($_SESSION['user']['email'] ?? '');
+            if ($navUid > 0 && $navEmail === '') {
+                $uEmailStmt = $navDb->prepare("SELECT email FROM users WHERE user_id = ? LIMIT 1");
+                $uEmailStmt->execute(array($navUid));
+                $navEmail = (string) ($uEmailStmt->fetchColumn() ?: '');
+            }
+            $notifData = $navMovieCtrl->getUserContactNotifications($navUid, $navEmail, 8);
+            $userNotifItems = $notifData['items'];
+            $userNotifUnread = (int) $notifData['unread_count'];
+        } catch (\Throwable $e) {}
+    }
+
     $currentGenreNav = isset($_GET['genre']) ? trim($_GET['genre']) : '';
     $navGenreList = array('Action', 'Adventure', 'Animation', 'Comedy', 'Crime', 'Drama', 'Horror', 'Romance', 'Sci-Fi', 'Thriller');
 ?>
+<body class="<?php echo $isHeroHeaderPage ? 'has-hero-header' : 'has-solid-header'; ?>">
     <header class="site-header" id="siteHeader">
         <nav class="container nav">
             <div class="nav-left">
@@ -30,24 +90,54 @@
             <ul class="nav-menu" id="navMenu">
                 <li><a href="index.php?action=home" class="<?php echo $currentAction === 'home' ? 'active' : ''; ?>" data-nav="home" aria-current="<?php echo $currentAction === 'home' ? 'page' : 'false'; ?>">Home</a></li>
                 <li><a href="index.php?action=discover" class="<?php echo $currentAction === 'discover' ? 'active' : ''; ?>" data-nav="discover" aria-current="<?php echo $currentAction === 'discover' ? 'page' : 'false'; ?>">Discover</a></li>
-                <li><a href="index.php?action=games" class="<?php echo ($isMoviesPage && !$isGenresPage && !$isManagePage) ? 'active' : ''; ?>" data-nav="games" aria-current="<?php echo ($isMoviesPage && !$isGenresPage && !$isManagePage) ? 'page' : 'false'; ?>">Movies</a></li>
+                <li><a href="index.php?action=movies" class="<?php echo ($isMoviesPage && !$isGenresPage && !$isManagePage) ? 'active' : ''; ?>" data-nav="movies" aria-current="<?php echo ($isMoviesPage && !$isGenresPage && !$isManagePage) ? 'page' : 'false'; ?>">Movies</a></li>
                 <li class="nav-genres-item">
                     <button type="button" class="nav-genres-btn" id="navGenresBtn" aria-haspopup="true" aria-expanded="false" aria-controls="navGenresMenu">Genres <i class="fas fa-chevron-down" aria-hidden="true"></i></button>
                     <ul class="nav-genres-menu" id="navGenresMenu">
-                        <li><a href="index.php?action=games"<?php echo $currentGenreNav === '' ? ' class="active"' : ''; ?>>All Genres</a></li>
+                        <li><a href="index.php?action=movies"<?php echo $currentGenreNav === '' ? ' class="active"' : ''; ?>>All Genres</a></li>
                         <?php foreach ($navGenreList as $navGenre): ?>
-                            <li><a href="index.php?action=games&genre=<?php echo urlencode($navGenre); ?>"<?php echo strcasecmp(trim($navGenre), trim($currentGenreNav)) === 0 ? ' class="active"' : ''; ?>><?php echo htmlspecialchars($navGenre); ?></a></li>
+                            <li><a href="index.php?action=movies&genre=<?php echo urlencode($navGenre); ?>"<?php echo strcasecmp(trim($navGenre), trim($currentGenreNav)) === 0 ? ' class="active"' : ''; ?>><?php echo htmlspecialchars($navGenre); ?></a></li>
                         <?php endforeach; ?>
                     </ul>
                 </li>
-                <li><a href="index.php?action=list" class="<?php echo $isManagePage ? 'active' : ''; ?>" data-nav="manage" aria-current="<?php echo $isManagePage ? 'page' : 'false'; ?>">Manage Movies</a></li>
+                <li><a href="index.php?action=actors" class="<?php echo in_array($currentAction, array('actors', 'actor'), true) ? 'active' : ''; ?>" data-nav="actors" aria-current="<?php echo in_array($currentAction, array('actors', 'actor'), true) ? 'page' : 'false'; ?>">Actors</a></li>
                 <?php if ($isAdminNav): ?>
-                    <li><a href="index.php?action=manageReviews" class="<?php echo $isManageReviewsPage ? 'active' : ''; ?>" data-nav="manageReviews" aria-current="<?php echo $isManageReviewsPage ? 'page' : 'false'; ?>">Manage Reviews</a></li>
+                    <?php $isAnyAdminPage = ($isManagePage || $isManageReviewsPage || $isMessagesPage); ?>
+                    <li class="nav-genres-item nav-admin-item">
+                        <button type="button" class="nav-genres-btn<?php echo $isAnyAdminPage ? ' is-active' : ''; ?>" id="navAdminBtn" aria-haspopup="true" aria-expanded="false" aria-controls="navAdminMenu">
+                            Admin<?php if ($unreadMsgCount > 0): ?><span class="nav-badge"><?php echo $unreadMsgCount; ?></span><?php endif; ?>
+                            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <ul class="nav-genres-menu nav-admin-menu" id="navAdminMenu">
+                            <li>
+                                <a href="index.php?action=list" class="<?php echo $isManagePage ? 'active' : ''; ?>">
+                                    <i class="fa-solid fa-film" aria-hidden="true"></i> Manage Movies
+                                </a>
+                            </li>
+                            <li>
+                                <a href="index.php?action=manageReviews" class="<?php echo $isManageReviewsPage ? 'active' : ''; ?>">
+                                    <i class="fa-solid fa-comments" aria-hidden="true"></i> Manage Reviews
+                                </a>
+                            </li>
+                            <li>
+                                <a href="index.php?action=messages" class="<?php echo $isMessagesPage ? 'active' : ''; ?>">
+                                    <i class="fa-solid fa-envelope" aria-hidden="true"></i> Contact Messages
+                                    <?php if ($unreadMsgCount > 0): ?><span class="nav-badge"><?php echo $unreadMsgCount; ?></span><?php endif; ?>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
                 <?php endif; ?>
             </ul>
             <div class="nav-right">
                 <form class="nav-search" action="index.php" method="get" role="search">
                     <input type="hidden" name="action" value="games">
+                    <?php if (!empty($_GET['genre'])): ?>
+                        <input type="hidden" name="genre" value="<?php echo htmlspecialchars($_GET['genre']); ?>">
+                    <?php endif; ?>
+                    <?php if (!empty($_GET['view'])): ?>
+                        <input type="hidden" name="view" value="<?php echo htmlspecialchars($_GET['view']); ?>">
+                    <?php endif; ?>
                     <input type="search" name="search" list="movieSuggestions" placeholder="Search movies..." aria-label="Search movies" autocomplete="off" value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>">
                     <datalist id="movieSuggestions">
                         <option value="The Dark Knight">
@@ -63,6 +153,7 @@
                         <option value="Jurassic Park">
                         <option value="The Lion King">
                         <option value="Train to Busan">
+                        <option value="Demon Slayer: Infinity Castle">
                         <option value="Death Note">
                         <option value="The King's Warden">
                         <option value="HUMINT">
@@ -89,8 +180,65 @@
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                     </button>
                 </form>
+                <button type="button" class="nav-theme-btn" id="themeToggleBtn" aria-label="Switch to light mode" aria-pressed="false" title="Toggle light / dark mode">
+                    <i class="fa-solid fa-sun" aria-hidden="true"></i>
+                </button>
                 <?php $navUserHref = (!empty($authController) && method_exists($authController, 'isAdmin') && $authController->isAdmin()) ? 'index.php?action=manageReviews' : 'index.php?action=account'; ?>
                 <?php if (!empty($_SESSION['user'])): ?>
+                    <?php if (!$isAdminNav): ?>
+                        <div class="nav-bell-wrap" id="navBellWrap">
+                            <button type="button" class="nav-bell-btn" id="navBellBtn" aria-haspopup="true" aria-expanded="false" aria-controls="navBellMenu" aria-label="Notifications<?php echo $userNotifUnread > 0 ? ' (' . $userNotifUnread . ' unread)' : ''; ?>">
+                                <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                                <?php if ($userNotifUnread > 0): ?>
+                                    <span class="nav-bell-badge" id="navBellBadge"><?php echo $userNotifUnread > 9 ? '9+' : $userNotifUnread; ?></span>
+                                <?php endif; ?>
+                            </button>
+                            <div class="nav-bell-dropdown" id="navBellMenu" role="region" aria-label="Request notifications">
+                                <div class="nav-bell-head">
+                                    <strong>My Request Updates</strong>
+                                    <?php if ($userNotifUnread > 0): ?>
+                                        <button type="button" class="nav-bell-mark-read" id="navBellMarkRead">Mark all read</button>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="nav-bell-list">
+                                    <?php if (empty($userNotifItems)): ?>
+                                        <div class="nav-bell-empty">
+                                            <i class="fa-regular fa-bell-slash" aria-hidden="true"></i>
+                                            <p>No requests yet.</p>
+                                            <span>Send a movie request or feedback via Contact Us to track its status here.</span>
+                                        </div>
+                                    <?php else: ?>
+                                        <?php foreach ($userNotifItems as $nItem):
+                                            $nStatus = strtolower((string) ($nItem['status'] ?? 'pending'));
+                                            if (!in_array($nStatus, array('pending', 'accepted', 'rejected'), true)) { $nStatus = 'pending'; }
+                                            $nUnread = empty($nItem['user_seen']);
+                                            $nTime = $nItem['status_updated_at'] ?: ($nItem['replied_at'] ?: $nItem['created_at']);
+                                            $nSnippet = trim((string) ($nItem['message'] ?? ''));
+                                            if (mb_strlen($nSnippet) > 72) { $nSnippet = mb_substr($nSnippet, 0, 72) . '...'; }
+                                        ?>
+                                            <a href="index.php?action=account&amp;tab=requests" class="nav-bell-item <?php echo $nUnread ? 'is-unread' : ''; ?>">
+                                                <div class="nav-bell-item-top">
+                                                    <span class="notif-status-pill is-<?php echo htmlspecialchars($nStatus); ?>">
+                                                        <span class="notif-status-dot" aria-hidden="true"></span>
+                                                        <?php echo ucfirst(htmlspecialchars($nStatus)); ?>
+                                                    </span>
+                                                    <span class="nav-bell-time"><?php echo $nTime ? htmlspecialchars(date('M j, H:i', strtotime($nTime))) : ''; ?></span>
+                                                </div>
+                                                <p class="nav-bell-msg"><?php echo htmlspecialchars($nSnippet); ?></p>
+                                                <?php if (!empty($nItem['reply_message'])): ?>
+                                                    <p class="nav-bell-reply"><i class="fa-solid fa-reply" aria-hidden="true"></i> <?php echo htmlspecialchars(mb_strlen($nItem['reply_message']) > 80 ? mb_substr($nItem['reply_message'], 0, 80) . '...' : $nItem['reply_message']); ?></p>
+                                                <?php endif; ?>
+                                            </a>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="nav-bell-footer">
+                                    <a href="index.php?action=contact"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> New Request</a>
+                                    <a href="index.php?action=account&amp;tab=requests">View All &rarr;</a>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endif; ?>
                     <a href="<?php echo $navUserHref; ?>" class="nav-user" id="navUser">
                         <span class="nav-user-avatar" aria-hidden="true"><?php echo strtoupper(substr(htmlspecialchars($_SESSION['user']['username']), 0, 1)); ?></span>
                         <span class="nav-user-name"><?php echo htmlspecialchars($_SESSION['user']['username']); ?></span>

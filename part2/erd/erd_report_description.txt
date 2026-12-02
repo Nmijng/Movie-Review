@@ -1,0 +1,71 @@
+================================================================================
+MOVIEREVIEW — ENTITY RELATIONSHIP DIAGRAM (ERD) REPORT TEXT (COMP1841)
+Database: movie_reviews_db | Engine: MySQL / MariaDB InnoDB
+Normalisation: Strict 3NF | 14 Tables | 17 Foreign Keys
+Style: Academic UK English (No first-person pronouns — ready to copy into report)
+================================================================================
+
+
+================================================================================
+OPTION A: CONCISE REPORT VERSION (~265 WORDS — RECOMMENDED FOR MAIN REPORT)
+================================================================================
+
+Entity Relationship Diagram (ERD) Design
+
+The relational database schema (movie_reviews_db) comprises 14 InnoDB tables and 17 foreign keys structured in Third Normal Form (3NF) to support core CRUD operations, multi-table SQL joins, community content moderation, and GDPR privacy compliance. Referential integrity is enforced across 15 core and associative foreign keys via ON DELETE CASCADE, preventing orphan records whenever parent users, movies, or reviews are removed.
+
+- Core Entities (users, user_profiles, movies, genres): The users table serves as the central hub, enforcing uniqueness on username and email while storing bcrypt-hashed credentials (password_hash) and access roles (role, defaulting to member). It connects to user_profiles via a one-to-zero-or-one (1 : 0..1) relationship to decouple optional biographical data from authentication records. The movies table stores catalogue entries, including an editorial base rating (DECIMAL(3,1), independent of community star scores to prevent derived-data dependency), media_type, and image_path for poster rendering, while genres maintains unique category labels.
+
+- Many-to-Many Resolution (Junction Tables): Five associative tables resolve many-to-many (M:N) relationships using composite primary keys (PK, FK) to eliminate repeating groups and duplicate rows: movie_genres (movie categorisation), user_favorite_genres (user genre preferences), movie_favorites, movie_watchlist, and review_likes.
+
+- Reviews and Moderation (submitted_reviews, review_comments): Both users and movies maintain one-to-many (1 : 0..N) relationships with submitted_reviews, which records community ratings (1-5 stars), spoiler flags, and moderation fields (status defaulting to Pending, alongside moderation_reason). Each review links 1 : 0..N to review_comments (also linked 1 : 0..N to users), defaulting to Approved while supporting administrative moderation.
+
+- Guest-Accessible and System Tables (contact_messages, cookie_consents, app_settings): Both contact_messages and cookie_consents connect to users through optional one-to-many (0..1 : 0..N) relationships configured with ON DELETE SET NULL. Allowing nullable user_id foreign keys enables unauthenticated guests to submit contact enquiries (with status and admin reply tracking) or record cookie consent choices (tracked via a unique visitor_token and SHA-256 ip_hash) while preserving audit history if an account is deleted. Finally, app_settings operates as a standalone key-value table (setting_key, setting_value) for system-level metadata.
+
+
+================================================================================
+OPTION B: DETAILED TECHNICAL BREAKDOWN (FOR APPENDIX OR VIVA PREPARATION)
+================================================================================
+
+1. Database Architecture Overview
+The MovieReview database (movie_reviews_db) uses the InnoDB storage engine to enforce foreign key constraints and ACID transactions. Two central entity tables—users and movies—anchor the schema, supported by 11 relational child/associative tables and 1 standalone system metadata table (app_settings).
+
+2. Summary of the 14 Tables
+- Core Entities (4):
+  1. users (user_id PK, username UK, password_hash, role, email UK, created_at)
+  2. user_profiles (user_id PK/FK -> users, biography, updated_at)
+  3. movies (movie_id PK, title, description, rating DECIMAL(3,1), image_path, media_type, created_at)
+  4. genres (genre_id PK, genre_name UK)
+
+- Reviews and Community Moderation (2):
+  5. submitted_reviews (review_id PK, movie_id FK -> movies, user_id FK -> users, title, content, rating TINYINT 1-5, status, spoiler, moderation_reason, created_at, updated_at)
+  6. review_comments (comment_id PK, review_id FK -> submitted_reviews, user_id FK -> users, content, status, moderation_reason, created_at)
+
+- Many-to-Many Junction Tables with Composite Primary Keys (5):
+  7. movie_genres (movie_id PK/FK, genre_id PK/FK, created_at)
+  8. user_favorite_genres (user_id PK/FK, genre_id PK/FK, created_at)
+  9. movie_favorites (user_id PK/FK, movie_id PK/FK, created_at)
+  10. movie_watchlist (user_id PK/FK, movie_id PK/FK, created_at)
+  11. review_likes (user_id PK/FK, review_id PK/FK, created_at)
+
+- Guest-Accessible and System Metadata Tables (3):
+  12. contact_messages (message_id PK, user_id FK NULL -> users, name, email, message, status ENUM, status_updated_at, user_seen, is_read, reply_message, replied_at, created_at)
+  13. cookie_consents (consent_id PK, user_id FK NULL -> users, visitor_token UK, essential, preferences, analytics, consent_version, ip_hash, created_at, updated_at)
+  14. app_settings (setting_key PK, setting_value) — standalone system configuration table.
+
+3. Referential Integrity & Crow's Foot Relationships (17 Foreign Keys)
+- 1 x One-to-Zero-or-One (1 : 0..1, ON DELETE CASCADE):
+  users -> user_profiles (user_id)
+- 2 x Optional One-to-Many (0..1 : 0..N, dashed non-identifying, ON DELETE SET NULL):
+  users -> contact_messages (user_id), users -> cookie_consents (user_id)
+- 14 x One-to-Zero-or-Many (1 : 0..N, ON DELETE CASCADE):
+  users -> submitted_reviews, review_comments, review_likes, movie_favorites, movie_watchlist, user_favorite_genres (6 FKs)
+  movies -> submitted_reviews, movie_favorites, movie_watchlist, movie_genres (4 FKs)
+  submitted_reviews -> review_comments, review_likes (2 FKs)
+  genres -> movie_genres, user_favorite_genres (2 FKs)
+
+4. Third Normal Form (3NF) Justification
+- First Normal Form (1NF): All columns store atomic values; multi-valued attributes such as movie genres and user genre preferences are decomposed into dedicated junction tables (movie_genres, user_favorite_genres).
+- Second Normal Form (2NF): Every non-key attribute is fully functionally dependent on the entire primary key. In all five composite-key junction tables, created_at depends on the complete foreign key pair.
+- Third Normal Form (3NF): No transitive dependencies exist between non-key attributes. Specifically, movies.rating stores an independent editorial base score (0.0-10.0) distinct from user star ratings (1-5) in submitted_reviews; contact_messages preserves sender name and email snapshots for unauthenticated guests and deleted accounts (ON DELETE SET NULL); and app_settings satisfies 3NF/BCNF as a pure key-value configuration table.
+================================================================================

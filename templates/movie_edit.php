@@ -12,6 +12,7 @@
     <?php endif; ?>
 
     <form action="index.php?action=edit&amp;id=<?php echo (int)$movie['movie_id']; ?>" method="POST" enctype="multipart/form-data" class="movie-form">
+        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
         <!-- Hidden field to keep existing image if no new image is uploaded -->
         <input type="hidden" name="existing_image" value="<?php echo htmlspecialchars($movie['image_path']); ?>">
 
@@ -21,30 +22,23 @@
         </div>
 
         <div class="form-group">
-            <label for="genre_id">Genre:</label>
-            <select id="genre_id" name="genre_id" required>
-                <option value="">-- Select Genre --</option>
+            <label>Genres <small>(Click to select one or more)</small>:</label>
+            <div class="genre-chip-grid" role="group" aria-label="Select movie genres">
+                <?php $selectedGenreIds = array_map('intval', (array)($movie['genre_ids'] ?? array())); ?>
                 <?php foreach ($genres as $genre): ?>
-                    <option value="<?php echo $genre['genre_id']; ?>" <?php echo ((int)$genre['genre_id'] === (int)$movie['genre_id']) ? 'selected' : ''; ?>>
-                        <?php echo htmlspecialchars($genre['genre_name']); ?>
-                    </option>
+                    <?php $isSelected = in_array((int)$genre['genre_id'], $selectedGenreIds, true); ?>
+                    <label class="genre-chip-option">
+                        <input type="checkbox" name="genre_ids[]" value="<?php echo (int)$genre['genre_id']; ?>" <?php echo $isSelected ? 'checked' : ''; ?>>
+                        <span class="genre-chip-pill"><i class="fa-solid fa-check" aria-hidden="true"></i> <?php echo htmlspecialchars($genre['genre_name']); ?></span>
+                    </label>
                 <?php endforeach; ?>
-            </select>
+            </div>
         </div>
 
         <div class="form-group">
             <label for="description">Description:</label>
             <textarea id="description" name="description" rows="5" required><?php echo htmlspecialchars($movie['description']); ?></textarea>
-        </div>
-
-        <div class="form-group">
-            <label for="rating">Rating (1-5):</label>
-            <?php
-                $editStarValue = ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($old['rating']) && $old['rating'] !== '')
-                    ? $old['rating']
-                    : number_format(min(5, max(0, ((float)($movie['rating'] ?? 0)) / 2)), 1);
-            ?>
-            <input type="number" id="rating" name="rating" min="1" max="5" step="0.1" required value="<?php echo htmlspecialchars($editStarValue); ?>">
+            <small class="form-hint">Ratings are calculated automatically from accepted community reviews.</small>
         </div>
 
         <div class="form-group">
@@ -60,7 +54,7 @@
 
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">Update Movie</button>
-            <a href="index.php?action=list" class="btn">Cancel</a>
+            <a href="index.php?action=list" class="btn btn-ghost">Cancel</a>
         </div>
     </form>
 </section>
@@ -116,5 +110,59 @@
     gap: 15px;
     justify-content: center;
     margin-top: 10px;
+}
+.form-hint {
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+.genre-chip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.genre-chip-option {
+    position: relative;
+    cursor: pointer;
+    margin: 0;
+}
+.genre-chip-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.genre-chip-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text-2);
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+    user-select: none;
+}
+.genre-chip-pill i {
+    font-size: 0.75rem;
+    display: none;
+}
+.genre-chip-option:hover .genre-chip-pill {
+    border-color: var(--accent);
+    color: var(--text);
+}
+.genre-chip-option input:checked + .genre-chip-pill {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 4px 12px var(--accent-glow);
+}
+.genre-chip-option input:checked + .genre-chip-pill i {
+    display: inline-block;
+}
+.genre-chip-option input:focus-visible + .genre-chip-pill {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }
 </style>

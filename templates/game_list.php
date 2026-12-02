@@ -4,9 +4,22 @@
 $activeSearch = isset($result['search']) ? trim((string)$result['search']) : '';
 $activeGenre = isset($result['genre']) ? trim((string)$result['genre']) : '';
 $activePlatform = isset($result['platform']) ? trim((string)$result['platform']) : '';
+$activeYear = isset($result['year']) ? trim((string)$result['year']) : '';
+$activeType = isset($result['type']) ? trim((string)$result['type']) : '';
 $activeSort = isset($result['sort']) ? trim((string)$result['sort']) : 'rating';
-$activeView = isset($result['view']) && $result['view'] === 'list' ? 'list' : 'grid';
-$hasActiveFilters = ($activeSearch !== '' || $activeGenre !== '' || $activePlatform !== '');
+$activeView = isset($result['view']) && $result['view'] === 'grid' ? 'grid' : 'list';
+$hasActiveFilters = ($activeSearch !== '' || $activeGenre !== '' || $activePlatform !== '' || $activeYear !== '' || $activeType !== '');
+
+$typeLabels = array(
+    'movie' => 'Movies',
+    'tv' => 'TV Shows',
+);
+
+$yearLabels = array(
+    '2026' => '2026 Premieres',
+    '2025' => '2025 Releases',
+    'classics' => '2024 & Earlier',
+);
 
 $sortLabels = array(
     'rating' => 'Highest Rated',
@@ -14,93 +27,46 @@ $sortLabels = array(
     'recent' => 'Recently Added',
     'alpha' => 'Alphabetical (A–Z)',
 );
+
+// Title words: First word (accent colored), Second word (white)
+if ($activeGenre !== '') {
+    $heroWord1 = $activeGenre;
+    $heroWord2 = 'Movies';
+} elseif ($activeSearch !== '') {
+    $heroWord1 = 'Search:';
+    $heroWord2 = '"' . $activeSearch . '"';
+} else {
+    $heroWord1 = 'Explore';
+    $heroWord2 = 'Movies';
+}
+
+$queryParams = $_GET;
+$queryParams['action'] = 'games';
+$gridParams = array_merge($queryParams, array('view' => 'grid'));
+$listParams = array_merge($queryParams, array('view' => 'list'));
+$gridUrl = 'index.php?' . http_build_query($gridParams);
+$listUrl = 'index.php?' . http_build_query($listParams);
 ?>
 
-<!-- Movies Catalogue Hero -->
-<section class="page-hero movies-catalogue-hero">
-    <div class="discover-hero-backdrop" aria-hidden="true"></div>
-    <div class="container movies-hero-inner">
-        <div class="discover-hero-badge">
-            <span class="discover-pulse"></span>
-            <i class="fa-solid fa-clapperboard"></i>
-            <span>Official Cinema Catalogue</span>
-        </div>
-        <h1 class="page-hero-title movies-hero-title">All Movie Reviews</h1>
-        <p class="page-hero-sub movies-hero-sub">
-            Discover acclaimed movies, explore audience star ratings, filter by genre or age certification, and read verified reviews from movie lovers worldwide.
-        </p>
-
-        <div class="hero-stats movies-stats-row">
-            <div class="hero-stat movies-stat-card">
-                <span class="movies-stat-icon"><i class="fa-solid fa-film"></i></span>
-                <div class="movies-stat-text">
-                    <span class="hero-stat-num"><?php echo (int)$result['total_games']; ?></span>
-                    <span class="hero-stat-label">Total Movies</span>
-                </div>
-            </div>
-            <div class="hero-stat movies-stat-card">
-                <span class="movies-stat-icon gold"><i class="fa-solid fa-star"></i></span>
-                <div class="movies-stat-text">
-                    <span class="hero-stat-num"><?php echo number_format((int)$result['total_reviews']); ?></span>
-                    <span class="hero-stat-label">Total Reviews</span>
-                </div>
-            </div>
-            <div class="hero-stat movies-stat-card">
-                <span class="movies-stat-icon cyan"><i class="fa-solid fa-users"></i></span>
-                <div class="movies-stat-text">
-                    <span class="hero-stat-num">128K</span>
-                    <span class="hero-stat-label">Active Critics</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Quick Genre Filter Pills -->
-        <div class="movies-genre-ribbon" role="navigation" aria-label="Quick genre filter">
-            <?php
-                $allGenreParams = array(
-                    'action' => 'games',
-                    'search' => $activeSearch,
-                    'platform' => $activePlatform,
-                    'sort' => $activeSort,
-                    'view' => $activeView,
-                );
-                $allGenreUrl = 'index.php?' . http_build_query(array_filter($allGenreParams, function ($v) { return $v !== '' && $v !== null; }));
-            ?>
-            <a href="<?php echo htmlspecialchars($allGenreUrl); ?>" class="movies-genre-pill <?php echo $activeGenre === '' ? 'active' : ''; ?>">
-                <i class="fa-solid fa-border-all"></i> All Genres
-            </a>
-            <?php foreach ($result['genres'] as $g): ?>
-                <?php
-                    $gParams = array(
-                        'action' => 'games',
-                        'genre' => $g,
-                        'search' => $activeSearch,
-                        'platform' => $activePlatform,
-                        'sort' => $activeSort,
-                        'view' => $activeView,
-                    );
-                    $gUrl = 'index.php?' . http_build_query(array_filter($gParams, function ($v) { return $v !== '' && $v !== null; }));
-                    $isCurrentGenre = (strcasecmp($activeGenre, $g) === 0);
-                ?>
-                <a href="<?php echo htmlspecialchars($gUrl); ?>" class="movies-genre-pill <?php echo $isCurrentGenre ? 'active' : ''; ?>">
-                    <?php echo htmlspecialchars($g); ?>
-                </a>
-            <?php endforeach; ?>
+<!-- GENRE HERO HEADER BANNER (Streaming Category Header) -->
+<section class="genre-hero-banner">
+    <div class="container genre-hero-container">
+        <div class="genre-hero-header">
+            <h1 class="genre-hero-title">
+                <span class="genre-hero-accent"><?php echo htmlspecialchars($heroWord1); ?></span>
+                <span class="genre-hero-main"><?php echo htmlspecialchars($heroWord2); ?></span>
+            </h1>
         </div>
     </div>
 </section>
 
 <!-- Filter & Search Toolbar -->
 <section class="toolbar movies-toolbar-wrap">
-    <form class="toolbar-form movies-toolbar-form" action="index.php" method="get">
+    <form class="toolbar-form movies-toolbar-form" id="moviesFilterForm" action="index.php" method="get">
         <div class="toolbar-row movies-toolbar-row">
             <input type="hidden" name="action" value="games">
             <input type="hidden" name="view" value="<?php echo htmlspecialchars($activeView); ?>">
-
-            <div class="movies-filter-search">
-                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                <input type="search" name="search" placeholder="Filter by title or tagline..." value="<?php echo htmlspecialchars($activeSearch); ?>" aria-label="Search movies by title">
-            </div>
+            <input type="hidden" name="search" value="<?php echo htmlspecialchars($activeSearch); ?>">
 
             <div class="movies-select-group">
                 <label class="movies-select-wrap">
@@ -124,6 +90,26 @@ $sortLabels = array(
                 </label>
 
                 <label class="movies-select-wrap">
+                    <i class="fa-solid fa-tv" aria-hidden="true"></i>
+                    <select name="type" class="select" aria-label="Filter by format">
+                        <option value="">Movies &amp; TV</option>
+                        <?php foreach ($typeLabels as $tVal => $tLabel): ?>
+                            <option value="<?php echo htmlspecialchars($tVal); ?>" <?php echo ($activeType === $tVal) ? 'selected' : ''; ?>><?php echo htmlspecialchars($tLabel); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+
+                <label class="movies-select-wrap">
+                    <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+                    <select name="year" class="select" aria-label="Filter by release era">
+                        <option value="">All Years</option>
+                        <?php foreach ($yearLabels as $yVal => $yLabel): ?>
+                            <option value="<?php echo htmlspecialchars($yVal); ?>" <?php echo ($activeYear === (string)$yVal) ? 'selected' : ''; ?>><?php echo htmlspecialchars($yLabel); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+
+                <label class="movies-select-wrap">
                     <i class="fa-solid fa-arrow-down-wide-short" aria-hidden="true"></i>
                     <select name="sort" class="select" aria-label="Sort movies">
                         <option value="rating" <?php echo ($activeSort === 'rating') ? 'selected' : ''; ?>>Highest Rated</option>
@@ -139,26 +125,10 @@ $sortLabels = array(
                     <i class="fa-solid fa-sliders" style="margin-right: 6px;"></i> Apply Filters
                 </button>
                 <?php if ($hasActiveFilters): ?>
-                    <a href="index.php?action=games&amp;view=<?php echo urlencode($activeView); ?>" class="btn btn-ghost btn-sm movies-reset-btn">
+                    <a href="index.php?action=movies&amp;view=<?php echo urlencode($activeView); ?>" class="btn btn-ghost btn-sm movies-reset-btn">
                         <i class="fa-solid fa-rotate-left" style="margin-right: 5px;"></i> Reset
                     </a>
                 <?php endif; ?>
-                <?php
-                    $queryParams = $_GET;
-                    $queryParams['action'] = 'games';
-                    $gridParams = array_merge($queryParams, array('view' => 'grid'));
-                    $listParams = array_merge($queryParams, array('view' => 'list'));
-                    $gridUrl = 'index.php?' . http_build_query($gridParams);
-                    $listUrl = 'index.php?' . http_build_query($listParams);
-                ?>
-                <div class="view-toggle movies-view-toggle" role="group" aria-label="View mode">
-                    <a href="<?php echo htmlspecialchars($gridUrl); ?>" class="view-btn <?php echo ($activeView === 'grid') ? 'active' : ''; ?>" aria-label="Grid view" title="Grid View">
-                        <i class="fa-solid fa-grip"></i>
-                    </a>
-                    <a href="<?php echo htmlspecialchars($listUrl); ?>" class="view-btn <?php echo ($activeView === 'list') ? 'active' : ''; ?>" aria-label="List view" title="List View">
-                        <i class="fa-solid fa-list"></i>
-                    </a>
-                </div>
             </div>
         </div>
     </form>
@@ -170,19 +140,43 @@ $sortLabels = array(
             <span class="movies-meta-sep">•</span>
             <span>Sorted by <strong><?php echo htmlspecialchars($sortLabels[$activeSort] ?? 'Highest Rated'); ?></strong></span>
         </div>
-        <?php if ($hasActiveFilters): ?>
-            <div class="movies-active-chips">
-                <?php if ($activeGenre !== ''): ?>
-                    <span class="movies-active-chip"><i class="fa-solid fa-tag"></i> Genre: <?php echo htmlspecialchars($activeGenre); ?></span>
-                <?php endif; ?>
-                <?php if ($activePlatform !== ''): ?>
-                    <span class="movies-active-chip"><i class="fa-solid fa-shield-halved"></i> Rated: <?php echo htmlspecialchars($activePlatform); ?></span>
-                <?php endif; ?>
-                <?php if ($activeSearch !== ''): ?>
-                    <span class="movies-active-chip"><i class="fa-solid fa-magnifying-glass"></i> "<?php echo htmlspecialchars($activeSearch); ?>"</span>
-                <?php endif; ?>
+        <div class="movies-results-right" style="display: flex; align-items: center; gap: 12px; margin-left: auto;">
+            <?php if ($hasActiveFilters): ?>
+                <div class="movies-active-chips">
+                    <?php if ($activeGenre !== ''): ?>
+                        <span class="movies-active-chip"><i class="fa-solid fa-tag"></i> Genre: <?php echo htmlspecialchars($activeGenre); ?></span>
+                    <?php endif; ?>
+                    <?php if ($activePlatform !== ''): ?>
+                        <span class="movies-active-chip"><i class="fa-solid fa-shield-halved"></i> Rated: <?php echo htmlspecialchars($activePlatform); ?></span>
+                    <?php endif; ?>
+                    <?php if ($activeYear !== ''): ?>
+                        <span class="movies-active-chip"><i class="fa-solid fa-calendar-days"></i> <?php echo htmlspecialchars($yearLabels[$activeYear] ?? $activeYear); ?></span>
+                    <?php endif; ?>
+                    <?php if ($activeType !== ''): ?>
+                        <span class="movies-active-chip"><i class="fa-solid fa-tv"></i> <?php echo htmlspecialchars($typeLabels[$activeType] ?? $activeType); ?></span>
+                    <?php endif; ?>
+                    <?php if ($activeSearch !== ''): ?>
+                        <?php
+                            $clearSearchParams = $queryParams;
+                            unset($clearSearchParams['search']);
+                            $clearSearchUrl = 'index.php?' . http_build_query($clearSearchParams);
+                        ?>
+                        <span class="movies-active-chip">
+                            <i class="fa-solid fa-magnifying-glass"></i> "<?php echo htmlspecialchars($activeSearch); ?>"
+                            <a href="<?php echo htmlspecialchars($clearSearchUrl); ?>" title="Clear search filter" style="margin-left: 6px; color: inherit; text-decoration: none; font-weight: bold; opacity: 0.75;">&times;</a>
+                        </span>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+            <div class="view-toggle movies-view-toggle" role="group" aria-label="View mode">
+                <a href="<?php echo htmlspecialchars($gridUrl); ?>" class="view-btn <?php echo ($activeView === 'grid') ? 'active' : ''; ?>" aria-label="Grid view" title="Grid View">
+                    <i class="fa-solid fa-grip"></i>
+                </a>
+                <a href="<?php echo htmlspecialchars($listUrl); ?>" class="view-btn <?php echo ($activeView === 'list') ? 'active' : ''; ?>" aria-label="List view" title="List View">
+                    <i class="fa-solid fa-list"></i>
+                </a>
             </div>
-        <?php endif; ?>
+        </div>
     </div>
 </section>
 
@@ -194,7 +188,7 @@ $sortLabels = array(
                 <div class="movies-empty-icon"><i class="fa-solid fa-film"></i></div>
                 <h2>No movies found</h2>
                 <p>Try adjusting your search keywords or clearing your active genre and rating filters.</p>
-                <a href="index.php?action=games" class="btn btn-primary" style="margin-top: 12px;">Show All Movies</a>
+                <a href="index.php?action=movies" class="btn btn-primary" style="margin-top: 12px;">Show All Movies</a>
             </div>
         <?php elseif ($activeView === 'list'): ?>
             <div class="game-list movies-list-view">
@@ -218,6 +212,8 @@ $sortLabels = array(
                 'search' => $result['search'],
                 'genre' => $result['genre'],
                 'platform' => $result['platform'],
+                'year' => $activeYear,
+                'type' => $activeType,
                 'sort' => $result['sort'],
                 'view' => $result['view'],
             );

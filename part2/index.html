@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COMP1841 Coursework Part 2 — System Design Hub</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --primary: #3b82f6;
+      --accent: #f59e0b;
+      --emerald: #10b981;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+    .header-info h1 {
+      font-size: 1.6rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .header-info p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+    .header-actions {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    .btn {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .btn:hover { background: #334155; border-color: #64748b; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-emerald { background: var(--emerald); border-color: var(--emerald); }
+    .btn-emerald:hover { background: #059669; }
+
+    main {
+      flex: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(30, 58, 138, 0.4) 0%, rgba(15, 23, 42, 0.8) 100%);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 12px;
+      padding: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+    .hero-banner h2 { font-size: 1.4rem; color: #fff; margin-bottom: 0.5rem; }
+    .hero-banner p { font-size: 0.95rem; color: #cbd5e1; max-width: 800px; line-height: 1.5; }
+
+    .deliverables-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 1.8rem;
+    }
+
+    .item-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.8rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .item-card:hover {
+      transform: translateY(-4px);
+      border-color: #3b82f6;
+    }
+    .card-top { margin-bottom: 1.5rem; }
+    .card-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1.2rem;
+    }
+    .icon-erd { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .icon-nav { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .icon-wf { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+
+    .item-card h3 { font-size: 1.25rem; color: #fff; margin-bottom: 0.5rem; }
+    .item-card p { font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 1rem; }
+    .feature-list {
+      list-style: none;
+      font-size: 0.82rem;
+      color: #d1d5db;
+      margin-bottom: 1.2rem;
+    }
+    .feature-list li {
+      padding: 0.35rem 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .feature-list li i { color: #10b981; font-size: 0.8rem; }
+
+    .card-buttons {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    footer {
+      background: #0f172a;
+      border-top: 1px solid var(--border);
+      padding: 1.5rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-info">
+      <h1><i class="fa-solid fa-compass-drafting" style="color: #60a5fa;"></i> COMP1841 Coursework Part 2 — System Design Hub</h1>
+      <p>MovieReview CRUD Platform • Entity Relationship Diagram (ERD), Navigation Diagram & Wireframes</p>
+    </div>
+    <div class="header-actions">
+      <a href="../index.php" target="_blank" class="btn btn-emerald"><i class="fa-solid fa-rocket"></i> Launch Live Application</a>
+      <a href="../report/report.html" target="_blank" class="btn btn-primary" style="background:#f43f5e; border-color:#f43f5e;"><i class="fa-solid fa-graduation-cap"></i> Coursework Final Report</a>
+      <a href="system_design_report.md" class="btn"><i class="fa-solid fa-file-lines"></i> Open Design Report</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero-banner">
+      <div>
+        <h2>System Architecture &amp; Specification Deliverables</h2>
+        <p>This folder contains the complete formal design deliverables for the COMP1841 coursework Part 2 and Part 3 report, including high-resolution vector diagrams (SVG), interactive browser viewers, comprehensive specifications, and normalization proofs.</p>
+      </div>
+      <div>
+        <a href="system_design_report.md" class="btn btn-primary"><i class="fa-solid fa-book-open"></i> Full Academic Report</a>
+      </div>
+    </div>
+
+    <div class="deliverables-grid">
+      <!-- ERD Card -->
+      <div class="item-card">
+        <div class="card-top">
+          <div class="card-icon icon-erd"><i class="fa-solid fa-database"></i></div>
+          <h3>1. Entity Relationship Diagram (Strict 3NF)</h3>
+          <p>Relational database architecture covering 12 tables normalized to Third Normal Form (3NF) on MySQL InnoDB with 15 active foreign key constraints and cascade rules.</p>
+          <ul class="feature-list">
+            <li><i class="fa-solid fa-check"></i> 12 core tables in 3NF (genres, movies, users, reviews, comments, likes, watchlist, favorites...)</li>
+            <li><i class="fa-solid fa-check"></i> 15 active Foreign Keys (FK) with CASCADE and referential integrity rules</li>
+            <li><i class="fa-solid fa-check"></i> Strict 1NF, 2NF, and 3NF normalization proofs with AI moderation attributes</li>
+            <li><i class="fa-solid fa-check"></i> Atomic user_favorite_genres & movie_genres bridge tables resolving multi-valued data</li>
+          </ul>
+        </div>
+        <div class="card-buttons">
+          <a href="erd/erd_viewer.html" class="btn btn-primary"><i class="fa-solid fa-eye"></i> Interactive Viewer</a>
+          <a href="erd/figma_erd_guide.html" class="btn" style="background:#2563eb; border-color:#2563eb; color:#fff;"><i class="fa-brands fa-figma"></i> Figma Guide</a>
+          <a href="erd/normalization_analysis.md" class="btn btn-emerald"><i class="fa-solid fa-graduation-cap"></i> 3NF Proofs</a>
+          <a href="erd/erd_diagram.svg" download class="btn"><i class="fa-solid fa-download"></i> Download SVG</a>
+          <a href="erd/erd_specification.md" class="btn"><i class="fa-solid fa-file-code"></i> Specs</a>
+        </div>
+      </div>
+
+      <!-- Navigation Diagram Card -->
+      <div class="item-card">
+        <div class="card-top">
+          <div class="card-icon icon-nav"><i class="fa-solid fa-compass"></i></div>
+          <h3>2. Navigation Diagram & User Flow</h3>
+          <p>Comprehensive site taxonomy and routing structure mapping out the Front Controller pattern (`index.php?action=...`) across three access tiers.</p>
+          <ul class="feature-list">
+            <li><i class="fa-solid fa-check"></i> Role-based access: Public / Guest (with Actors directory), Member, and Admin</li>
+            <li><i class="fa-solid fa-check"></i> Member self-management: ownership-guarded deletion of own reviews & comments</li>
+            <li><i class="fa-solid fa-check"></i> Security boundaries: auth guards, admin gates, CSRF, and responsive mobile menu</li>
+            <li><i class="fa-solid fa-check"></i> Complete action routing & HTTP method dictionary</li>
+          </ul>
+        </div>
+        <div class="card-buttons">
+          <a href="navigation/navigation_viewer.html" class="btn btn-primary"><i class="fa-solid fa-eye"></i> Interactive Viewer</a>
+          <a href="navigation/figma_guide.html" class="btn btn-emerald"><i class="fa-brands fa-figma"></i> Figma Guide</a>
+          <a href="navigation/navigation_diagram.svg" download class="btn"><i class="fa-solid fa-download"></i> Download SVG</a>
+          <a href="navigation/navigation_specification.md" class="btn"><i class="fa-solid fa-file-code"></i> Specs</a>
+        </div>
+      </div>
+
+      <!-- Wireframes Card -->
+      <div class="item-card">
+        <div class="card-top">
+          <div class="card-icon icon-wf"><i class="fa-solid fa-layer-group"></i></div>
+          <h3>3. UI/UX Wireframe Blueprints</h3>
+          <p>Low-to-mid fidelity wireframe designs for all core desktop and mobile viewports, including component layouts, form structures, and annotations.</p>
+          <ul class="feature-list">
+            <li><i class="fa-solid fa-check"></i> 8 key screen designs with updated Classic Cinema section & Cast carousel</li>
+            <li><i class="fa-solid fa-check"></i> Desktop blueprint (1280px+) & Mobile responsive (375px) with collapsible navbar</li>
+            <li><i class="fa-solid fa-check"></i> Review & comment self-deletion buttons on detail and account dashboard</li>
+            <li><i class="fa-solid fa-check"></i> WCAG 2.1 AA accessibility & dark cinema rose/pink branding</li>
+          </ul>
+        </div>
+        <div class="card-buttons">
+          <a href="wireframes/wireframes_viewer.html" class="btn btn-primary"><i class="fa-solid fa-eye"></i> Interactive Gallery</a>
+          <a href="wireframes/wireframes_desktop.svg" download class="btn"><i class="fa-solid fa-download"></i> Desktop SVG</a>
+          <a href="wireframes/wireframes.md" class="btn"><i class="fa-solid fa-file-code"></i> Specs</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 MovieReview CRUD System • COMP1841 Web Programming 1 Coursework • Greenwich IT Solutions</p>
+  </footer>
+
+</body>
+</html>

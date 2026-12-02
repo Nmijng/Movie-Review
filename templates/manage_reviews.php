@@ -220,6 +220,11 @@
                                     <span class="manage-status manage-status-<?php echo strtolower($rStatus); ?>">
                                         <?php echo htmlspecialchars($rStatus); ?>
                                     </span>
+                                    <?php if (!empty($r['moderation_reason'])): ?>
+                                        <small style="display: block; font-size: 0.72rem; color: #c084fc; margin-top: 4px;" title="AI Analysis">
+                                            <i class="fa-solid fa-robot"></i> <?php echo htmlspecialchars($r['moderation_reason']); ?>
+                                        </small>
+                                    <?php endif; ?>
                                 </td>
                                 <td class="manage-actions-cell">
                                     <button type="button" class="btn btn-ghost btn-sm manage-review-details-btn">View Details</button>
@@ -234,6 +239,91 @@
                     <?php endif; ?>
                 </tbody>
             </table>
+        </div>
+
+        <!-- COMMENT MODERATION QUEUE -->
+        <div id="comments" class="manage-comments-section" style="margin-top: 48px; padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;">
+                <div>
+                    <h2 style="font-size: 1.35rem; font-weight: 700; color: #f8fafc; margin: 0 0 4px;">
+                        <i class="fa-solid fa-comments" style="color: #38bdf8; margin-right: 8px;"></i> Comments Moderation Queue
+                    </h2>
+                    <p style="color: #94a3b8; font-size: 0.88rem; margin: 0;">
+                        Review discussions flagged as <strong style="color: #eab308;">Pending</strong> by the Hybrid AI moderation engine before publishing.
+                    </p>
+                </div>
+                <div>
+                    <span style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); padding: 4px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;">
+                        Pending Comments: <?php echo !empty($pendingComments) ? count($pendingComments) : 0; ?>
+                    </span>
+                </div>
+            </div>
+
+            <div class="manage-table-wrap">
+                <table class="manage-table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Movie / Review</th>
+                            <th>Comment Content</th>
+                            <th>AI Moderation Note</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($pendingComments)): ?>
+                            <tr>
+                                <td colspan="6" class="manage-empty-cell">
+                                    <div class="manage-empty-box" style="padding: 24px;">
+                                        <i class="fa-regular fa-circle-check" style="color: #22c55e;"></i>
+                                        <p>No comments awaiting moderation right now. All discussion comments are clean or already reviewed.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php else: ?>
+                            <?php foreach ($pendingComments as $pc): ?>
+                                <tr>
+                                    <td>
+                                        <div class="manage-user-cell">
+                                            <span class="manage-avatar"><?php echo strtoupper(substr(htmlspecialchars($pc['username']), 0, 1)); ?></span>
+                                            <strong><?php echo htmlspecialchars($pc['username']); ?></strong>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <a href="index.php?action=detail&amp;id=<?php echo (int)$pc['movie_id']; ?>#reviews" style="color: #38bdf8; font-weight: 600; text-decoration: none;">
+                                            <?php echo htmlspecialchars($pc['movie_title']); ?>
+                                        </a>
+                                        <small style="display: block; color: #94a3b8; font-size: 0.78rem;">Re: <?php echo htmlspecialchars($pc['review_title']); ?></small>
+                                    </td>
+                                    <td style="max-width: 320px; word-break: break-word;">
+                                        <?php echo nl2br(htmlspecialchars($pc['content'])); ?>
+                                    </td>
+                                    <td>
+                                        <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; background: rgba(167, 139, 250, 0.15); color: #c084fc; border: 1px solid rgba(167, 139, 250, 0.3); padding: 3px 8px; border-radius: 4px;">
+                                            <i class="fa-solid fa-robot"></i> <?php echo htmlspecialchars(!empty($pc['moderation_reason']) ? $pc['moderation_reason'] : 'Under review'); ?>
+                                        </span>
+                                    </td>
+                                    <td style="font-size: 0.8rem; color: #64748b; white-space: nowrap;">
+                                        <?php echo htmlspecialchars(substr($pc['created_at'], 0, 16)); ?>
+                                    </td>
+                                    <td class="manage-actions-cell" style="white-space: nowrap;">
+                                        <a href="index.php?action=approveComment&amp;comment_id=<?php echo (int)$pc['comment_id']; ?>&amp;from=manage" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-check"></i> Approve
+                                        </a>
+                                        <a href="index.php?action=rejectComment&amp;comment_id=<?php echo (int)$pc['comment_id']; ?>&amp;from=manage" class="btn btn-dark btn-sm">
+                                            <i class="fas fa-ban"></i> Reject
+                                        </a>
+                                        <a href="index.php?action=deleteReviewComment&amp;comment_id=<?php echo (int)$pc['comment_id']; ?>&amp;from=manage" class="btn btn-danger btn-sm" onclick="return confirm('Permanently delete this comment?');">
+                                            <i class="fas fa-trash-can"></i> Delete
+                                        </a>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 
@@ -498,7 +588,7 @@
 .manage-modal-actions .btn-primary:hover { background: #15803d; box-shadow: none; }
 
 @media (max-width: 768px) {
-    .manage-stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .manage-stats-grid { display: none; }
 }
 </style>
 

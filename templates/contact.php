@@ -1,6 +1,13 @@
 <section class="contact-container">
     <h2>Contact Us</h2>
-    <p class="contact-intro">Have a movie recommendation or feedback? We'd love to hear from you!</p>
+    <p class="contact-intro">Have a movie recommendation, request, or feedback? We'd love to hear from you!</p>
+
+    <?php if (!empty($_SESSION['user'])): ?>
+        <div class="contact-track-hint">
+            <i class="fa-solid fa-bell" aria-hidden="true"></i>
+            <span>Signed in as <strong><?php echo htmlspecialchars($_SESSION['user']['username']); ?></strong> — you'll get a notification in the header bell when Admin accepts or rejects your request.</span>
+        </div>
+    <?php endif; ?>
 
     <?php if (!empty($message)): ?>
         <div class="alert success" role="status">
@@ -36,7 +43,7 @@
 
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">Send Message</button>
-            <a href="index.php?action=games" class="btn btn-ghost">Back to Movies</a>
+            <a href="index.php?action=movies" class="btn btn-ghost">Back to Movies</a>
         </div>
     </form>
 
@@ -67,7 +74,25 @@
 .contact-intro {
     text-align: center;
     color: var(--text-2);
-    margin-bottom: 30px;
+    margin-bottom: 20px;
+}
+.contact-track-hint {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    margin-bottom: 22px;
+    background: rgba(56, 189, 248, 0.09);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 8px;
+    color: #cbd5e1;
+    font-size: 13px;
+    line-height: 1.45;
+}
+.contact-track-hint i {
+    color: #38bdf8;
+    font-size: 15px;
+    flex-shrink: 0;
 }
 .contact-form {
     display: flex;

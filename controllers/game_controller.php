@@ -10,53 +10,96 @@ class GameController {
 
     private function ensureInteractionTables() {
         if (!$this->pdo) { return; }
+        $this->pdo->exec("CREATE TABLE IF NOT EXISTS movie_genres (
+            movie_id INT UNSIGNED NOT NULL,
+            genre_id INT UNSIGNED NOT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (movie_id, genre_id),
+            CONSTRAINT fk_mg_movie FOREIGN KEY (movie_id) REFERENCES movies(movie_id) ON DELETE CASCADE ON UPDATE CASCADE,
+            CONSTRAINT fk_mg_genre FOREIGN KEY (genre_id) REFERENCES genres(genre_id) ON DELETE CASCADE ON UPDATE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         $this->pdo->exec("CREATE TABLE IF NOT EXISTS submitted_reviews (
             review_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
             movie_id INT UNSIGNED NOT NULL,
-            username VARCHAR(50) NOT NULL,
+            user_id INT UNSIGNED NOT NULL,
             title VARCHAR(120) NOT NULL,
             content TEXT NOT NULL,
             rating TINYINT UNSIGNED NOT NULL,
             status VARCHAR(20) NOT NULL DEFAULT 'Pending',
+            moderation_reason VARCHAR(255) NULL,
             spoiler TINYINT(1) NOT NULL DEFAULT 0,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-            INDEX(movie_id), INDEX(username), INDEX(status)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+            INDEX(status),
+            INDEX idx_reviews_user (user_id),
+            CONSTRAINT fk_reviews_movie FOREIGN KEY (movie_id) REFERENCES movies(movie_id) ON DELETE CASCADE ON UPDATE CASCADE,
+            CONSTRAINT fk_reviews_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE ON UPDATE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         $this->pdo->exec("CREATE TABLE IF NOT EXISTS movie_favorites (
-            username VARCHAR(50) NOT NULL,
+            user_id INT UNSIGNED NOT NULL,
             movie_id INT UNSIGNED NOT NULL,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            PRIMARY KEY(username, movie_id)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-        // These are interaction records, not demo/session state.  The unique
-        // keys make a heart behave like a social-media reaction: one per user.
+            PRIMARY KEY(user_id, movie_id),
+            CONSTRAINT fk_favs_movie FOREIGN KEY (movie_id) REFERENCES movies(movie_id) ON DELETE CASCADE ON UPDATE CASCADE,
+            CONSTRAINT fk_favs_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE ON UPDATE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         $this->pdo->exec("CREATE TABLE IF NOT EXISTS review_likes (
-            username VARCHAR(50) NOT NULL,
+            user_id INT UNSIGNED NOT NULL,
             review_id INT UNSIGNED NOT NULL,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            PRIMARY KEY (username, review_id), INDEX (review_id)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+            PRIMARY KEY (user_id, review_id),
+            CONSTRAINT fk_likes_review FOREIGN KEY (review_id) REFERENCES submitted_reviews(review_id) ON DELETE CASCADE ON UPDATE CASCADE,
+            CONSTRAINT fk_likes_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE ON UPDATE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         $this->pdo->exec("CREATE TABLE IF NOT EXISTS movie_watchlist (
-            username VARCHAR(50) NOT NULL,
+            user_id INT UNSIGNED NOT NULL,
             movie_id INT UNSIGNED NOT NULL,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            PRIMARY KEY (username, movie_id)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+            PRIMARY KEY (user_id, movie_id),
+            CONSTRAINT fk_watch_movie FOREIGN KEY (movie_id) REFERENCES movies(movie_id) ON DELETE CASCADE ON UPDATE CASCADE,
+            CONSTRAINT fk_watch_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE ON UPDATE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         $this->pdo->exec("CREATE TABLE IF NOT EXISTS review_comments (
             comment_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
             review_id INT UNSIGNED NOT NULL,
-            username VARCHAR(50) NOT NULL,
+            user_id INT UNSIGNED NOT NULL,
             content TEXT NOT NULL,
+            status VARCHAR(20) NOT NULL DEFAULT 'Approved',
+            moderation_reason VARCHAR(255) NULL,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            INDEX (review_id), INDEX (username)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+            INDEX idx_comments_status (status),
+            INDEX idx_comments_user (user_id),
+            CONSTRAINT fk_comments_review FOREIGN KEY (review_id) REFERENCES submitted_reviews(review_id) ON DELETE CASCADE ON UPDATE CASCADE,
+            CONSTRAINT fk_comments_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE ON UPDATE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         $this->pdo->exec("CREATE TABLE IF NOT EXISTS user_profiles (
-            username VARCHAR(50) PRIMARY KEY,
+            user_id INT UNSIGNED NOT NULL PRIMARY KEY,
             biography VARCHAR(500) NOT NULL DEFAULT '',
-            favorite_genres VARCHAR(255) NOT NULL DEFAULT '',
-            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            CONSTRAINT fk_profiles_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE ON UPDATE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $this->pdo->exec("CREATE TABLE IF NOT EXISTS user_favorite_genres (
+            user_id INT UNSIGNED NOT NULL,
+            genre_id INT UNSIGNED NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_id, genre_id),
+            CONSTRAINT fk_ufg_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE ON UPDATE CASCADE,
+            CONSTRAINT fk_ufg_genre FOREIGN KEY (genre_id) REFERENCES genres(genre_id) ON DELETE CASCADE ON UPDATE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+        // Idempotent migrations for existing installations
+        try {
+            $this->pdo->exec("ALTER TABLE review_comments ADD COLUMN status VARCHAR(20) NOT NULL DEFAULT 'Approved'");
+        } catch (Exception $e) {}
+        try {
+            $this->pdo->exec("ALTER TABLE review_comments ADD COLUMN moderation_reason VARCHAR(255) NULL");
+        } catch (Exception $e) {}
+        try {
+            $this->pdo->exec("ALTER TABLE review_comments ADD INDEX idx_comments_status (status)");
+        } catch (Exception $e) {}
+        try {
+            $this->pdo->exec("ALTER TABLE submitted_reviews ADD COLUMN moderation_reason VARCHAR(255) NULL");
+        } catch (Exception $e) {}
     }
 
     public function normalizeModerationStatus($status) {
@@ -68,7 +111,7 @@ class GameController {
     }
 
     private function setModerationFlash($type, $text) {
-        if (session_status() === PHP_SESSION_NONE) { session_start(); }
+        if (session_status() === PHP_SESSION_NONE && !headers_sent()) { session_start(); }
         $_SESSION['moderation_flash'] = array(
             'type' => $type,
             'text' => $text,
@@ -76,15 +119,56 @@ class GameController {
     }
 
     public function consumeModerationFlash() {
-        if (session_status() === PHP_SESSION_NONE) { session_start(); }
+        if (session_status() === PHP_SESSION_NONE && !headers_sent()) { session_start(); }
         $flash = $_SESSION['moderation_flash'] ?? null;
         unset($_SESSION['moderation_flash']);
         return $flash;
     }
 
+    public function getSessionUserId() {
+        if (session_status() === PHP_SESSION_NONE) { session_start(); }
+        if (!empty($_SESSION['user']['user_id'])) {
+            return (int) $_SESSION['user']['user_id'];
+        }
+        if (!empty($_SESSION['user']['username']) && $this->pdo) {
+            $stmt = $this->pdo->prepare("SELECT user_id FROM users WHERE username = ? LIMIT 1");
+            $stmt->execute([$_SESSION['user']['username']]);
+            $uid = $stmt->fetchColumn();
+            if ($uid) {
+                $_SESSION['user']['user_id'] = (int) $uid;
+                return (int) $uid;
+            }
+        }
+        return 0;
+    }
+
+    public function resolveUserId($usernameOrId) {
+        if (!$this->pdo) { return 0; }
+        if (is_numeric($usernameOrId) && (int)$usernameOrId > 0) {
+            return (int) $usernameOrId;
+        }
+        $name = trim((string) $usernameOrId);
+        if ($name === '') {
+            return $this->getSessionUserId();
+        }
+        if (isset($_SESSION['user']['username']) && strcasecmp($_SESSION['user']['username'], $name) === 0 && !empty($_SESSION['user']['user_id'])) {
+            return (int) $_SESSION['user']['user_id'];
+        }
+        $stmt = $this->pdo->prepare("SELECT user_id FROM users WHERE username = ? LIMIT 1");
+        $stmt->execute([$name]);
+        $uid = $stmt->fetchColumn();
+        return $uid ? (int) $uid : 0;
+    }
+
     private function getSubmittedReviewsForGame($gameId) {
         if ($this->pdo) {
-            $statement = $this->pdo->prepare("SELECT review_id, movie_id, username, title, content, rating, status, spoiler, created_at FROM submitted_reviews WHERE movie_id = ? AND status <> 'Rejected' ORDER BY created_at DESC");
+            $statement = $this->pdo->prepare("
+                SELECT r.review_id, r.movie_id, r.user_id, u.username, r.title, r.content, r.rating, r.status, r.spoiler, r.created_at
+                FROM submitted_reviews r
+                JOIN users u ON u.user_id = r.user_id
+                WHERE r.movie_id = ? AND r.status <> 'Rejected'
+                ORDER BY r.created_at DESC
+            ");
             $statement->execute(array((int)$gameId));
             return array_map(function ($review) {
                 $likes = $this->countReviewLikes((int)$review['review_id']);
@@ -97,7 +181,6 @@ class GameController {
                     'content' => $review['content'],
                     'date' => date('Y-m-d', strtotime($review['created_at'])),
                     'status' => $modStatus,
-                    'helpful' => $likes,
                     'likes' => $likes,
                     'spoiler' => (bool)$review['spoiler'],
                     'submitted' => $modStatus === 'Pending',
@@ -113,8 +196,15 @@ class GameController {
 
     private function addSubmittedReview($gameId, $review) {
         if ($this->pdo) {
-            $statement = $this->pdo->prepare('INSERT INTO submitted_reviews (movie_id, username, title, content, rating, status, spoiler) VALUES (?, ?, ?, ?, ?, ?, ?)');
-            return $statement->execute(array((int)$gameId, $review['user'], $review['title'], $review['content'], (int)$review['rating'], $review['status'], !empty($review['spoiler']) ? 1 : 0));
+            $userId = !empty($review['user_id']) ? (int)$review['user_id'] : $this->resolveUserId($review['user'] ?? '');
+            if ($userId <= 0) {
+                $userId = $this->getSessionUserId();
+            }
+            if ($userId <= 0) {
+                return false;
+            }
+            $statement = $this->pdo->prepare('INSERT INTO submitted_reviews (movie_id, user_id, title, content, rating, status, spoiler, moderation_reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+            return $statement->execute(array((int)$gameId, $userId, $review['title'], $review['content'], (int)$review['rating'], $review['status'], !empty($review['spoiler']) ? 1 : 0, $review['moderation_reason'] ?? null));
         }
         if (session_status() === PHP_SESSION_NONE) { session_start(); }
         if (!isset($_SESSION['submitted_reviews'][$gameId]) || !is_array($_SESSION['submitted_reviews'][$gameId])) {
@@ -139,6 +229,11 @@ class GameController {
             setting_value VARCHAR(255) NOT NULL
         ) ENGINE=InnoDB");
 
+        $colCheck = $this->pdo->query("SHOW COLUMNS FROM movies LIKE 'media_type'");
+        if ($colCheck && $colCheck->fetch() === false) {
+            $this->pdo->exec("ALTER TABLE movies ADD COLUMN media_type VARCHAR(16) NOT NULL DEFAULT 'movie' AFTER image_path");
+        }
+
         $check = $this->pdo->prepare("SELECT setting_value FROM app_settings WHERE setting_key = ?");
         $check->execute(array('catalogue_seeded_v1'));
         if ($check->fetchColumn() === false) {
@@ -151,9 +246,28 @@ class GameController {
         $checkKr->execute(array('korean_2025_2026_seeded_v1'));
         if ($checkKr->fetchColumn() === false) {
             $this->insertCatalogMovies($this->getKorean20252026Catalog());
-            $this->seedKorean20252026Reviews();
+            $this->seedReviewsMap($this->getKorean20252026SeedReviews());
             $this->pdo->prepare("INSERT INTO app_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)")
                 ->execute(array('korean_2025_2026_seeded_v1', '1'));
+        }
+
+        $checkTv = $this->pdo->prepare("SELECT setting_value FROM app_settings WHERE setting_key = ?");
+        $checkTv->execute(array('tv_shows_top10_seeded_v1'));
+        if ($checkTv->fetchColumn() === false) {
+            $this->pdo->prepare("UPDATE movies SET media_type = 'tv' WHERE title = ?")->execute(array('Death Note'));
+            $this->insertCatalogMovies($this->getTvShowsCatalog());
+            $this->seedReviewsMap($this->getTvShowsSeedReviews());
+            $this->pdo->prepare("INSERT INTO app_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)")
+                ->execute(array('tv_shows_top10_seeded_v1', '1'));
+        }
+
+        $checkDs = $this->pdo->prepare("SELECT setting_value FROM app_settings WHERE setting_key = ?");
+        $checkDs->execute(array('demon_slayer_infinity_castle_v1'));
+        if ($checkDs->fetchColumn() === false) {
+            $this->insertCatalogMovies(array($this->getDemonSlayerMovie()));
+            $this->seedReviewsMap($this->getDemonSlayerSeedReviews());
+            $this->pdo->prepare("INSERT INTO app_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)")
+                ->execute(array('demon_slayer_infinity_castle_v1', '1'));
         }
     }
 
@@ -161,34 +275,46 @@ class GameController {
         $findGenre = $this->pdo->prepare("SELECT genre_id FROM genres WHERE genre_name = ?");
         $addGenre = $this->pdo->prepare("INSERT IGNORE INTO genres (genre_name) VALUES (?)");
         $findMovie = $this->pdo->prepare("SELECT movie_id FROM movies WHERE title = ? LIMIT 1");
-        $addMovie = $this->pdo->prepare("INSERT INTO movies (title, genre_id, description, rating, image_path) VALUES (?, ?, ?, ?, ?)");
+        $addMovie = $this->pdo->prepare("INSERT INTO movies (title, description, rating, image_path, media_type) VALUES (?, ?, ?, ?, ?)");
+        $addMovieGenre = $this->pdo->prepare("INSERT IGNORE INTO movie_genres (movie_id, genre_id) VALUES (?, ?)");
 
         foreach ($catalog as $game) {
-            $genreName = $game['genres'][0] ?? 'Other';
-            $addGenre->execute(array($genreName));
-            $findGenre->execute(array($genreName));
-            $genreId = (int) $findGenre->fetchColumn();
+            $genreNames = !empty($game['genres']) && is_array($game['genres']) ? $game['genres'] : array($game['genres'] ?? 'Other');
+            $genreIds = array();
+            foreach ($genreNames as $gName) {
+                $addGenre->execute(array($gName));
+                $findGenre->execute(array($gName));
+                $gid = (int) $findGenre->fetchColumn();
+                if ($gid > 0) { $genreIds[] = $gid; }
+            }
 
             $findMovie->execute(array($game['title']));
-            if ($findMovie->fetchColumn() !== false) {
-                continue;
+            $existingMovieId = $findMovie->fetchColumn();
+            if ($existingMovieId !== false) {
+                $movieId = (int) $existingMovieId;
+            } else {
+                $imagePath = $game['image_path'] ?? null;
+                if ($imagePath && str_starts_with($imagePath, 'uploads/')) {
+                    $imagePath = basename($imagePath);
+                }
+                $mediaType = ($game['media_type'] ?? 'movie') === 'tv' ? 'tv' : 'movie';
+                $addMovie->execute(array(
+                    $game['title'],
+                    $game['description'],
+                    min(10, max(1, (float) $game['rating'] * 2)),
+                    $imagePath,
+                    $mediaType,
+                ));
+                $movieId = (int) $this->pdo->lastInsertId();
             }
 
-            $imagePath = $game['image_path'] ?? null;
-            if ($imagePath && str_starts_with($imagePath, 'uploads/')) {
-                $imagePath = basename($imagePath);
+            foreach ($genreIds as $gid) {
+                $addMovieGenre->execute(array($movieId, $gid));
             }
-            $addMovie->execute(array(
-                $game['title'],
-                $genreId,
-                $game['description'],
-                min(10, max(1, (float) $game['rating'] * 2)),
-                $imagePath,
-            ));
         }
     }
 
-    private function seedKorean20252026Reviews() {
+    private function seedReviewsMap(array $reviewsMap) {
         $seedUsers = array(
             array('minji_film', 'minji@kcinema.local'),
             array('hyun_cinema', 'hyun@kcinema.local'),
@@ -196,30 +322,36 @@ class GameController {
             array('jihoon_k', 'jihoon@kcinema.local'),
             array('haneul_rev', 'haneul@kcinema.local'),
         );
-        $addUser = $this->pdo->prepare("INSERT IGNORE INTO users (username, password_hash, email) VALUES (?, ?, ?)");
+        $addUser = $this->pdo->prepare("INSERT IGNORE INTO users (username, password_hash, email, role) VALUES (?, ?, ?, 'member')");
         $defaultHash = '$2y$10$D4fsITxrb2iKWc6fkMgfm.s4AZ4ZemNQRrCa8ptfzf09e2NDN5TwK';
         foreach ($seedUsers as $u) {
             $addUser->execute(array($u[0], $defaultHash, $u[1]));
         }
 
+        $findUser = $this->pdo->prepare("SELECT user_id FROM users WHERE username = ? LIMIT 1");
         $findMovie = $this->pdo->prepare("SELECT movie_id FROM movies WHERE title = ? LIMIT 1");
-        $checkReview = $this->pdo->prepare("SELECT review_id FROM submitted_reviews WHERE movie_id = ? AND username = ? AND title = ? LIMIT 1");
-        $addReview = $this->pdo->prepare("INSERT INTO submitted_reviews (movie_id, username, title, content, rating, status, spoiler, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+        $checkReview = $this->pdo->prepare("SELECT review_id FROM submitted_reviews WHERE movie_id = ? AND user_id = ? AND title = ? LIMIT 1");
+        $addReview = $this->pdo->prepare("INSERT INTO submitted_reviews (movie_id, user_id, title, content, rating, status, spoiler, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
 
-        foreach ($this->getKorean20252026SeedReviews() as $movieTitle => $reviews) {
+        foreach ($reviewsMap as $movieTitle => $reviews) {
             $findMovie->execute(array($movieTitle));
             $movieId = (int) $findMovie->fetchColumn();
             if ($movieId <= 0) {
                 continue;
             }
             foreach ($reviews as $rev) {
-                $checkReview->execute(array($movieId, $rev['user'], $rev['title']));
+                $findUser->execute(array($rev['user']));
+                $userId = (int) $findUser->fetchColumn();
+                if ($userId <= 0) {
+                    continue;
+                }
+                $checkReview->execute(array($movieId, $userId, $rev['title']));
                 if ($checkReview->fetchColumn() !== false) {
                     continue;
                 }
                 $addReview->execute(array(
                     $movieId,
-                    $rev['user'],
+                    $userId,
                     $rev['title'],
                     $rev['content'],
                     (int) $rev['rating'],
@@ -242,7 +374,14 @@ class GameController {
 
         try {
             $this->synchronizeCatalog();
-            $rows = $this->pdo->query("SELECT m.*, g.genre_name FROM movies m LEFT JOIN genres g ON g.genre_id = m.genre_id ORDER BY m.movie_id ASC")->fetchAll();
+            $rows = $this->pdo->query("
+                SELECT m.*, GROUP_CONCAT(DISTINCT g.genre_name ORDER BY g.genre_name ASC SEPARATOR ', ') AS genre_names
+                FROM movies m
+                LEFT JOIN movie_genres mg ON m.movie_id = mg.movie_id
+                LEFT JOIN genres g ON g.genre_id = mg.genre_id
+                GROUP BY m.movie_id
+                ORDER BY m.movie_id ASC
+            ")->fetchAll();
             $fallbackByTitle = array();
             foreach ($this->getFallbackGames() as $fallback) {
                 $fallbackByTitle[$fallback['title']] = $fallback;
@@ -271,7 +410,8 @@ class GameController {
                 $game['description'] = $row['description'];
                 $game['rating'] = (float) $row['rating'] / 2;
                 $game['image_path'] = $imagePath;
-                $game['genres'] = array($row['genre_name'] ?: 'Other');
+                $game['genres'] = !empty($row['genre_names']) ? array_filter(array_map('trim', explode(',', $row['genre_names']))) : array('Other');
+                $game['media_type'] = !empty($row['media_type']) ? $row['media_type'] : ($game['media_type'] ?? 'movie');
                 $games[] = $game;
             }
             $this->cachedGames = $this->withLiveReviewStats($games);
@@ -320,11 +460,11 @@ class GameController {
                     array('role' => 'Composer', 'person' => 'Hans Zimmer'),
                 ),
                 'cast' => array(
-                    array('name' => 'Christian Bale', 'role' => 'Bruce Wayne / Batman', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/uKq1dTf0d0Z6bKq1dTf0d0Z6bKq1dTf0d0Z6bKq.jpg'),
-                    array('name' => 'Heath Ledger', 'role' => 'The Joker', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/sS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Aaron Eckhart', 'role' => 'Harvey Dent / Two-Face', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/pS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Michael Caine', 'role' => 'Alfred Pennyworth', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/vS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Gary Oldman', 'role' => 'James Gordon', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/vW6hK3xS9yP4oZ9uL6kXh8uI.jpg'),
+                    array('name' => 'Christian Bale', 'role' => 'Bruce Wayne / Batman', 'img' => ''),
+                    array('name' => 'Heath Ledger', 'role' => 'The Joker', 'img' => ''),
+                    array('name' => 'Aaron Eckhart', 'role' => 'Harvey Dent / Two-Face', 'img' => ''),
+                    array('name' => 'Michael Caine', 'role' => 'Alfred Pennyworth', 'img' => ''),
+                    array('name' => 'Gary Oldman', 'role' => 'James Gordon', 'img' => ''),
                 ),
                 'featured' => true,
                 'recently_added' => false,
@@ -351,11 +491,11 @@ class GameController {
                     array('role' => 'Composer', 'person' => 'Hans Zimmer'),
                 ),
                 'cast' => array(
-                    array('name' => 'Leonardo DiCaprio', 'role' => 'Dom Cobb', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/uKq1dTf0d0Z6bKq1dTf0d0Z6bKq1dTf0d0Z6bKq.jpg'),
-                    array('name' => 'Joseph Gordon-Levitt', 'role' => 'Arthur', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/sS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Elliot Page', 'role' => 'Ariadne', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/pS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Tom Hardy', 'role' => 'Eames', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/vS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Ken Watanabe', 'role' => 'Saito', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/vW6hK3xS9yP4oZ9uL6kXh8uI.jpg'),
+                    array('name' => 'Leonardo DiCaprio', 'role' => 'Dom Cobb', 'img' => ''),
+                    array('name' => 'Joseph Gordon-Levitt', 'role' => 'Arthur', 'img' => ''),
+                    array('name' => 'Elliot Page', 'role' => 'Ariadne', 'img' => ''),
+                    array('name' => 'Tom Hardy', 'role' => 'Eames', 'img' => ''),
+                    array('name' => 'Ken Watanabe', 'role' => 'Saito', 'img' => ''),
                 ),
                 'featured' => true,
                 'recently_added' => false,
@@ -382,10 +522,10 @@ class GameController {
                     array('role' => 'Composer', 'person' => 'Hans Zimmer'),
                 ),
                 'cast' => array(
-                    array('name' => 'Matthew McConaughey', 'role' => 'Joseph Cooper', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/uKq1dTf0d0Z6bKq1dTf0d0Z6bKq1dTf0d0Z6bKq.jpg'),
-                    array('name' => 'Anne Hathaway', 'role' => 'Dr. Amelia Brand', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/sS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Jessica Chastain', 'role' => 'Murphy Cooper', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/pS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Michael Caine', 'role' => 'Prof. Brand', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/vS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
+                    array('name' => 'Matthew McConaughey', 'role' => 'Joseph Cooper', 'img' => ''),
+                    array('name' => 'Anne Hathaway', 'role' => 'Dr. Amelia Brand', 'img' => ''),
+                    array('name' => 'Jessica Chastain', 'role' => 'Murphy Cooper', 'img' => ''),
+                    array('name' => 'Michael Caine', 'role' => 'Prof. Brand', 'img' => ''),
                 ),
                 'featured' => true,
                 'recently_added' => false,
@@ -412,10 +552,10 @@ class GameController {
                     array('role' => 'Composer', 'person' => 'Nino Rota'),
                 ),
                 'cast' => array(
-                    array('name' => 'Marlon Brando', 'role' => 'Don Vito Corleone', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/uKq1dTf0d0Z6bKq1dTf0d0Z6bKq1dTf0d0Z6bKq.jpg'),
-                    array('name' => 'Al Pacino', 'role' => 'Michael Corleone', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/sS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'James Caan', 'role' => 'Sonny Corleone', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/pS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Robert Duvall', 'role' => 'Tom Hagen', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/vS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
+                    array('name' => 'Marlon Brando', 'role' => 'Don Vito Corleone', 'img' => ''),
+                    array('name' => 'Al Pacino', 'role' => 'Michael Corleone', 'img' => ''),
+                    array('name' => 'James Caan', 'role' => 'Sonny Corleone', 'img' => ''),
+                    array('name' => 'Robert Duvall', 'role' => 'Tom Hagen', 'img' => ''),
                 ),
                 'featured' => true,
                 'recently_added' => false,
@@ -442,10 +582,10 @@ class GameController {
                     array('role' => 'Composer', 'person' => 'Jung Jae-il'),
                 ),
                 'cast' => array(
-                    array('name' => 'Song Kang-ho', 'role' => 'Kim Ki-taek', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/uKq1dTf0d0Z6bKq1dTf0d0Z6bKq1dTf0d0Z6bKq.jpg'),
-                    array('name' => 'Lee Sun-kyun', 'role' => 'Park Dong-ik', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/sS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Cho Yeo-jeong', 'role' => 'Choi Yeon-gyo', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/pS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Choi Woo-shik', 'role' => 'Kim Ki-woo', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/vS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
+                    array('name' => 'Song Kang-ho', 'role' => 'Kim Ki-taek', 'img' => ''),
+                    array('name' => 'Lee Sun-kyun', 'role' => 'Park Dong-ik', 'img' => ''),
+                    array('name' => 'Cho Yeo-jeong', 'role' => 'Choi Yeon-gyo', 'img' => ''),
+                    array('name' => 'Choi Woo-shik', 'role' => 'Kim Ki-woo', 'img' => 'uploads/cast_Choi_Woo_shik.jpg'),
                 ),
                 'featured' => true,
                 'recently_added' => false,
@@ -472,10 +612,10 @@ class GameController {
                     array('role' => 'Composer', 'person' => 'Quentin Tarantino'),
                 ),
                 'cast' => array(
-                    array('name' => 'John Travolta', 'role' => 'Vincent Vega', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/uKq1dTf0d0Z6bKq1dTf0d0Z6bKq1dTf0d0Z6bKq.jpg'),
-                    array('name' => 'Samuel L. Jackson', 'role' => 'Jules Winnfield', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/sS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Uma Thurman', 'role' => 'Mia Wallace', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/pS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Bruce Willis', 'role' => 'Butch Coolidge', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/vS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
+                    array('name' => 'John Travolta', 'role' => 'Vincent Vega', 'img' => ''),
+                    array('name' => 'Samuel L. Jackson', 'role' => 'Jules Winnfield', 'img' => ''),
+                    array('name' => 'Uma Thurman', 'role' => 'Mia Wallace', 'img' => ''),
+                    array('name' => 'Bruce Willis', 'role' => 'Butch Coolidge', 'img' => ''),
                 ),
                 'featured' => false,
                 'recently_added' => false,
@@ -502,10 +642,10 @@ class GameController {
                     array('role' => 'Composer', 'person' => 'Don Davis'),
                 ),
                 'cast' => array(
-                    array('name' => 'Keanu Reeves', 'role' => 'Neo', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/uKq1dTf0d0Z6bKq1dTf0d0Z6bKq1dTf0d0Z6bKq.jpg'),
-                    array('name' => 'Laurence Fishburne', 'role' => 'Morpheus', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/sS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Carrie-Anne Moss', 'role' => 'Trinity', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/pS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Hugo Weaving', 'role' => 'Agent Smith', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/vS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
+                    array('name' => 'Keanu Reeves', 'role' => 'Neo', 'img' => ''),
+                    array('name' => 'Laurence Fishburne', 'role' => 'Morpheus', 'img' => ''),
+                    array('name' => 'Carrie-Anne Moss', 'role' => 'Trinity', 'img' => ''),
+                    array('name' => 'Hugo Weaving', 'role' => 'Agent Smith', 'img' => ''),
                 ),
                 'featured' => false,
                 'recently_added' => false,
@@ -532,10 +672,10 @@ class GameController {
                     array('role' => 'Composer', 'person' => 'Alan Silvestri'),
                 ),
                 'cast' => array(
-                    array('name' => 'Tom Hanks', 'role' => 'Forrest Gump', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/uKq1dTf0d0Z6bKq1dTf0d0Z6bKq1dTf0d0Z6bKq.jpg'),
-                    array('name' => 'Robin Wright', 'role' => 'Jenny Curran', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/sS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Gary Sinise', 'role' => 'Lieutenant Dan', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/pS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Sally Field', 'role' => 'Mrs. Gump', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/vS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
+                    array('name' => 'Tom Hanks', 'role' => 'Forrest Gump', 'img' => ''),
+                    array('name' => 'Robin Wright', 'role' => 'Jenny Curran', 'img' => ''),
+                    array('name' => 'Gary Sinise', 'role' => 'Lieutenant Dan', 'img' => ''),
+                    array('name' => 'Sally Field', 'role' => 'Mrs. Gump', 'img' => ''),
                 ),
                 'featured' => false,
                 'recently_added' => false,
@@ -562,10 +702,10 @@ class GameController {
                     array('role' => 'Composer', 'person' => 'Laurence Rosenthal'),
                 ),
                 'cast' => array(
-                    array('name' => 'Jodie Foster', 'role' => 'Clarice Starling', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/uKq1dTf0d0Z6bKq1dTf0d0Z6bKq1dTf0d0Z6bKq.jpg'),
-                    array('name' => 'Anthony Hopkins', 'role' => 'Hannibal Lecter', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/sS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Scott Glenn', 'role' => 'Jack Crawford', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/pS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Ted Levine', 'role' => 'Buffalo Bill', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/vS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
+                    array('name' => 'Jodie Foster', 'role' => 'Clarice Starling', 'img' => ''),
+                    array('name' => 'Anthony Hopkins', 'role' => 'Hannibal Lecter', 'img' => ''),
+                    array('name' => 'Scott Glenn', 'role' => 'Jack Crawford', 'img' => ''),
+                    array('name' => 'Ted Levine', 'role' => 'Buffalo Bill', 'img' => ''),
                 ),
                 'featured' => false,
                 'recently_added' => false,
@@ -592,10 +732,10 @@ class GameController {
                     array('role' => 'Composer', 'person' => 'James Horner'),
                 ),
                 'cast' => array(
-                    array('name' => 'Leonardo DiCaprio', 'role' => 'Jack Dawson', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/uKq1dTf0d0Z6bKq1dTf0d0Z6bKq1dTf0d0Z6bKq.jpg'),
-                    array('name' => 'Kate Winslet', 'role' => 'Rose DeWitt Bukater', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/sS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Billy Zane', 'role' => 'Cal Hockley', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/pS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Kathy Bates', 'role' => 'Ruth DeWitt Bukater', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/vS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
+                    array('name' => 'Leonardo DiCaprio', 'role' => 'Jack Dawson', 'img' => ''),
+                    array('name' => 'Kate Winslet', 'role' => 'Rose DeWitt Bukater', 'img' => ''),
+                    array('name' => 'Billy Zane', 'role' => 'Cal Hockley', 'img' => ''),
+                    array('name' => 'Kathy Bates', 'role' => 'Ruth DeWitt Bukater', 'img' => ''),
                 ),
                 'featured' => false,
                 'recently_added' => false,
@@ -622,10 +762,10 @@ class GameController {
                     array('role' => 'Composer', 'person' => 'John Williams'),
                 ),
                 'cast' => array(
-                    array('name' => 'Sam Neill', 'role' => 'Dr. Alan Grant', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/uKq1dTf0d0Z6bKq1dTf0d0Z6bKq1dTf0d0Z6bKq.jpg'),
-                    array('name' => 'Laura Dern', 'role' => 'Dr. Ellie Sattler', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/sS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Jeff Goldblum', 'role' => 'Dr. Ian Malcolm', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/pS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Richard Attenborough', 'role' => 'John Hammond', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/vS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
+                    array('name' => 'Sam Neill', 'role' => 'Dr. Alan Grant', 'img' => ''),
+                    array('name' => 'Laura Dern', 'role' => 'Dr. Ellie Sattler', 'img' => ''),
+                    array('name' => 'Jeff Goldblum', 'role' => 'Dr. Ian Malcolm', 'img' => ''),
+                    array('name' => 'Richard Attenborough', 'role' => 'John Hammond', 'img' => ''),
                 ),
                 'featured' => false,
                 'recently_added' => false,
@@ -652,11 +792,11 @@ class GameController {
                     array('role' => 'Composer', 'person' => 'Hans Zimmer'),
                 ),
                 'cast' => array(
-                    array('name' => 'Matthew Broderick', 'role' => 'Simba', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/uKq1dTf0d0Z6bKq1dTf0d0Z6bKq1dTf0d0Z6bKq.jpg'),
-                    array('name' => 'Jeremy Irons', 'role' => 'Scar', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/sS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'James Earl Jones', 'role' => 'Mufasa', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/pS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Nathan Lane', 'role' => 'Timon', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/vS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Ernie Sabella', 'role' => 'Pumbaa', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/vW6hK3xS9yP4oZ9uL6kXh8uI.jpg'),
+                    array('name' => 'Matthew Broderick', 'role' => 'Simba', 'img' => ''),
+                    array('name' => 'Jeremy Irons', 'role' => 'Scar', 'img' => ''),
+                    array('name' => 'James Earl Jones', 'role' => 'Mufasa', 'img' => ''),
+                    array('name' => 'Nathan Lane', 'role' => 'Timon', 'img' => ''),
+                    array('name' => 'Ernie Sabella', 'role' => 'Pumbaa', 'img' => ''),
                 ),
                 'featured' => false,
                 'recently_added' => false,
@@ -712,17 +852,576 @@ class GameController {
                     array('role' => 'Composer', 'person' => 'Shiro Sagisu'),
                 ),
                 'cast' => array(
-                    array('name' => 'Nishio Yuya', 'role' => 'Light Yagami', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/uKq1dTf0d0Z6bKq1dTf0d0Z6bKq1dTf0d0Z6bKq.jpg'),
-                    array('name' => 'Kira Amano', 'role' => 'Misa Amane', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/sS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
-                    array('name' => 'Takaoka Ryo', 'role' => 'L', 'img' => 'https://www.themoviedb.org/t/p/w300_and_h450_face/pS7qU6ZpYJq7YQpZ8v1K6sXh8uI.jpg'),
+                    array('name' => 'Nishio Yuya', 'role' => 'Light Yagami', 'img' => ''),
+                    array('name' => 'Kira Amano', 'role' => 'Misa Amane', 'img' => ''),
+                    array('name' => 'Takaoka Ryo', 'role' => 'L', 'img' => ''),
+                ),
+                'featured' => false,
+                'recently_added' => false,
+                'most_reviewed' => false,
+                'media_type' => 'tv',
+            ),
+        );
+
+        return array_merge($legacyGames, array($this->getDemonSlayerMovie()), $this->getKorean20252026Catalog(), $this->getTvShowsCatalog());
+    }
+
+    public function getDemonSlayerMovie() {
+        return array(
+            'game_id' => 99,
+            'title' => 'Demon Slayer: Infinity Castle',
+            'slug' => 'demon_slayer_infinity_castle',
+            'tagline' => 'Enter the infinite fortress. The final battle begins.',
+            'description' => 'Tanjiro and the Demon Slayer Corps plunge into Muzan Kibutsuji\'s terrifying Infinity Castle for the definitive, world-shaking final war against the Upper Rank demons.',
+            'release_date' => 'Oct 16, 2024',
+            'developer' => 'Haruo Sotozaki',
+            'publisher' => 'ufotable / Aniplex / Toho',
+            'image_path' => 'uploads/demon_slayer_infinity_castle.jpg',
+            'rating' => 4.9,
+            'review_count' => 8,
+            'genres' => array('Animation', 'Action', 'Adventure'),
+            'platforms' => array('PG-13'),
+            'media_type' => 'movie',
+            'crew' => array(
+                array('role' => 'Director', 'person' => 'Haruo Sotozaki'),
+                array('role' => 'Animation Studio', 'person' => 'ufotable'),
+                array('role' => 'Composer', 'person' => 'Yuki Kajiura & Go Shiina'),
+                array('role' => 'Original Creator', 'person' => 'Koyoharu Gotouge'),
+            ),
+            'cast' => array(
+                array('name' => 'Natsuki Hanae', 'role' => 'Tanjiro Kamado', 'img' => ''),
+                array('name' => 'Akari Kito', 'role' => 'Nezuko Kamado', 'img' => ''),
+                array('name' => 'Hiro Shimono', 'role' => 'Zenitsu Agatsuma', 'img' => ''),
+                array('name' => 'Yoshitsugu Matsuoka', 'role' => 'Inosuke Hashibira', 'img' => ''),
+            ),
+            'featured' => true,
+            'recently_added' => true,
+            'most_reviewed' => true,
+        );
+    }
+
+    private function getDemonSlayerSeedReviews() {
+        return array(
+            'Demon Slayer: Infinity Castle' => array(
+                array(
+                    'user' => 'minji_film',
+                    'title' => 'ufotable achieves absolute animation perfection',
+                    'content' => 'The Infinity Castle sequences defy imagination. The multidimensional camera choreography, lighting, and visceral emotion make this a cinematic milestone.',
+                    'rating' => 5,
+                    'status' => 'Accepted',
+                    'spoiler' => 0,
+                    'created_at' => '2024-10-18 14:20:00',
+                ),
+                array(
+                    'user' => 'seoul_critic',
+                    'title' => 'An epic escalation for the Demon Slayer Corps',
+                    'content' => 'Heart-pounding sound design and relentless pacing. The confrontation between Hashira and Upper Rank demons delivers on every promise.',
+                    'rating' => 5,
+                    'status' => 'Accepted',
+                    'spoiler' => 0,
+                    'created_at' => '2024-10-20 18:45:00',
+                ),
+            ),
+        );
+    }
+
+    private function getTvShowsCatalog() {
+        return array(
+            array(
+                'game_id' => 37,
+                'slug' => 'breaking_bad',
+                'title' => 'Breaking Bad',
+                'tagline' => 'A mild-mannered chemistry teacher turns crystal empire mastermind.',
+                'description' => 'After a terminal lung cancer diagnosis, high school chemistry teacher Walter White teams up with former student Jesse Pinkman in Albuquerque to secure his family\'s future—slowly losing his soul across five razor-sharp seasons.',
+                'release_date' => 'Jan 20, 2008',
+                'developer' => 'Vince Gilligan',
+                'publisher' => 'AMC / Sony Pictures Television',
+                'image_path' => 'uploads/tv_breaking_bad.jpg',
+                'rating' => 4.9,
+                'review_count' => 7,
+                'genres' => array('Crime', 'Drama'),
+                'platforms' => array('TV-MA'),
+                'media_type' => 'tv',
+                'crew' => array(
+                    array('role' => 'Creator', 'person' => 'Vince Gilligan'),
+                    array('role' => 'Cinematography', 'person' => 'Michael Slovis'),
+                    array('role' => 'Composer', 'person' => 'Dave Porter'),
+                ),
+                'cast' => array(
+                    array('name' => 'Bryan Cranston', 'role' => 'Walter White', 'img' => ''),
+                    array('name' => 'Aaron Paul', 'role' => 'Jesse Pinkman', 'img' => ''),
+                    array('name' => 'Bob Odenkirk', 'role' => 'Saul Goodman', 'img' => ''),
+                ),
+                'featured' => false,
+                'recently_added' => false,
+                'most_reviewed' => false,
+            ),
+            array(
+                'game_id' => 38,
+                'slug' => 'attack_on_titan',
+                'title' => 'Attack on Titan',
+                'tagline' => 'Behind three towering walls, humanity confronts monstrous truth.',
+                'description' => 'When colossal Titans shatter Shiganshina District, young Eren Yeager enlists in the Scout Regiment—uncovering political conspiracies, ancestral trauma, and devastating moral warfare across an epic four-season anime milestone.',
+                'release_date' => 'Apr 07, 2013',
+                'developer' => 'Wit Studio / MAPPA',
+                'publisher' => 'Kodansha / NHK',
+                'image_path' => 'uploads/tv_attack_on_titan.jpg',
+                'rating' => 4.8,
+                'review_count' => 6,
+                'genres' => array('Action', 'Drama'),
+                'platforms' => array('TV-MA'),
+                'media_type' => 'tv',
+                'crew' => array(
+                    array('role' => 'Creator', 'person' => 'Hajime Isayama'),
+                    array('role' => 'Composer', 'person' => 'Hiroyuki Sawano'),
+                ),
+                'cast' => array(
+                    array('name' => 'Yuki Kaji', 'role' => 'Eren Yeager', 'img' => 'uploads/cast_kaji_yuki.png'),
+                    array('name' => 'Yui Ishikawa', 'role' => 'Mikasa Ackerman', 'img' => ''),
+                    array('name' => 'Hiroshi Kamiya', 'role' => 'Levi Ackerman', 'img' => ''),
+                ),
+                'featured' => false,
+                'recently_added' => false,
+                'most_reviewed' => false,
+            ),
+            array(
+                'game_id' => 39,
+                'slug' => 'better_call_saul',
+                'title' => 'Better Call Saul',
+                'tagline' => 'Before Heisenberg, Jimmy McGill learned how far compromises stretch.',
+                'description' => 'Tracking scrappy public defender Jimmy McGill\'s six-season transformation into flamboyant cartel lawyer Saul Goodman alongside legal strategist Kim Wexler and enforcer Mike Ehrmantraut.',
+                'release_date' => 'Feb 08, 2015',
+                'developer' => 'Vince Gilligan & Peter Gould',
+                'publisher' => 'AMC',
+                'image_path' => 'uploads/tv_better_call_saul.jpg',
+                'rating' => 4.8,
+                'review_count' => 5,
+                'genres' => array('Crime', 'Drama'),
+                'platforms' => array('TV-MA'),
+                'media_type' => 'tv',
+                'crew' => array(
+                    array('role' => 'Creators', 'person' => 'Vince Gilligan & Peter Gould'),
+                    array('role' => 'Composer', 'person' => 'Dave Porter'),
+                ),
+                'cast' => array(
+                    array('name' => 'Bob Odenkirk', 'role' => 'Jimmy McGill', 'img' => ''),
+                    array('name' => 'Rhea Seehorn', 'role' => 'Kim Wexler', 'img' => ''),
+                    array('name' => 'Jonathan Banks', 'role' => 'Mike Ehrmantraut', 'img' => ''),
+                ),
+                'featured' => false,
+                'recently_added' => false,
+                'most_reviewed' => false,
+            ),
+            array(
+                'game_id' => 40,
+                'slug' => 'arcane',
+                'title' => 'Arcane',
+                'tagline' => 'Two sisters stand on opposite sides of a war between Piltover and Zaun.',
+                'description' => 'Set across gilded innovation hub Piltover and suffocating undercity Zaun, sisters Vi and Jinx are torn apart by volatile arcane science, political betrayal, and breathtaking painterly animation.',
+                'release_date' => 'Nov 06, 2021',
+                'developer' => 'Fortiche / Riot Games',
+                'publisher' => 'Netflix',
+                'image_path' => 'uploads/tv_arcane.jpg',
+                'rating' => 4.8,
+                'review_count' => 4,
+                'genres' => array('Animation', 'Sci-Fi'),
+                'platforms' => array('TV-14'),
+                'media_type' => 'tv',
+                'crew' => array(
+                    array('role' => 'Creators', 'person' => 'Christian Linke & Alex Yee'),
+                    array('role' => 'Animation Studio', 'person' => 'Fortiche Production'),
+                ),
+                'cast' => array(
+                    array('name' => 'Hailee Steinfeld', 'role' => 'Vi', 'img' => ''),
+                    array('name' => 'Ella Purnell', 'role' => 'Jinx', 'img' => ''),
+                    array('name' => 'Kevin Alejandro', 'role' => 'Jayce Talis', 'img' => ''),
+                ),
+                'featured' => false,
+                'recently_added' => false,
+                'most_reviewed' => false,
+            ),
+            array(
+                'game_id' => 41,
+                'slug' => 'squid_game',
+                'title' => 'Squid Game',
+                'tagline' => '456 desperate players risk everything for childhood games.',
+                'description' => 'Deeply indebted citizens accept a mysterious invitation to compete in lethal twists on Korean childhood games for a 45.6 billion won prize—while Seong Gi-hun fights to dismantle the system from within.',
+                'release_date' => 'Sep 17, 2021',
+                'developer' => 'Hwang Dong-hyuk',
+                'publisher' => 'Netflix / Siren Pictures',
+                'image_path' => 'uploads/tv_squid_game.jpg',
+                'rating' => 4.7,
+                'review_count' => 6,
+                'genres' => array('Thriller', 'Drama'),
+                'platforms' => array('TV-MA'),
+                'media_type' => 'tv',
+                'crew' => array(
+                    array('role' => 'Creator', 'person' => 'Hwang Dong-hyuk'),
+                    array('role' => 'Composer', 'person' => 'Jung Jae-il'),
+                ),
+                'cast' => array(
+                    array('name' => 'Lee Jung-jae', 'role' => 'Seong Gi-hun', 'img' => ''),
+                    array('name' => 'Lee Byung-hun', 'role' => 'Front Man', 'img' => 'uploads/cast_lee_byung_hun.jpg'),
+                    array('name' => 'HoYeon Jung', 'role' => 'Kang Sae-byeok', 'img' => 'uploads/cast_hoyeon_jung.jpg'),
+                    array('name' => 'Park Hae-soo', 'role' => 'Cho Sang-woo', 'img' => 'uploads/cast_park_hae_soo.jpg'),
+                    array('name' => 'Gong Yoo', 'role' => 'The Salesman (Recruiter)', 'img' => 'uploads/cast_Gong_Yoo_commons.jpg'),
+                ),
+                'featured' => false,
+                'recently_added' => false,
+                'most_reviewed' => false,
+            ),
+            array(
+                'game_id' => 42,
+                'slug' => 'weak_hero',
+                'title' => 'Weak Hero: Class 1',
+                'tagline' => 'Brilliance, physics, and silent fury shatter brutal school hierarchies.',
+                'description' => 'Quiet top student Yeon Si-eun uses razor-sharp observation, everyday objects, and loyalty to two unlikely friends to confront escalating high-school violence head-on.',
+                'release_date' => 'Nov 18, 2022',
+                'developer' => 'You Su-min',
+                'publisher' => 'Wavve / Netflix',
+                'image_path' => 'uploads/tv_weak_hero.jpg',
+                'rating' => 4.6,
+                'review_count' => 5,
+                'genres' => array('Action', 'Drama'),
+                'platforms' => array('TV-MA'),
+                'media_type' => 'tv',
+                'crew' => array(
+                    array('role' => 'Director', 'person' => 'You Su-min'),
+                    array('role' => 'Creator', 'person' => 'Han Jun-hee'),
+                ),
+                'cast' => array(
+                    array('name' => 'Park Ji-hoon', 'role' => 'Yeon Si-eun', 'img' => 'uploads/cast_park_ji_hoon.jpg'),
+                    array('name' => 'Choi Hyun-wook', 'role' => 'Ahn Su-ho', 'img' => ''),
+                    array('name' => 'Hong Kyung', 'role' => 'Oh Beom-seok', 'img' => 'uploads/cast_hong_kyung.jpg'),
+                ),
+                'featured' => false,
+                'recently_added' => false,
+                'most_reviewed' => false,
+            ),
+            array(
+                'game_id' => 43,
+                'slug' => 'moving',
+                'title' => 'Moving',
+                'tagline' => 'Superpowered parents fight to protect their children from cold-war ghosts.',
+                'description' => 'High schoolers hiding inherited superhuman abilities cross paths with retired Black Ops parents when ruthless foreign assassins resurface across modern Seoul.',
+                'release_date' => 'Aug 09, 2023',
+                'developer' => 'Park In-je & Kang Full',
+                'publisher' => 'Disney+ / Studio&NEW',
+                'image_path' => 'uploads/tv_moving.jpg',
+                'rating' => 4.6,
+                'review_count' => 5,
+                'genres' => array('Action', 'Sci-Fi'),
+                'platforms' => array('TV-MA'),
+                'media_type' => 'tv',
+                'crew' => array(
+                    array('role' => 'Writer', 'person' => 'Kang Full'),
+                    array('role' => 'Director', 'person' => 'Park In-je'),
+                ),
+                'cast' => array(
+                    array('name' => 'Zo In-sung', 'role' => 'Kim Doo-sik', 'img' => 'uploads/cast_zo_in_sung.jpg'),
+                    array('name' => 'Ryu Seung-ryong', 'role' => 'Jang Ju-won', 'img' => ''),
+                    array('name' => 'Han Hyo-joo', 'role' => 'Lee Mi-hyun', 'img' => ''),
+                ),
+                'featured' => false,
+                'recently_added' => false,
+                'most_reviewed' => false,
+            ),
+            array(
+                'game_id' => 44,
+                'slug' => 'the_glory',
+                'title' => 'The Glory',
+                'tagline' => 'Years after brutal school abuse, every move on the Go board closes in.',
+                'description' => 'Surviving horrific teenage bullying, Moon Dong-eun dedicates nearly twenty years to orchestrating meticulous psychological retribution against her tormentors and those who enabled them.',
+                'release_date' => 'Dec 30, 2022',
+                'developer' => 'Kim Eun-sook & Ahn Gil-ho',
+                'publisher' => 'Netflix / Hwa&Dam Pictures',
+                'image_path' => 'uploads/tv_the_glory.jpg',
+                'rating' => 4.5,
+                'review_count' => 4,
+                'genres' => array('Drama', 'Thriller'),
+                'platforms' => array('TV-MA'),
+                'media_type' => 'tv',
+                'crew' => array(
+                    array('role' => 'Writer', 'person' => 'Kim Eun-sook'),
+                    array('role' => 'Director', 'person' => 'Ahn Gil-ho'),
+                ),
+                'cast' => array(
+                    array('name' => 'Song Hye-kyo', 'role' => 'Moon Dong-eun', 'img' => 'uploads/cast_song_hye_kyo.jpg'),
+                    array('name' => 'Yeom Hye-ran', 'role' => 'Kang Hyeon-nam', 'img' => 'uploads/cast_yeom_hye_ran.jpg'),
+                    array('name' => 'Lim Ji-yeon', 'role' => 'Park Yeon-jin', 'img' => ''),
+                ),
+                'featured' => false,
+                'recently_added' => false,
+                'most_reviewed' => false,
+            ),
+            array(
+                'game_id' => 45,
+                'slug' => 'dark',
+                'title' => 'Dark',
+                'tagline' => 'The question is not where the missing child went, but when.',
+                'description' => 'When two children vanish in small German town Winden, four estranged families uncover a labyrinth of time cycles, nuclear secrets, and generational paradoxes spanning 1921 to 2053.',
+                'release_date' => 'Dec 01, 2017',
+                'developer' => 'Baran bo Odar & Jantje Friese',
+                'publisher' => 'Netflix',
+                'image_path' => 'uploads/tv_dark.jpg',
+                'rating' => 4.5,
+                'review_count' => 4,
+                'genres' => array('Sci-Fi', 'Thriller'),
+                'platforms' => array('TV-MA'),
+                'media_type' => 'tv',
+                'crew' => array(
+                    array('role' => 'Creators', 'person' => 'Baran bo Odar & Jantje Friese'),
+                    array('role' => 'Composer', 'person' => 'Ben Frost'),
+                ),
+                'cast' => array(
+                    array('name' => 'Louis Hofmann', 'role' => 'Jonas Kahnwald', 'img' => ''),
+                    array('name' => 'Lisa Vicari', 'role' => 'Martha Nielsen', 'img' => ''),
+                ),
+                'featured' => false,
+                'recently_added' => false,
+                'most_reviewed' => false,
+            ),
+            array(
+                'game_id' => 46,
+                'slug' => 'stranger_things',
+                'title' => 'Stranger Things',
+                'tagline' => 'Hawkins lights flicker whenever the Upside Down bleeds into the 1980s.',
+                'description' => 'Following the disappearance of young Will Byers, a tight-knit band of Hawkins kids teams up with telekinetic escapee Eleven against government labs and Lovecraftian terrors.',
+                'release_date' => 'Jul 15, 2016',
+                'developer' => 'The Duffer Brothers',
+                'publisher' => 'Netflix',
+                'image_path' => 'uploads/tv_stranger_things.jpg',
+                'rating' => 4.4,
+                'review_count' => 5,
+                'genres' => array('Sci-Fi', 'Horror'),
+                'platforms' => array('TV-14'),
+                'media_type' => 'tv',
+                'crew' => array(
+                    array('role' => 'Creators', 'person' => 'Matt & Ross Duffer'),
+                    array('role' => 'Composers', 'person' => 'Kyle Dixon & Michael Stein'),
+                ),
+                'cast' => array(
+                    array('name' => 'Millie Bobby Brown', 'role' => 'Eleven', 'img' => ''),
+                    array('name' => 'David Harbour', 'role' => 'Jim Hopper', 'img' => ''),
+                    array('name' => 'Winona Ryder', 'role' => 'Joyce Byers', 'img' => ''),
+                ),
+                'featured' => false,
+                'recently_added' => false,
+                'most_reviewed' => false,
+            ),
+            array(
+                'game_id' => 47,
+                'slug' => 'the_last_of_us',
+                'title' => 'The Last of Us',
+                'tagline' => 'In fungal ruin across America, survival demands carrying hope.',
+                'description' => 'Hardened smuggler Joel escorts resilient teenager Ellie across quarantined wastelands—forging a fiercely tender paternal bond amid infected horrors and desperate survivors.',
+                'release_date' => 'Jan 15, 2023',
+                'developer' => 'Craig Mazin & Neil Druckmann',
+                'publisher' => 'HBO',
+                'image_path' => 'uploads/tv_the_last_of_us.jpg',
+                'rating' => 4.4,
+                'review_count' => 5,
+                'genres' => array('Drama', 'Sci-Fi'),
+                'platforms' => array('TV-MA'),
+                'media_type' => 'tv',
+                'crew' => array(
+                    array('role' => 'Creators', 'person' => 'Craig Mazin & Neil Druckmann'),
+                    array('role' => 'Composer', 'person' => 'Gustavo Santaolalla'),
+                ),
+                'cast' => array(
+                    array('name' => 'Pedro Pascal', 'role' => 'Joel Miller', 'img' => ''),
+                    array('name' => 'Bella Ramsey', 'role' => 'Ellie Williams', 'img' => ''),
+                ),
+                'featured' => false,
+                'recently_added' => false,
+                'most_reviewed' => false,
+            ),
+            array(
+                'game_id' => 48,
+                'slug' => 'crash_landing_on_you',
+                'title' => 'Crash Landing on You',
+                'tagline' => 'A freak paragliding storm sweeps an heiress across the DMZ.',
+                'description' => 'South Korean fashion mogul Yoon Se-ri crash-lands inside North Korea straight into Captain Ri Jeong-hyeok\'s patrol—igniting an unforgettable forbidden romance full of humor and heartache.',
+                'release_date' => 'Dec 14, 2019',
+                'developer' => 'Lee Jeong-hyo & Park Ji-eun',
+                'publisher' => 'tvN / Studio Dragon',
+                'image_path' => 'uploads/tv_crash_landing_on_you.jpg',
+                'rating' => 4.2,
+                'review_count' => 5,
+                'genres' => array('Romance', 'Comedy'),
+                'platforms' => array('TV-14'),
+                'media_type' => 'tv',
+                'crew' => array(
+                    array('role' => 'Writer', 'person' => 'Park Ji-eun'),
+                    array('role' => 'Director', 'person' => 'Lee Jeong-hyo'),
+                ),
+                'cast' => array(
+                    array('name' => 'Son Ye-jin', 'role' => 'Yoon Se-ri', 'img' => 'uploads/cast_son_ye_jin.png'),
+                    array('name' => 'Hyun Bin', 'role' => 'Ri Jeong-hyeok', 'img' => ''),
+                ),
+                'featured' => false,
+                'recently_added' => false,
+                'most_reviewed' => false,
+            ),
+            array(
+                'game_id' => 49,
+                'slug' => 'game_of_thrones',
+                'title' => 'Game of Thrones',
+                'tagline' => 'Nine noble houses bleed for the Iron Throne while winter awakens.',
+                'description' => 'Spanning treacherous courts of King\'s Landing, icy nights atop the Wall, and dragons soaring across Essos, George R.R. Martin\'s saga reshaped television scale forever.',
+                'release_date' => 'Apr 17, 2011',
+                'developer' => 'David Benioff & D.B. Weiss',
+                'publisher' => 'HBO',
+                'image_path' => 'uploads/tv_game_of_thrones.jpg',
+                'rating' => 4.2,
+                'review_count' => 5,
+                'genres' => array('Adventure', 'Drama'),
+                'platforms' => array('TV-MA'),
+                'media_type' => 'tv',
+                'crew' => array(
+                    array('role' => 'Source', 'person' => 'George R.R. Martin'),
+                    array('role' => 'Composer', 'person' => 'Ramin Djawadi'),
+                ),
+                'cast' => array(
+                    array('name' => 'Emilia Clarke', 'role' => 'Daenerys Targaryen', 'img' => ''),
+                    array('name' => 'Kit Harington', 'role' => 'Jon Snow', 'img' => ''),
+                    array('name' => 'Peter Dinklage', 'role' => 'Tyrion Lannister', 'img' => ''),
+                ),
+                'featured' => false,
+                'recently_added' => false,
+                'most_reviewed' => false,
+            ),
+            array(
+                'game_id' => 50,
+                'slug' => 'all_of_us_are_dead',
+                'title' => 'All of Us Are Dead',
+                'tagline' => 'Trapped inside Hyosan High, classmates fight a sudden zombie outbreak.',
+                'description' => 'When a failed science experiment turns Hyosan High into ground zero of a fast-spreading zombie virus, unarmed students fight with classroom desks and fierce loyalty to survive until rescue.',
+                'release_date' => 'Jan 28, 2022',
+                'developer' => 'Lee Jae-kyoo',
+                'publisher' => 'Netflix / JTBC Studios',
+                'image_path' => 'uploads/tv_all_of_us_are_dead.jpg',
+                'rating' => 4.0,
+                'review_count' => 4,
+                'genres' => array('Horror', 'Thriller'),
+                'platforms' => array('TV-MA'),
+                'media_type' => 'tv',
+                'crew' => array(
+                    array('role' => 'Director', 'person' => 'Lee Jae-kyoo'),
+                    array('role' => 'Writer', 'person' => 'Chun Sung-il'),
+                ),
+                'cast' => array(
+                    array('name' => 'Park Ji-hu', 'role' => 'Nam On-jo', 'img' => ''),
+                    array('name' => 'Yoon Chan-young', 'role' => 'Lee Cheong-san', 'img' => ''),
                 ),
                 'featured' => false,
                 'recently_added' => false,
                 'most_reviewed' => false,
             ),
         );
+    }
 
-        return array_merge($legacyGames, $this->getKorean20252026Catalog());
+    private function getTvShowsSeedReviews() {
+        return array(
+            'Breaking Bad' => array(
+                array('user' => 'seoul_critic', 'rating' => 5, 'title' => 'Television tragedy perfected across five immaculate seasons', 'content' => 'Every visual cue, desert framing, and escalating lie hits like classical Shakespeare. Bryan Cranston and Aaron Paul set the gold standard.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-01-12 20:10:00'),
+                array('user' => 'hyun_cinema', 'rating' => 5, 'title' => 'Ozymandias remains the single finest hour ever aired', 'content' => 'Unflinching character consequence with zero filler episodes once the pace locks in.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-01-20 19:00:00'),
+                array('user' => 'minji_film', 'rating' => 5, 'title' => 'Tightest writing room in prestige TV history', 'content' => 'Every cold open tease pays off seamlessly months later.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-02 21:30:00'),
+                array('user' => 'jihoon_k', 'rating' => 5, 'title' => 'Giancarlo Esposito as Gus Fring chills the room silently', 'content' => 'Season 4\'s cat-and-mouse chess match alone earns timeless five-star status.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-14 18:45:00'),
+                array('user' => 'haneul_rev', 'rating' => 5, 'title' => 'Zero wasted arcs from pilot to Felina', 'content' => 'Rare series that improves on every single rewatch.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-26 20:15:00'),
+                array('user' => 'player', 'rating' => 5, 'title' => 'Unmatched tension even when you think Walter cannot escape', 'content' => 'Chemistry lessons turned into edge-of-your-seat crime drama.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-08 22:00:00'),
+                array('user' => 'seoul_critic', 'rating' => 4, 'title' => 'Early domestic scenes take patience before exploding', 'content' => 'Once Tuco enters the picture, the entire series becomes completely magnetic.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-15 16:40:00'),
+            ),
+            'Attack on Titan' => array(
+                array('user' => 'hyun_cinema', 'rating' => 5, 'title' => 'An epic war mystery that transforms completely every season', 'content' => 'What starts as kinetic survival horror blooms into devastating geopolitical tragedy. Sawano\'s choir hits straight to the spine.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-01-18 20:30:00'),
+                array('user' => 'jihoon_k', 'rating' => 5, 'title' => 'Season 3 Part 2 in Shiganshina is peak animated storytelling', 'content' => 'Erwin\'s cavalry charge and Levi\'s rooftop sprint remain untouchable.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-01 19:45:00'),
+                array('user' => 'minji_film', 'rating' => 5, 'title' => 'Relentless foreshadowing laid out from Episode 1', 'content' => 'Rewatching early episodes reveals twists hidden right in plain sight.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-16 21:10:00'),
+                array('user' => 'haneul_rev', 'rating' => 5, 'title' => 'Emotionally exhausting in the best way', 'content' => 'Refuses clean heroes and villains by the final rumbling arc.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-01 18:20:00'),
+                array('user' => 'player', 'rating' => 5, 'title' => '3D maneuver gear sequences set a new bar for action anime', 'content' => 'Every blade slash carries desperate physical momentum.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-19 20:05:00'),
+                array('user' => 'seoul_critic', 'rating' => 4, 'title' => 'Bleak late-season pacing rewards committed viewers', 'content' => 'Heavy philosophical debates slow the pace slightly yet deepen every tragedy.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-04-01 15:30:00'),
+            ),
+            'Better Call Saul' => array(
+                array('user' => 'seoul_critic', 'rating' => 5, 'title' => 'Arguably even richer character study than Breaking Bad', 'content' => 'Rhea Seehorn as Kim Wexler brings heartbreaking nuance to every courtroom glance and diner conversation.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-01-25 19:20:00'),
+                array('user' => 'minji_film', 'rating' => 5, 'title' => 'Chicanery and Plan and Execution are landmark television', 'content' => 'Turns mundane elder law and bar hearings into agonizing suspense.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-09 21:00:00'),
+                array('user' => 'hyun_cinema', 'rating' => 5, 'title' => 'Masterful visual storytelling with barely any wasted dialogue', 'content' => 'The black-and-white epilogue brings Jimmy\'s story full circle with rare honesty.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-24 20:40:00'),
+                array('user' => 'jihoon_k', 'rating' => 5, 'title' => 'Tony Dalton\'s Lalo Salamanca electrifies Season 5–6', 'content' => 'Charming and terrifying inside a single smile.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-10 18:15:00'),
+                array('user' => 'player', 'rating' => 4, 'title' => 'Slow-burn legal opening blooms into masterwork crime drama', 'content' => 'Demands patience in Season 1, then delivers five unforgettable follow-ups.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-27 22:10:00'),
+            ),
+            'Arcane' => array(
+                array('user' => 'haneul_rev', 'rating' => 5, 'title' => 'Every frame looks like an oil painting brought vividly to life', 'content' => 'Fortiche crafts staggering facial acting and kinetic fight choreography without ever losing Jinx and Vi\'s heartbreak.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-01-14 21:00:00'),
+                array('user' => 'minji_film', 'rating' => 5, 'title' => 'Zero League knowledge needed to fall in love with Piltover and Zaun', 'content' => 'Episode 3\'s ending alone locks Arcane into modern animation history.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-05 20:20:00'),
+                array('user' => 'jihoon_k', 'rating' => 5, 'title' => 'Silco is one of animation\'s most compelling antagonists', 'content' => 'Every line drips with tragic conviction and crooked tenderness.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-22 19:35:00'),
+                array('user' => 'seoul_critic', 'rating' => 4, 'title' => 'Season 2 hurtles along at breakneck visual speed', 'content' => 'Slightly crowded subplots late on, yet its ambition dwarfs almost every animated series out there.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-18 17:50:00'),
+            ),
+            'Squid Game' => array(
+                array('user' => 'seoul_critic', 'rating' => 5, 'title' => 'Global Korean phenomenon with razor-sharp social critique', 'content' => 'Red Light, Green Light and Marbles turn playground nostalgia into devastating emotional tests of class desperation.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-01-08 19:50:00'),
+                array('user' => 'minji_film', 'rating' => 5, 'title' => 'Lee Jung-jae and Lee Byung-hun command every psychological duel', 'content' => 'Pastel staircases and Jung Jae-il\'s haunting flutes linger in memory forever.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-01-28 21:15:00'),
+                array('user' => 'hyun_cinema', 'rating' => 5, 'title' => 'Gganbu episode breaks you completely in 60 minutes', 'content' => 'Unbearable human choice anchored by extraordinary ensemble acting.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-11 20:30:00'),
+                array('user' => 'jihoon_k', 'rating' => 5, 'title' => 'Gong Yoo\'s subway recruiter steals every scene effortlessly', 'content' => 'Lean, brightly lit terror that never hides from grotesque greed.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-03 18:40:00'),
+                array('user' => 'haneul_rev', 'rating' => 4, 'title' => 'Brutal survival premise carried by genuine empathy', 'content' => 'VIP dialogue feels stiff compared to the Korean cast\'s brilliant realism.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-21 22:05:00'),
+                array('user' => 'player', 'rating' => 4, 'title' => 'Binge-worthy thriller you finish in one sleepless weekend', 'content' => 'Every cliffhanger drops right when your pulse peaks.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-04-04 19:10:00'),
+            ),
+            'Weak Hero: Class 1' => array(
+                array('user' => 'hyun_cinema', 'rating' => 5, 'title' => 'Park Ji-hoon delivers haunting precision in brutal action', 'content' => 'Eight tight episodes of raw teenage friendship and heartbreaking betrayal that stick with you long after the finale.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-01-19 20:00:00'),
+                array('user' => 'minji_film', 'rating' => 5, 'title' => 'Street fights choreographed with vicious realism and smarts', 'content' => 'Watching Si-eun weaponize pens, curtains, and Newton\'s laws makes every confrontation electric.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-08 19:25:00'),
+                array('user' => 'jihoon_k', 'rating' => 5, 'title' => 'Chemistry between Si-eun, Su-ho, and Beom-seok is tragic gold', 'content' => 'Choi Hyun-wook lights up the screen before tragedy shatters their bond.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-27 21:40:00'),
+                array('user' => 'haneul_rev', 'rating' => 4, 'title' => 'Taut pacing with zero filler across every single episode', 'content' => 'Bleak high-school underworld drama elevated by extraordinary young acting.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-14 20:15:00'),
+                array('user' => 'player', 'rating' => 4, 'title' => 'Instant K-drama binge favorite from Episode 1', 'content' => 'Hits hard emotionally as well as physically.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-29 22:30:00'),
+            ),
+            'Moving' => array(
+                array('user' => 'seoul_critic', 'rating' => 5, 'title' => 'Superhero storytelling anchored by aching Korean parental love', 'content' => 'Spend seven quiet episodes loving the kids, then watch Kang Full weave their parents\' covert pasts into towering cinema.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-01-21 19:15:00'),
+                array('user' => 'minji_film', 'rating' => 5, 'title' => 'Zo In-sung and Han Hyo-joo give superhero romance real soul', 'content' => 'Their Namsan secret romance episodes feel like a lush theatrical melodrama.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-10 20:45:00'),
+                array('user' => 'hyun_cinema', 'rating' => 5, 'title' => 'Ryu Seung-ryong\'s pork-cutlet dad backstory ruins you gently', 'content' => 'Visceral R-rated brawl physics balanced by enormous tenderness.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-28 21:20:00'),
+                array('user' => 'jihoon_k', 'rating' => 4, 'title' => 'School hallway climax is breathtaking blockbuster spectacle', 'content' => 'Twenty episodes fly past effortlessly thanks to richly drawn supporting agents.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-16 18:55:00'),
+                array('user' => 'haneul_rev', 'rating' => 4, 'title' => 'Best Korean superhero series made so far', 'content' => 'Balances earnest teen warmth with spy-thriller grit.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-04-02 20:05:00'),
+            ),
+            'The Glory' => array(
+                array('user' => 'minji_film', 'rating' => 5, 'title' => 'Song Hye-kyo reinvents herself in ice-cold vengeance drama', 'content' => 'Zero romantic detours—just patient, razor-focused dismantling of unapologetic cruelty.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-01-17 20:30:00'),
+                array('user' => 'seoul_critic', 'rating' => 5, 'title' => 'Yeom Hye-ran steals every single car-ride check-in scene', 'content' => 'Her unlikely alliance with Dong-eun gives the series vital humanity.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-07 19:10:00'),
+                array('user' => 'haneul_rev', 'rating' => 4, 'title' => 'Addictive chessboard plotting and chilling villain turns', 'content' => 'Lim Ji-yeon makes Park Yeon-jin effortlessly detestable without turning cartoonish.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-25 21:50:00'),
+                array('user' => 'player', 'rating' => 4, 'title' => 'Satisfying payoff across both parts', 'content' => 'Dark, cathartic, and impossibly bingeable once Dong-eun springs the trap.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-17 22:15:00'),
+            ),
+            'Dark' => array(
+                array('user' => 'jihoon_k', 'rating' => 5, 'title' => 'The smartest time-travel puzzle ever constructed on screen', 'content' => 'Every casting choice across three eras looks uncannily identical, and Ben Frost\'s drone score oozes dread.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-01-22 21:15:00'),
+                array('user' => 'seoul_critic', 'rating' => 5, 'title' => 'Three tightly planned seasons that stick a miraculous landing', 'content' => 'Zero loose threads despite juggling dozens of Winden bloodlines.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-15 20:00:00'),
+                array('user' => 'minji_film', 'rating' => 4, 'title' => 'Bring a notebook for Season 2 family trees and embrace the ride', 'content' => 'Hypnotic German sci-fi tragedy about grief disguised as knot theory.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-05 19:30:00'),
+                array('user' => 'haneul_rev', 'rating' => 4, 'title' => 'Haunting, labyrinthine, and deeply fatalistic', 'content' => 'Unmatched atmosphere from the first rainstorm over Winden caves.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-22 20:40:00'),
+            ),
+            'Stranger Things' => array(
+                array('user' => 'player', 'rating' => 5, 'title' => 'Pure 1980s Amblin adventure magic infused with horror thrills', 'content' => 'Running Up That Hill in Season 4 alone makes this series iconic pop culture.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-01-11 19:00:00'),
+                array('user' => 'minji_film', 'rating' => 5, 'title' => 'Season 1 and Season 4 are peak blockbuster nostalgia', 'content' => 'Joyful kid camaraderie makes every Upside Down peril feel personal.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-04 20:20:00'),
+                array('user' => 'jihoon_k', 'rating' => 4, 'title' => 'Lush synth score and lovable Hawkins ensemble', 'content' => 'Steve Harrington\'s babysitter evolution remains one of TV\'s best turns.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-21 18:50:00'),
+                array('user' => 'haneul_rev', 'rating' => 4, 'title' => 'Sprawling, loud, and endlessly entertaining monster sci-fi', 'content' => 'Runtime balloons in later seasons, yet Hawkins still charms effortlessly.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-12 21:05:00'),
+                array('user' => 'seoul_critic', 'rating' => 4, 'title' => 'Crisp genre pastiche carried by earnest young actors', 'content' => 'Ideal Friday night sci-fi horror comfort viewing.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-30 22:00:00'),
+            ),
+            'The Last of Us' => array(
+                array('user' => 'seoul_critic', 'rating' => 5, 'title' => 'Video game adaptation finally reaches prestige HBO heights', 'content' => 'Long, Long Time stops time completely while Pedro Pascal and Bella Ramsey anchor Joel and Ellie with aching tenderness.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-01-16 20:30:00'),
+                array('user' => 'hyun_cinema', 'rating' => 5, 'title' => 'Devastating moral horror wrapped inside a quiet road journey', 'content' => 'Every spore-choked street and fragile quiet dinner lands emotionally.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-13 19:15:00'),
+                array('user' => 'minji_film', 'rating' => 4, 'title' => 'Faithful soul with smart expansions to Bill and Frank', 'content' => 'Leaner on Clicker encounters late on, yet devastating on character stakes.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-02 20:45:00'),
+                array('user' => 'jihoon_k', 'rating' => 4, 'title' => 'Gustavo Santaolalla\'s lonely acoustic strings break your heart', 'content' => 'Bella Ramsey nails Ellie\'s fierce humor and vulnerability alike.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-20 18:30:00'),
+                array('user' => 'player', 'rating' => 4, 'title' => 'Unforgettable post-apocalyptic drama that avoids zombie clichés', 'content' => 'Every surviving settlement feels chillingly believable.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-04-05 21:10:00'),
+            ),
+            'Crash Landing on You' => array(
+                array('user' => 'haneul_rev', 'rating' => 5, 'title' => 'Peak romantic K-drama magic with tears, laughter, and longing', 'content' => 'Son Ye-jin and Hyun Bin spark magic in every gaze, while Captain Ri\'s squad provides endless warmth.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-01-13 20:00:00'),
+                array('user' => 'minji_film', 'rating' => 4, 'title' => 'Sweeping Swiss lakes meet cozy village sisterhood', 'content' => 'Unashamedly romantic and impossibly charming from Episode 1.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-06 19:30:00'),
+                array('user' => 'jihoon_k', 'rating' => 4, 'title' => 'Hilarious culture-clash comedy turning deeply moving', 'content' => 'Supporting village aunties and loyal soldiers make every rewatch cozy.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-23 21:00:00'),
+                array('user' => 'player', 'rating' => 4, 'title' => 'Unstoppable chemistry across impossible borders', 'content' => 'Episodes run long yet fly right past in pure melodrama bliss.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-15 20:10:00'),
+                array('user' => 'seoul_critic', 'rating' => 4, 'title' => 'Gateway K-drama romance that knows exactly why fans adore it', 'content' => 'Rich humor balances the soaring orchestral romance.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-31 18:20:00'),
+            ),
+            'Game of Thrones' => array(
+                array('user' => 'hyun_cinema', 'rating' => 5, 'title' => 'Seasons 1–4 reshaped television drama and political stakes forever', 'content' => 'Tyrion\'s trial, Blackwater Bay, and Hardhome stand as monumental high-fantasy filmmaking.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-01-23 21:00:00'),
+                array('user' => 'seoul_critic', 'rating' => 5, 'title' => 'Battle of the Bastards and The Winds of Winter soar musically', 'content' => 'Ramin Djawadi\'s Light of the Seven creates unforgettable opera suspense.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-12 20:15:00'),
+                array('user' => 'minji_film', 'rating' => 4, 'title' => 'Rich Westeros intrigue nobody else has matched since', 'content' => 'Clever writing shines whenever sharp dialogue dictates war.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-04 19:00:00'),
+                array('user' => 'jihoon_k', 'rating' => 4, 'title' => 'Peter Dinklage and Charles Dance own every council chamber', 'content' => 'Unforgettable ensemble towering above standard fantasy tropes.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-23 21:45:00'),
+                array('user' => 'player', 'rating' => 3, 'title' => 'Rushed final stretch cannot erase six peak seasons of glory', 'content' => 'Worth every second of the early King\'s Landing chess match.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-04-06 20:20:00'),
+            ),
+            'All of Us Are Dead' => array(
+                array('user' => 'hyun_cinema', 'rating' => 4, 'title' => 'Kinetic one-take cafeteria outbreak launches a wild binge', 'content' => 'Turns desks, archery bows, and rainy construction sites into inventive survival thrills.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-01-27 21:20:00'),
+                array('user' => 'jihoon_k', 'rating' => 4, 'title' => 'Teen loyalty hits surprisingly hard amidst relentless bites', 'content' => 'Cho Yi-hyun and Park Solomon command their scenes effortlessly.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-02-19 20:05:00'),
+                array('user' => 'minji_film', 'rating' => 4, 'title' => 'Inventive vertical high-school geography keeps chases fresh', 'content' => 'Library bookshelves and rooftop barricades pulse with adrenaline.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-09 19:40:00'),
+                array('user' => 'player', 'rating' => 4, 'title' => 'Fast-paced Korean zombie horror built for late-night marathons', 'content' => 'Brutal, chaotic, and packed with emotional farewells.', 'status' => 'Accepted', 'spoiler' => 0, 'created_at' => '2026-03-28 22:10:00'),
+            ),
+        );
     }
 
     private function getKorean20252026Catalog() {
@@ -1462,7 +2161,6 @@ class GameController {
                     'content' => 'Christopher Nolan turns a comic book villain into high tragedy. Heath Ledger\'s Joker is terrifying, theatrical and Shakespearean. The ferry scene, the interrogation, the IMAX photography — everything hums with a level of tension most thrillers never reach. A modern classic.',
                     'date' => '2026-09-15',
                     'status' => 'Watched',
-                    'helpful' => 214,
                     'likes' => 512,
                     'spoiler' => false,
                 ),
@@ -1473,7 +2171,6 @@ class GameController {
                     'content' => 'The shift from hero story to crime epic is masterful. The moral weight of the ferry dilemma... Two hours of tension that never lets up. The hospital explosion remains one of the great set pieces in cinema history.',
                     'date' => '2026-08-30',
                     'status' => 'Watched',
-                    'helpful' => 132,
                     'likes' => 301,
                     'spoiler' => false,
                 ),
@@ -1486,7 +2183,6 @@ class GameController {
                     'content' => 'Nolan literally builds cities inside dreams. The rotating hallway fight is jaw-dropping, and the ending with Cobb\'s totem... It is not a movie about dreams, it is a movie about guilt. Brilliant filmmaking.',
                     'date' => '2026-09-02',
                     'status' => 'Watched',
-                    'helpful' => 189,
                     'likes' => 402,
                     'spoiler' => false,
                 ),
@@ -1499,7 +2195,6 @@ class GameController {
                     'content' => 'The docking scene alone... TARS... the emotional core... Tears. Absolute cinema. A rare sci-fi film that earns its epic scale without losing its heart.',
                     'date' => '2026-08-12',
                     'status' => 'Watched',
-                    'helpful' => 156,
                     'likes' => 388,
                     'spoiler' => false,
                 ),
@@ -1512,7 +2207,6 @@ class GameController {
                     'content' => 'Coppola\'s opera of violence. Brando, Pacino and De Niro at their peak. The baptism montage... Perfection from start to finish.',
                     'date' => '2026-06-25',
                     'status' => 'Watched',
-                    'helpful' => 245,
                     'likes' => 610,
                     'spoiler' => false,
                 ),
@@ -1525,7 +2219,6 @@ class GameController {
                     'content' => 'Bong Joon-ho flips expectations masterfully. The basement, the flood, the final act... It is a thriller, a drama, a comedy and a horror film all at once. Oscar-worthy filmmaking.',
                     'date' => '2026-07-08',
                     'status' => 'Watched',
-                    'helpful' => 178,
                     'likes' => 455,
                     'spoiler' => false,
                 ),
@@ -1538,7 +2231,6 @@ class GameController {
                     'content' => 'The dialogue, the non-linear structure, the dance scene... Cinema changed forever. Every rewatch reveals new layers of genius.',
                     'date' => '2026-05-30',
                     'status' => 'Watched',
-                    'helpful' => 132,
                     'likes' => 356,
                     'spoiler' => false,
                 ),
@@ -1551,7 +2243,6 @@ class GameController {
                     'content' => 'Bullet time changed movies forever. The philosophy... "There is no spoon." It asked big questions and blew up buildings. A genuine cultural landmark.',
                     'date' => '2026-06-14',
                     'status' => 'Watched',
-                    'helpful' => 98,
                     'likes' => 234,
                     'spoiler' => false,
                 ),
@@ -1564,7 +2255,6 @@ class GameController {
                     'content' => 'Zemeckis... Tom Hanks... the Vietnam sequences... pure heart. Somehow it makes history feel personal. One of the most beloved films ever made.',
                     'date' => '2026-04-19',
                     'status' => 'Watched',
-                    'helpful' => 87,
                     'likes' => 198,
                     'spoiler' => false,
                 ),
@@ -1577,7 +2267,6 @@ class GameController {
                     'content' => 'Demme... Hopkins\' Lecter is iconic. The horror here lives in the mind. Brilliant thriller that respects its audience.',
                     'date' => '2026-03-30',
                     'status' => 'Watched',
-                    'helpful' => 76,
                     'likes' => 167,
                     'spoiler' => false,
                 ),
@@ -1590,7 +2279,6 @@ class GameController {
                     'content' => 'Cameron... the sinking... the love story... epic scale. A bit long, but the craft is undeniable and the ending still hurts.',
                     'date' => '2026-02-14',
                     'status' => 'Watched',
-                    'helpful' => 65,
                     'likes' => 143,
                     'spoiler' => false,
                 ),
@@ -1603,7 +2291,6 @@ class GameController {
                     'content' => 'The T-Rex, the Jeeps, the kitchen scene... pure wonder. Changed adventure cinema forever. "Life finds a way."',
                     'date' => '2026-08-22',
                     'status' => 'Watched',
-                    'helpful' => 91,
                     'likes' => 210,
                     'spoiler' => false,
                 ),
@@ -1616,7 +2303,6 @@ class GameController {
                     'content' => 'The circle of life... Shakespearean story... stunning animation... Timeless masterpiece that moves you every single time.',
                     'date' => '2026-07-19',
                     'status' => 'Watched',
-                    'helpful' => 84,
                     'likes' => 176,
                     'spoiler' => false,
                 ),
@@ -1624,8 +2310,17 @@ class GameController {
         );
     }
 
-    public function listGames($search = '', $genre = '', $platform = '', $sort = 'rating', $view = 'grid', $page = 1) {
+    public function listGames($search = '', $genre = '', $platform = '', $sort = 'rating', $view = 'list', $page = 1, $year = '', $type = '') {
         $games = $this->getGames();
+
+        $type = strtolower(trim((string) $type));
+        if ($type === 'movie' || $type === 'tv') {
+            $games = array_values(array_filter($games, function ($g) use ($type) {
+                return ($g['media_type'] ?? 'movie') === $type;
+            }));
+        } else {
+            $type = '';
+        }
 
         if ($search !== '') {
             $games = array_values(array_filter($games, function ($g) use ($search) {
@@ -1648,6 +2343,20 @@ class GameController {
                     if (stripos($p, $platform) !== false) { return true; }
                 }
                 return false;
+            }));
+        }
+
+        $year = trim((string) $year);
+        if ($year !== '') {
+            $games = array_values(array_filter($games, function ($g) use ($year) {
+                $releaseYear = !empty($g['release_date']) ? (int) date('Y', strtotime($g['release_date'])) : 0;
+                if ($year === 'classics') {
+                    return $releaseYear > 0 && $releaseYear <= 2024;
+                }
+                if (ctype_digit($year)) {
+                    return $releaseYear === (int) $year;
+                }
+                return true;
             }));
         }
 
@@ -1697,6 +2406,8 @@ class GameController {
             'search' => $search,
             'genre' => $genre,
             'platform' => $platform,
+            'year' => $year,
+            'type' => $type,
             'sort' => $sort,
             'view' => $view,
             'genres' => array_keys($allGenres),
@@ -1724,7 +2435,18 @@ class GameController {
                 $acceptedSubmittedCount++;
             }
         }
-        if ($acceptedSubmittedCount < 3) {
+        $isUnratedUserMovie = false;
+        if (empty($all[$gameId]) && $this->pdo) {
+            try {
+                $rCheck = $this->pdo->prepare("SELECT rating FROM movies WHERE movie_id = ? LIMIT 1");
+                $rCheck->execute(array((int) $gameId));
+                $rRow = $rCheck->fetch();
+                if ($rRow && $rRow['rating'] === null) {
+                    $isUnratedUserMovie = true;
+                }
+            } catch (\PDOException $e) {}
+        }
+        if ($acceptedSubmittedCount < 3 && !$isUnratedUserMovie) {
             $reviewerNames = array('Alex Morgan', 'Sam Lee', 'Jamie Chen', 'Taylor Reed', 'Jordan Kim', 'Riley Nguyen', 'Casey Park', 'Avery Stone', 'Robin Patel', 'Cameron Fox');
             $reviewTitles = array('A memorable watch', 'Worth recommending', 'Strong performances', 'Beautifully made', 'A film I would revisit');
             $reviewRatings = array(5, 5, 5, 4, 5, 4, 5, 3, 4, 5, 4, 5, 2, 5, 4, 3, 5, 4, 5, 1);
@@ -1738,7 +2460,6 @@ class GameController {
                     'content' => 'This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.',
                     'date' => date('Y-m-d', strtotime('-' . ($index + 1) . ' days')),
                     'status' => 'Watched',
-                    'helpful' => ($index + 2) * 3,
                     'likes' => ($index + 1) * 2,
                     'spoiler' => false,
                 );
@@ -1759,9 +2480,6 @@ class GameController {
                 break;
             case 'lowest':
                 usort($reviews, function ($a, $b) { return $a['rating'] <=> $b['rating']; });
-                break;
-            case 'helpful':
-                usort($reviews, function ($a, $b) { return $b['helpful'] <=> $a['helpful']; });
                 break;
             case 'recent':
             default:
@@ -1874,14 +2592,29 @@ class GameController {
             return true;
         }
 
+        require_once __DIR__ . '/../services/ModerationService.php';
+        $mod = ModerationService::moderate($content, $title);
+        if ($mod['status'] === ModerationService::STATUS_REJECTED) {
+            $_SESSION['review_errors'] = array('Review rejected by content moderation: ' . $mod['reason']);
+            $_SESSION['review_old'] = array(
+                'reviewTitle' => $title,
+                'reviewContent' => $content,
+                'reviewRating' => $rating,
+                'reviewStatus' => $status,
+            );
+            return false;
+        }
+
+        $reviewStatus = ($mod['status'] === ModerationService::STATUS_APPROVED) ? 'Accepted' : 'Pending';
+
         $this->addSubmittedReview((int) $gameId, array(
             'user' => $this->getSessionUsername(),
             'rating' => $rating,
             'title' => $title,
             'content' => $content,
             'date' => date('Y-m-d'),
-            'status' => 'Pending',
-            'helpful' => 0,
+            'status' => $reviewStatus,
+            'moderation_reason' => $mod['reason'],
             'likes' => 0,
             'spoiler' => $spoiler,
             'submitted' => true,
@@ -1891,7 +2624,13 @@ class GameController {
 
     public function getSubmittedReview($gameId, $index) {
         if ($this->pdo) {
-            $statement = $this->pdo->prepare('SELECT review_id, movie_id, username, title, content, rating, status, spoiler, created_at FROM submitted_reviews WHERE movie_id = ? AND review_id = ? LIMIT 1');
+            $statement = $this->pdo->prepare('
+                SELECT r.review_id, r.movie_id, r.user_id, u.username, r.title, r.content, r.rating, r.status, r.spoiler, r.created_at
+                FROM submitted_reviews r
+                JOIN users u ON u.user_id = r.user_id
+                WHERE r.movie_id = ? AND r.review_id = ?
+                LIMIT 1
+            ');
             $statement->execute(array((int)$gameId, (int)$index));
             $review = $statement->fetch();
             if (!$review) { return null; }
@@ -2015,7 +2754,7 @@ class GameController {
         return true;
     }
 
-    public function deleteSubmittedReview($gameId, $index = -1) {
+    public function deleteSubmittedReview($gameId, $index = -1, $userId = null, $isAdmin = false) {
         $this->cachedGames = null;
         $movieId = (int)$gameId;
         $reviewId = (int)$index;
@@ -2025,15 +2764,19 @@ class GameController {
         }
         if ($this->pdo) {
             if ($movieId > 0) {
-                $check = $this->pdo->prepare('SELECT review_id, movie_id FROM submitted_reviews WHERE movie_id = ? AND review_id = ? LIMIT 1');
+                $check = $this->pdo->prepare('SELECT review_id, movie_id, user_id FROM submitted_reviews WHERE movie_id = ? AND review_id = ? LIMIT 1');
                 $check->execute(array($movieId, $reviewId));
             } else {
-                $check = $this->pdo->prepare('SELECT review_id, movie_id FROM submitted_reviews WHERE review_id = ? LIMIT 1');
+                $check = $this->pdo->prepare('SELECT review_id, movie_id, user_id FROM submitted_reviews WHERE review_id = ? LIMIT 1');
                 $check->execute(array($reviewId));
             }
             $existing = $check->fetch();
             if (!$existing) {
                 $this->setModerationFlash('error', 'Review not found or was already deleted.');
+                return false;
+            }
+            if (!$isAdmin && $userId !== null && (int)$existing['user_id'] !== (int)$userId) {
+                $this->setModerationFlash('error', 'You do not have permission to delete this review.');
                 return false;
             }
             $targetReviewId = (int)$existing['review_id'];
@@ -2045,7 +2788,7 @@ class GameController {
             $statement = $this->pdo->prepare('DELETE FROM submitted_reviews WHERE movie_id = ? AND review_id = ?');
             $ok = $statement->execute(array($targetMovieId, $targetReviewId)) && $statement->rowCount() > 0;
             if ($ok) {
-                $this->setModerationFlash('success', 'Review record has been permanently removed.');
+                $this->setModerationFlash('success', 'Your review record has been permanently removed.');
                 return true;
             }
             $this->setModerationFlash('error', 'Could not delete the review. Please try again.');
@@ -2098,10 +2841,16 @@ class GameController {
 
     public function getPendingSubmittedReviews($gameId) {
         if ($this->pdo) {
-            $statement = $this->pdo->prepare("SELECT review_id, movie_id, username, title, content, rating, status, spoiler, created_at FROM submitted_reviews WHERE movie_id = ? AND status = 'Pending' ORDER BY created_at DESC");
+            $statement = $this->pdo->prepare("
+                SELECT r.review_id, r.movie_id, r.user_id, u.username, r.title, r.content, r.rating, r.status, r.spoiler, r.moderation_reason, r.created_at
+                FROM submitted_reviews r
+                JOIN users u ON u.user_id = r.user_id
+                WHERE r.movie_id = ? AND r.status = 'Pending'
+                ORDER BY r.created_at DESC
+            ");
             $statement->execute(array((int)$gameId));
             return array_map(function ($review) {
-                return array('game_id' => (int)$review['movie_id'], 'review_index' => (int)$review['review_id'], 'user' => $review['username'], 'title' => $review['title'], 'content' => $review['content'], 'rating' => (int)$review['rating'], 'status' => $this->normalizeModerationStatus($review['status']), 'spoiler' => (bool)$review['spoiler'], 'date' => date('Y-m-d', strtotime($review['created_at'])));
+                return array('game_id' => (int)$review['movie_id'], 'review_index' => (int)$review['review_id'], 'user' => $review['username'], 'title' => $review['title'], 'content' => $review['content'], 'rating' => (int)$review['rating'], 'status' => $this->normalizeModerationStatus($review['status']), 'moderation_reason' => $review['moderation_reason'] ?? '', 'spoiler' => (bool)$review['spoiler'], 'date' => date('Y-m-d', strtotime($review['created_at'])));
             }, $statement->fetchAll());
         }
         // Returns submitted reviews that are waiting for admin acceptance.
@@ -2118,11 +2867,15 @@ class GameController {
 
     public function getAllSubmittedReviews() {
         if ($this->pdo) {
-            $stmt = $this->pdo->prepare('SELECT review_id, movie_id, username, title, content, rating, status, spoiler, created_at FROM submitted_reviews ORDER BY created_at DESC, review_id DESC');
-            $stmt->execute();
+            $stmt = $this->pdo->query("
+                SELECT r.review_id, r.movie_id, r.user_id, u.username, r.title, r.content, r.rating, r.status, r.spoiler, r.moderation_reason, r.created_at
+                FROM submitted_reviews r
+                JOIN users u ON u.user_id = r.user_id
+                ORDER BY r.created_at DESC, r.review_id DESC
+            ");
             $rows = $stmt->fetchAll();
             return array_map(function ($review) {
-                return array('game_id' => (int)$review['movie_id'], 'review_index' => (int)$review['review_id'], 'user' => $review['username'], 'title' => $review['title'], 'content' => $review['content'], 'rating' => (int)$review['rating'], 'status' => $this->normalizeModerationStatus($review['status']), 'spoiler' => (bool)$review['spoiler'], 'date' => date('Y-m-d', strtotime($review['created_at'])));
+                return array('game_id' => (int)$review['movie_id'], 'review_index' => (int)$review['review_id'], 'user' => $review['username'], 'title' => $review['title'], 'content' => $review['content'], 'rating' => (int)$review['rating'], 'status' => $this->normalizeModerationStatus($review['status']), 'moderation_reason' => $review['moderation_reason'] ?? '', 'spoiler' => (bool)$review['spoiler'], 'date' => date('Y-m-d', strtotime($review['created_at'])));
             }, $rows);
         }
         // Returns every submitted review (across all games) with status + moderation info.
@@ -2161,21 +2914,29 @@ class GameController {
     }
 
     public function getUserSubmittedReviews($username) {
-        if ($this->pdo) {
-            $statement = $this->pdo->prepare('SELECT review_id, movie_id, username, title, content, rating, status, spoiler, created_at FROM submitted_reviews WHERE username = ? ORDER BY created_at DESC');
-            $statement->execute(array($username));
+        $userId = $this->resolveUserId($username);
+        if ($this->pdo && $userId > 0) {
+            $statement = $this->pdo->prepare('
+                SELECT r.review_id, r.movie_id, r.user_id, u.username, r.title, r.content, r.rating, r.status, r.spoiler, r.created_at
+                FROM submitted_reviews r
+                JOIN users u ON u.user_id = r.user_id
+                WHERE r.user_id = ?
+                ORDER BY r.created_at DESC
+            ');
+            $statement->execute(array($userId));
             return array_map(function ($review) {
-                return array('game_id' => (int)$review['movie_id'], 'review_index' => (int)$review['review_id'], 'user' => $review['username'], 'title' => $review['title'], 'content' => $review['content'], 'rating' => (int)$review['rating'], 'status' => $this->normalizeModerationStatus($review['status']), 'spoiler' => (bool)$review['spoiler'], 'date' => date('Y-m-d', strtotime($review['created_at'])));
+                return array('game_id' => (int)$review['movie_id'], 'review_id' => (int)$review['review_id'], 'review_index' => (int)$review['review_id'], 'user' => $review['username'], 'title' => $review['title'], 'content' => $review['content'], 'rating' => (int)$review['rating'], 'status' => $this->normalizeModerationStatus($review['status']), 'spoiler' => (bool)$review['spoiler'], 'date' => date('Y-m-d', strtotime($review['created_at'])));
             }, $statement->fetchAll());
         }
         $reviews = array();
+        if (session_status() === PHP_SESSION_NONE) { session_start(); }
         if (isset($_SESSION['submitted_reviews']) && is_array($_SESSION['submitted_reviews'])) {
             foreach ($_SESSION['submitted_reviews'] as $gameId => $gameReviews) {
                 if (!is_array($gameReviews)) { continue; }
                 foreach ($gameReviews as $index => $review) {
                     if (!is_array($review)) { continue; }
                     if (isset($review['user']) && strcasecmp(trim($review['user']), $username) === 0) {
-                        $reviews[] = array_merge(array('game_id' => (int)$gameId, 'review_index' => (int)$index), $review);
+                        $reviews[] = array_merge(array('game_id' => (int)$gameId, 'review_id' => (int)$index, 'review_index' => (int)$index), $review);
                     }
                 }
             }
@@ -2183,128 +2944,363 @@ class GameController {
         return $reviews;
     }
 
+    public function getUserSubmittedReviewById($username, $gameId, $reviewId) {
+        $userId = $this->resolveUserId($username);
+        $gameId = (int) $gameId;
+        $reviewId = (int) $reviewId;
+        if ($userId <= 0 || $gameId <= 0 || $reviewId <= 0) {
+            return null;
+        }
+        if ($this->pdo) {
+            $statement = $this->pdo->prepare('
+                SELECT r.review_id, r.movie_id, r.user_id, u.username, r.title, r.content, r.rating, r.status, r.spoiler, r.created_at
+                FROM submitted_reviews r
+                JOIN users u ON u.user_id = r.user_id
+                WHERE r.review_id = ? AND r.movie_id = ? AND r.user_id = ?
+                LIMIT 1
+            ');
+            $statement->execute(array($reviewId, $gameId, $userId));
+            $review = $statement->fetch();
+            if (!$review) {
+                return null;
+            }
+            $likes = $this->countReviewLikes((int) $review['review_id']);
+            $modStatus = $this->normalizeModerationStatus($review['status']);
+            return array(
+                'review_id' => (int) $review['review_id'],
+                'user' => $review['username'],
+                'rating' => (int) $review['rating'],
+                'title' => $review['title'],
+                'content' => $review['content'],
+                'date' => date('Y-m-d', strtotime($review['created_at'])),
+                'status' => $modStatus,
+                'likes' => $likes,
+                'spoiler' => (bool) $review['spoiler'],
+                'submitted' => $modStatus === 'Pending',
+            );
+        }
+        if (session_status() === PHP_SESSION_NONE) { session_start(); }
+        if (isset($_SESSION['submitted_reviews'][$gameId][$reviewId]) && is_array($_SESSION['submitted_reviews'][$gameId][$reviewId])) {
+            $review = $_SESSION['submitted_reviews'][$gameId][$reviewId];
+            if (isset($review['user']) && strcasecmp(trim((string) $review['user']), $username) === 0) {
+                $review['review_id'] = $reviewId;
+                return $review;
+            }
+        }
+        return null;
+    }
+
     public function toggleFavorite($username, $gameId) {
-        if (!$this->pdo || $username === '') { return false; }
-        $check = $this->pdo->prepare('SELECT 1 FROM movie_favorites WHERE username = ? AND movie_id = ?');
-        $check->execute(array($username, (int)$gameId));
+        $userId = $this->resolveUserId($username);
+        if (!$this->pdo || $userId <= 0 || (int)$gameId <= 0) { return false; }
+        $check = $this->pdo->prepare('SELECT 1 FROM movie_favorites WHERE user_id = ? AND movie_id = ?');
+        $check->execute(array($userId, (int)$gameId));
         if ($check->fetchColumn()) {
-            $remove = $this->pdo->prepare('DELETE FROM movie_favorites WHERE username = ? AND movie_id = ?');
-            $remove->execute(array($username, (int)$gameId));
+            $remove = $this->pdo->prepare('DELETE FROM movie_favorites WHERE user_id = ? AND movie_id = ?');
+            $remove->execute(array($userId, (int)$gameId));
             return false;
         }
-        $add = $this->pdo->prepare('INSERT INTO movie_favorites (username, movie_id) VALUES (?, ?)');
-        $add->execute(array($username, (int)$gameId));
+        $add = $this->pdo->prepare('INSERT INTO movie_favorites (user_id, movie_id) VALUES (?, ?)');
+        $add->execute(array($userId, (int)$gameId));
         return true;
     }
 
     public function isFavorite($username, $gameId) {
-        if (!$this->pdo || $username === '') { return false; }
-        $check = $this->pdo->prepare('SELECT 1 FROM movie_favorites WHERE username = ? AND movie_id = ?');
-        $check->execute(array($username, (int)$gameId));
+        $userId = $this->resolveUserId($username);
+        if (!$this->pdo || $userId <= 0 || (int)$gameId <= 0) { return false; }
+        $check = $this->pdo->prepare('SELECT 1 FROM movie_favorites WHERE user_id = ? AND movie_id = ?');
+        $check->execute(array($userId, (int)$gameId));
         return (bool)$check->fetchColumn();
     }
 
     public function getUserFavorites($username) {
-        if (!$this->pdo || $username === '') { return array(); }
-        $check = $this->pdo->prepare('SELECT movie_id FROM movie_favorites WHERE username = ? ORDER BY created_at DESC');
-        $check->execute(array($username));
+        $userId = $this->resolveUserId($username);
+        if (!$this->pdo || $userId <= 0) { return array(); }
+        $check = $this->pdo->prepare('SELECT movie_id FROM movie_favorites WHERE user_id = ? ORDER BY created_at DESC');
+        $check->execute(array($userId));
         $favoriteIds = array_flip(array_map('intval', $check->fetchAll(PDO::FETCH_COLUMN)));
         return array_values(array_filter($this->getGames(), function ($game) use ($favoriteIds) { return isset($favoriteIds[(int)$game['game_id']]); }));
     }
 
     public function toggleReviewLike($username, $reviewId) {
-        if (!$this->pdo || $username === '' || $reviewId < 1) { return false; }
+        $userId = $this->resolveUserId($username);
+        if (!$this->pdo || $userId <= 0 || (int)$reviewId < 1) { return false; }
         $check = $this->pdo->prepare('SELECT 1 FROM submitted_reviews WHERE review_id = ?');
         $check->execute(array((int)$reviewId));
         if (!$check->fetchColumn()) { return false; }
-        $exists = $this->pdo->prepare('SELECT 1 FROM review_likes WHERE username = ? AND review_id = ?');
-        $exists->execute(array($username, (int)$reviewId));
+        $exists = $this->pdo->prepare('SELECT 1 FROM review_likes WHERE user_id = ? AND review_id = ?');
+        $exists->execute(array($userId, (int)$reviewId));
         if ($exists->fetchColumn()) {
-            $delete = $this->pdo->prepare('DELETE FROM review_likes WHERE username = ? AND review_id = ?');
-            $delete->execute(array($username, (int)$reviewId));
+            $delete = $this->pdo->prepare('DELETE FROM review_likes WHERE user_id = ? AND review_id = ?');
+            $delete->execute(array($userId, (int)$reviewId));
             return false;
         }
-        $add = $this->pdo->prepare('INSERT INTO review_likes (username, review_id) VALUES (?, ?)');
-        $add->execute(array($username, (int)$reviewId));
+        $add = $this->pdo->prepare('INSERT INTO review_likes (user_id, review_id) VALUES (?, ?)');
+        $add->execute(array($userId, (int)$reviewId));
         return true;
     }
 
     public function countReviewLikes($reviewId) {
-        if (!$this->pdo || $reviewId < 1) { return 0; }
+        if (!$this->pdo || (int)$reviewId < 1) { return 0; }
         $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM review_likes WHERE review_id = ?');
         $stmt->execute(array((int)$reviewId));
         return (int)$stmt->fetchColumn();
     }
 
     public function hasLikedReview($username, $reviewId) {
-        if (!$this->pdo || $username === '' || $reviewId < 1) { return false; }
-        $stmt = $this->pdo->prepare('SELECT 1 FROM review_likes WHERE username = ? AND review_id = ?');
-        $stmt->execute(array($username, (int)$reviewId));
+        $userId = $this->resolveUserId($username);
+        if (!$this->pdo || $userId <= 0 || (int)$reviewId < 1) { return false; }
+        $stmt = $this->pdo->prepare('SELECT 1 FROM review_likes WHERE user_id = ? AND review_id = ?');
+        $stmt->execute(array($userId, (int)$reviewId));
         return (bool)$stmt->fetchColumn();
     }
 
     public function addReviewComment($username, $reviewId, $content) {
+        require_once __DIR__ . '/../services/ModerationService.php';
+        $userId = $this->resolveUserId($username);
         $content = trim($content);
-        if (!$this->pdo || $username === '' || $reviewId < 1 || $content === '') { return false; }
-        $stmt = $this->pdo->prepare('INSERT INTO review_comments (review_id, username, content) VALUES (?, ?, ?)');
-        return $stmt->execute(array((int)$reviewId, $username, substr($content, 0, 1000)));
+        if (!$this->pdo || $userId <= 0 || (int)$reviewId < 1 || $content === '') { return false; }
+
+        $mod = ModerationService::moderate($content);
+
+        if ($mod['status'] === ModerationService::STATUS_REJECTED) {
+            $this->setModerationFlash('error', 'Comment rejected by community moderation: ' . $mod['reason']);
+            return false;
+        }
+
+        $status = $mod['status']; // 'Approved' or 'Pending'
+        $stmt = $this->pdo->prepare('INSERT INTO review_comments (review_id, user_id, content, status, moderation_reason) VALUES (?, ?, ?, ?, ?)');
+        $ok = $stmt->execute(array((int)$reviewId, $userId, substr($content, 0, 1000), $status, $mod['reason']));
+
+        if ($ok) {
+            if ($status === ModerationService::STATUS_PENDING) {
+                $this->setModerationFlash('info', 'Your comment has been submitted and is pending moderation before being publicly visible.');
+            } else {
+                $this->setModerationFlash('success', 'Your comment has been published successfully.');
+            }
+        }
+        return $ok;
+    }
+
+    public function getReviewComments($reviewId, $currentUsername = null, $isAdmin = false) {
+        if (!$this->pdo || (int)$reviewId <= 0) { return array(); }
+        $currentUserId = $currentUsername ? $this->resolveUserId($currentUsername) : 0;
+        if ($isAdmin) {
+            $stmt = $this->pdo->prepare('
+                SELECT c.comment_id, c.review_id, c.user_id, c.content, c.status, c.moderation_reason, c.created_at, u.username
+                FROM review_comments c
+                JOIN users u ON c.user_id = u.user_id
+                WHERE c.review_id = ?
+                ORDER BY c.created_at ASC
+            ');
+            $stmt->execute(array((int)$reviewId));
+        } else {
+            $stmt = $this->pdo->prepare('
+                SELECT c.comment_id, c.review_id, c.user_id, c.content, c.status, c.moderation_reason, c.created_at, u.username
+                FROM review_comments c
+                JOIN users u ON c.user_id = u.user_id
+                WHERE c.review_id = ? AND (c.status = "Approved" OR (c.status = "Pending" AND c.user_id = ?))
+                ORDER BY c.created_at ASC
+            ');
+            $stmt->execute(array((int)$reviewId, $currentUserId));
+        }
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getPendingComments() {
+        if (!$this->pdo) { return array(); }
+        $stmt = $this->pdo->query('
+            SELECT c.comment_id, c.review_id, c.user_id, c.content, c.status, c.moderation_reason, c.created_at,
+                   u.username, r.title AS review_title, r.movie_id, m.title AS movie_title
+            FROM review_comments c
+            JOIN users u ON c.user_id = u.user_id
+            JOIN submitted_reviews r ON c.review_id = r.review_id
+            JOIN movies m ON r.movie_id = m.movie_id
+            WHERE c.status = "Pending"
+            ORDER BY c.created_at DESC
+        ');
+        return $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : array();
+    }
+
+    public function approveReviewComment($commentId) {
+        if (!$this->pdo || (int)$commentId <= 0) { return false; }
+        $stmt = $this->pdo->prepare('UPDATE review_comments SET status = "Approved" WHERE comment_id = ?');
+        $ok = $stmt->execute(array((int)$commentId));
+        if ($ok) {
+            $this->setModerationFlash('success', 'Comment has been approved and published live.');
+        }
+        return $ok;
+    }
+
+    public function rejectReviewComment($commentId) {
+        if (!$this->pdo || (int)$commentId <= 0) { return false; }
+        $stmt = $this->pdo->prepare('UPDATE review_comments SET status = "Rejected" WHERE comment_id = ?');
+        $ok = $stmt->execute(array((int)$commentId));
+        if ($ok) {
+            $this->setModerationFlash('success', 'Comment has been marked as rejected.');
+        }
+        return $ok;
+    }
+
+    public function deleteReviewComment($commentId, $userId = null, $isAdmin = false) {
+        if (!$this->pdo || (int)$commentId <= 0) { return false; }
+        if ($isAdmin || $userId === null) {
+            $stmt = $this->pdo->prepare('DELETE FROM review_comments WHERE comment_id = ?');
+            $ok = $stmt->execute(array((int)$commentId));
+        } else {
+            $stmt = $this->pdo->prepare('DELETE FROM review_comments WHERE comment_id = ? AND user_id = ?');
+            $ok = $stmt->execute(array((int)$commentId, (int)$userId));
+        }
+        if ($ok && $stmt->rowCount() > 0) {
+            $this->setModerationFlash('success', 'Comment has been permanently deleted.');
+            return true;
+        }
+        $this->setModerationFlash('error', 'Could not delete comment or you do not have permission.');
+        return false;
     }
 
     public function toggleWatchlist($username, $gameId) {
-        if (!$this->pdo || $username === '') { return false; }
-        $check = $this->pdo->prepare('SELECT 1 FROM movie_watchlist WHERE username = ? AND movie_id = ?');
-        $check->execute(array($username, (int)$gameId));
+        $userId = $this->resolveUserId($username);
+        if (!$this->pdo || $userId <= 0 || (int)$gameId <= 0) { return false; }
+        $check = $this->pdo->prepare('SELECT 1 FROM movie_watchlist WHERE user_id = ? AND movie_id = ?');
+        $check->execute(array($userId, (int)$gameId));
         if ($check->fetchColumn()) {
-            $this->pdo->prepare('DELETE FROM movie_watchlist WHERE username = ? AND movie_id = ?')->execute(array($username, (int)$gameId));
+            $this->pdo->prepare('DELETE FROM movie_watchlist WHERE user_id = ? AND movie_id = ?')->execute(array($userId, (int)$gameId));
             return false;
         }
-        $this->pdo->prepare('INSERT INTO movie_watchlist (username, movie_id) VALUES (?, ?)')->execute(array($username, (int)$gameId));
+        $this->pdo->prepare('INSERT INTO movie_watchlist (user_id, movie_id) VALUES (?, ?)')->execute(array($userId, (int)$gameId));
         return true;
     }
 
     public function getUserWatchlist($username) {
-        if (!$this->pdo || $username === '') { return array(); }
-        $stmt = $this->pdo->prepare('SELECT movie_id FROM movie_watchlist WHERE username = ? ORDER BY created_at DESC');
-        $stmt->execute(array($username));
+        $userId = $this->resolveUserId($username);
+        if (!$this->pdo || $userId <= 0) { return array(); }
+        $stmt = $this->pdo->prepare('SELECT movie_id FROM movie_watchlist WHERE user_id = ? ORDER BY created_at DESC');
+        $stmt->execute(array($userId));
         $ids = array_flip(array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN)));
         return array_values(array_filter($this->getGames(), function ($game) use ($ids) { return isset($ids[(int)$game['game_id']]); }));
     }
 
     public function isInWatchlist($username, $gameId) {
-        if (!$this->pdo || $username === '') { return false; }
-        $stmt = $this->pdo->prepare('SELECT 1 FROM movie_watchlist WHERE username = ? AND movie_id = ?');
-        $stmt->execute(array($username, (int)$gameId));
+        $userId = $this->resolveUserId($username);
+        if (!$this->pdo || $userId <= 0 || (int)$gameId <= 0) { return false; }
+        $stmt = $this->pdo->prepare('SELECT 1 FROM movie_watchlist WHERE user_id = ? AND movie_id = ?');
+        $stmt->execute(array($userId, (int)$gameId));
         return (bool)$stmt->fetchColumn();
     }
 
+    public function getAllGenres() {
+        if (!$this->pdo) { return array(); }
+        return $this->pdo->query("SELECT genre_id, genre_name FROM genres ORDER BY genre_name ASC")->fetchAll();
+    }
+
     public function getProfileDashboard($username) {
-        $empty = array('biography' => '', 'favorite_genres' => '', 'joined_at' => '', 'reviews' => array(), 'favorites' => array(), 'watchlist' => array(), 'liked_reviews' => array(), 'comments' => array(), 'stats' => array('reviews' => 0, 'comments' => 0, 'likes_given' => 0, 'average_rating' => 0));
+        $empty = array('biography' => '', 'favorite_genres' => '', 'favorite_genres_list' => array(), 'joined_at' => '', 'reviews' => array(), 'favorites' => array(), 'watchlist' => array(), 'liked_reviews' => array(), 'comments' => array(), 'stats' => array('reviews' => 0, 'comments' => 0, 'likes_given' => 0, 'average_rating' => 0));
         if (!$this->pdo || $username === '') { return $empty; }
-        // The coursework database predates this profile table and uses a
-        // different collation on users.username. Fetching the two rows
-        // separately avoids a collation-sensitive JOIN on local XAMPP.
-        $profile = $this->pdo->prepare('SELECT biography, favorite_genres FROM user_profiles WHERE username = ? LIMIT 1');
-        $profile->execute(array($username));
-        $data = $profile->fetch() ?: array();
-        $member = $this->pdo->prepare('SELECT created_at AS joined_at FROM users WHERE username = ? LIMIT 1');
-        $member->execute(array($username));
-        $memberData = $member->fetch() ?: array();
-        $data = array_merge($data, $memberData);
+
+        $userId = $this->resolveUserId($username);
+        if ($userId <= 0) { return $empty; }
+
+        $userStmt = $this->pdo->prepare('SELECT user_id, username, email, created_at AS joined_at FROM users WHERE user_id = ? LIMIT 1');
+        $userStmt->execute(array($userId));
+        $userData = $userStmt->fetch() ?: array();
+
+        $profileStmt = $this->pdo->prepare('SELECT biography, updated_at FROM user_profiles WHERE user_id = ? LIMIT 1');
+        $profileStmt->execute(array($userId));
+        $profileData = $profileStmt->fetch() ?: array('biography' => '');
+
+        // 3NF: Fetch favorite genres from user_favorite_genres junction table
+        $genreStmt = $this->pdo->prepare('
+            SELECT g.genre_id, g.genre_name
+            FROM user_favorite_genres ufg
+            JOIN genres g ON g.genre_id = ufg.genre_id
+            WHERE ufg.user_id = ?
+            ORDER BY g.genre_name ASC
+        ');
+        $genreStmt->execute(array($userId));
+        $favGenresRows = $genreStmt->fetchAll();
+        $favGenreNames = array_column($favGenresRows, 'genre_name');
+        $favGenreIds = array_column($favGenresRows, 'genre_id');
+
         $reviews = $this->getUserSubmittedReviews($username);
-        $commentStmt = $this->pdo->prepare('SELECT c.*, r.movie_id, r.title AS review_title FROM review_comments c JOIN submitted_reviews r ON r.review_id = c.review_id WHERE c.username = ? ORDER BY c.created_at DESC');
-        $commentStmt->execute(array($username));
+
+        $commentStmt = $this->pdo->prepare('
+            SELECT c.*, r.movie_id, r.title AS review_title
+            FROM review_comments c
+            JOIN submitted_reviews r ON r.review_id = c.review_id
+            WHERE c.user_id = ?
+            ORDER BY c.created_at DESC
+        ');
+        $commentStmt->execute(array($userId));
         $comments = $commentStmt->fetchAll();
-        $likedStmt = $this->pdo->prepare('SELECT r.review_id, r.movie_id, r.username, r.title, r.content, r.rating, r.created_at FROM review_likes l JOIN submitted_reviews r ON r.review_id = l.review_id WHERE l.username = ? ORDER BY l.created_at DESC');
-        $likedStmt->execute(array($username));
-        $likesGiven = $this->pdo->prepare('SELECT COUNT(*) FROM review_likes WHERE username = ?'); $likesGiven->execute(array($username));
-        $avg = 0; if ($reviews) { $avg = round(array_sum(array_column($reviews, 'rating')) / count($reviews), 1); }
-        return array_merge($empty, $data, array('reviews' => $reviews, 'favorites' => $this->getUserFavorites($username), 'watchlist' => $this->getUserWatchlist($username), 'liked_reviews' => $likedStmt->fetchAll(), 'comments' => $comments, 'stats' => array('reviews' => count($reviews), 'comments' => count($comments), 'likes_given' => (int)$likesGiven->fetchColumn(), 'average_rating' => $avg)));
+
+        $likedStmt = $this->pdo->prepare('
+            SELECT r.review_id, r.movie_id, r.user_id, u.username, r.title, r.content, r.rating, r.created_at
+            FROM review_likes l
+            JOIN submitted_reviews r ON r.review_id = l.review_id
+            JOIN users u ON u.user_id = r.user_id
+            WHERE l.user_id = ?
+            ORDER BY l.created_at DESC
+        ');
+        $likedStmt->execute(array($userId));
+        $likedReviews = $likedStmt->fetchAll();
+
+        $likesGiven = $this->pdo->prepare('SELECT COUNT(*) FROM review_likes WHERE user_id = ?');
+        $likesGiven->execute(array($userId));
+
+        $avg = 0;
+        if ($reviews) {
+            $avg = round(array_sum(array_column($reviews, 'rating')) / count($reviews), 1);
+        }
+
+        return array_merge($empty, $userData, $profileData, array(
+            'favorite_genres' => implode(', ', $favGenreNames),
+            'favorite_genres_list' => $favGenreNames,
+            'favorite_genre_ids' => $favGenreIds,
+            'reviews' => $reviews,
+            'favorites' => $this->getUserFavorites($username),
+            'watchlist' => $this->getUserWatchlist($username),
+            'liked_reviews' => $likedReviews,
+            'comments' => $comments,
+            'stats' => array(
+                'reviews' => count($reviews),
+                'comments' => count($comments),
+                'likes_given' => (int)$likesGiven->fetchColumn(),
+                'average_rating' => $avg,
+            ),
+        ));
     }
 
     public function updateProfile($username, $biography, $genres) {
         if (!$this->pdo || $username === '') { return false; }
-        $stmt = $this->pdo->prepare('INSERT INTO user_profiles (username, biography, favorite_genres) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE biography = VALUES(biography), favorite_genres = VALUES(favorite_genres)');
-        return $stmt->execute(array($username, substr(trim($biography), 0, 500), substr(trim($genres), 0, 255)));
+        $userId = $this->resolveUserId($username);
+        if ($userId <= 0) { return false; }
+
+        $stmt = $this->pdo->prepare('INSERT INTO user_profiles (user_id, biography) VALUES (?, ?) ON DUPLICATE KEY UPDATE biography = VALUES(biography)');
+        $stmt->execute(array($userId, substr(trim($biography), 0, 500)));
+
+        // 3NF: Manage user favorite genres exclusively through user_favorite_genres table
+        $this->pdo->prepare('DELETE FROM user_favorite_genres WHERE user_id = ?')->execute(array($userId));
+        $genreIds = array();
+        if (is_array($genres)) {
+            $genreIds = array_filter(array_map('intval', $genres));
+        } else {
+            $genreTokens = array_filter(array_map('trim', explode(',', (string)$genres)));
+            $findGenre = $this->pdo->prepare('SELECT genre_id FROM genres WHERE genre_name = ? OR genre_id = ? LIMIT 1');
+            foreach ($genreTokens as $token) {
+                $findGenre->execute(array($token, is_numeric($token) ? (int)$token : 0));
+                $gid = $findGenre->fetchColumn();
+                if ($gid) { $genreIds[] = (int)$gid; }
+            }
+        }
+        $genreIds = array_unique($genreIds);
+        if (!empty($genreIds)) {
+            $insGenre = $this->pdo->prepare('INSERT IGNORE INTO user_favorite_genres (user_id, genre_id) VALUES (?, ?)');
+            foreach ($genreIds as $gid) {
+                $insGenre->execute(array($userId, (int)$gid));
+            }
+        }
+        return true;
     }
 
     public function getFeaturedGames($limit = 6) {
@@ -2313,11 +3309,178 @@ class GameController {
         return array_slice($games, 0, max(1, (int) $limit));
     }
 
+    public function getLatestAcceptedReviews($limit = 3) {
+        $limit = max(1, min(20, (int) $limit));
+        $gamesById = array();
+        foreach ($this->getGames() as $g) {
+            $gamesById[(int) $g['game_id']] = $g;
+        }
+        $latest = array();
+        if ($this->pdo) {
+            $stmt = $this->pdo->query("
+                SELECT r.review_id, r.movie_id, r.user_id, u.username, r.title, r.content, r.rating, r.spoiler, r.created_at
+                FROM submitted_reviews r
+                JOIN users u ON u.user_id = r.user_id
+                WHERE r.status = 'Accepted'
+                ORDER BY r.created_at DESC, r.review_id DESC
+                LIMIT " . $limit
+            );
+            if ($stmt) {
+                foreach ($stmt->fetchAll() as $row) {
+                    $mid = (int) $row['movie_id'];
+                    $movie = isset($gamesById[$mid]) ? $gamesById[$mid] : null;
+                    $latest[] = array(
+                        'review_id' => (int) $row['review_id'],
+                        'movie_id' => $mid,
+                        'movie_title' => $movie ? $movie['title'] : ('Movie #' . $mid),
+                        'movie_image' => $movie ? $movie['image_path'] : 'uploads/default_poster.jpg',
+                        'username' => $row['username'],
+                        'title' => $row['title'],
+                        'content' => $row['content'],
+                        'rating' => (int) $row['rating'],
+                        'spoiler' => !empty($row['spoiler']),
+                        'date' => date('M j, Y', strtotime($row['created_at'])),
+                    );
+                }
+            }
+        }
+        return $latest;
+    }
+
+    public function getTrailerId($title) {
+        $map = array(
+            'train to busan' => '4qm59Rcq1Fw',
+            'demon slayer: infinity castle' => 'seX6WMONCkU',
+            'demon slayer' => 'seX6WMONCkU',
+            "the king's warden" => 'PraL-te3Nfg',
+            'parasite' => 'isOGD_7hNIY',
+            'omniscient reader: the prophecy' => 'zBHfqWBVcbY',
+            'no other choice' => 'Py4yGj8CisE',
+            'lost in starlight' => 'VvMbyw_vIcA',
+            'inception' => 'YoHD9XEInc0',
+            'interstellar' => 'zSWdZVtXT7E',
+            'the dark knight' => 'EXeTwQWrcwY',
+            'squid game' => 'd4JcmasHfhc',
+            'all of us are dead' => 'ZapeYdSieYA',
+            'the last of us' => 'uLtkt8BonwM',
+            'the matrix' => 'vKQi3bBA1y8',
+            'the godfather' => 'UaVTIH8mujA',
+            'pulp fiction' => 's7EdQ4FqbhY',
+        );
+        $key = strtolower(trim((string) $title));
+        return isset($map[$key]) ? $map[$key] : '';
+    }
+
+    public function getTrailerStartTime($title) {
+        $map = array(
+            'train to busan' => 40,
+            'demon slayer: infinity castle' => 71,
+            'demon slayer' => 71,
+            'parasite' => 48,
+            'omniscient reader: the prophecy' => 32,
+            'no other choice' => 28,
+            'lost in starlight' => 26,
+            'inception' => 58,
+            'interstellar' => 72,
+            "the king's warden" => 35,
+            'the dark knight' => 45,
+            'the matrix' => 30,
+            'squid game' => 30,
+            'all of us are dead' => 30,
+            'the last of us' => 40,
+            'the godfather' => 20,
+            'pulp fiction' => 25,
+        );
+        $key = strtolower(trim((string) $title));
+        return isset($map[$key]) ? (int) $map[$key] : 0;
+    }
+
+    public function getTrailerSpeed($title) {
+        $key = strtolower(trim((string) $title));
+        if (strpos($key, 'demon slayer') !== false) {
+            return 2;
+        }
+        return 1;
+    }
+
+    public function getHomeHeroMovies($limit = 8) {
+        $limit = max(1, (int) $limit);
+        $preferredOrder = array(
+            'Demon Slayer: Infinity Castle',
+            'Train to Busan',
+            'Parasite',
+            'Omniscient Reader: The Prophecy',
+            'No Other Choice',
+            'Lost in Starlight',
+            'Inception',
+            'Interstellar',
+            "The King's Warden",
+            'The Dark Knight',
+            'Squid Game',
+            'All of Us Are Dead',
+            'The Last of Us',
+            'The Matrix',
+            'The Godfather',
+            'Pulp Fiction',
+        );
+        $games = $this->getGames();
+        $byKey = array();
+        foreach ($games as $game) {
+            $byKey[strtolower(trim((string) ($game['title'] ?? '')))] = $game;
+        }
+        $selected = array();
+        $usedIds = array();
+        foreach ($preferredOrder as $title) {
+            $k = strtolower($title);
+            if (!isset($byKey[$k])) {
+                continue;
+            }
+            $item = $byKey[$k];
+            $item['trailer_id'] = $this->getTrailerId($item['title']);
+            $item['trailer_start'] = $this->getTrailerStartTime($item['title']);
+            $item['trailer_speed'] = $this->getTrailerSpeed($item['title']);
+            $selected[] = $item;
+            $usedIds[(int) $item['game_id']] = true;
+            if (count($selected) >= $limit) {
+                return $selected;
+            }
+        }
+        foreach ($games as $game) {
+            $gid = (int) ($game['game_id'] ?? 0);
+            if ($gid <= 0 || isset($usedIds[$gid])) {
+                continue;
+            }
+            $game['trailer_id'] = $this->getTrailerId($game['title'] ?? '');
+            $game['trailer_start'] = $this->getTrailerStartTime($game['title'] ?? '');
+            $game['trailer_speed'] = $this->getTrailerSpeed($game['title'] ?? '');
+            $selected[] = $game;
+            $usedIds[$gid] = true;
+            if (count($selected) >= $limit) {
+                break;
+            }
+        }
+        return $selected;
+    }
+
     public function discover() {
         $games = $this->getGames();
-        usort($games, function ($a, $b) { return $b['rating'] <=> $a['rating']; });
-        // Netflix-style Top 10 chart uses the top 10 ranked movies
-        $popular = array_slice($games, 0, 10);
+        $ranked = $games;
+        usort($ranked, function ($a, $b) {
+            $cmp = ($b['rating'] <=> $a['rating']);
+            if ($cmp !== 0) { return $cmp; }
+            return ($b['review_count'] <=> $a['review_count']);
+        });
+
+        $top10Movies = array_slice(array_values(array_filter($ranked, function ($g) {
+            return ($g['media_type'] ?? 'movie') === 'movie';
+        })), 0, 10);
+
+        $top10Tv = array_slice(array_values(array_filter($ranked, function ($g) {
+            return ($g['media_type'] ?? 'movie') === 'tv';
+        })), 0, 10);
+
+        $popular = $top10Movies;
+
         usort($games, function ($a, $b) { return strtotime($b['release_date']) - strtotime($a['release_date']); });
         $recentlyAdded = array_slice($games, 0, 6);
         usort($games, function ($a, $b) { return $b['review_count'] <=> $a['review_count']; });
@@ -2339,6 +3502,8 @@ class GameController {
 
         return array(
             'popular' => $popular,
+            'top10_movies' => $top10Movies,
+            'top10_tv' => $top10Tv,
             'recently_added' => $recentlyAdded,
             'most_reviewed' => $mostReviewed,
             'genres' => array_keys($genreCounts),
@@ -2346,6 +3511,382 @@ class GameController {
             'genre_samples' => $genreSampleImages,
             'all_games' => $games,
         );
+    }
+
+    public function getActorProfiles() {
+        return array(
+            'aoi yuki' => array(
+                'native_name' => '悠木碧',
+                'gender' => 'Female',
+                'birthday' => 'March 27, 1992',
+                'nationality' => 'Japan',
+                'image' => 'uploads/cast_aoi_yuki.png',
+                'bio' => 'Acclaimed Japanese voice actress and singer affiliated with Aoni Production. Celebrated for voicing iconic characters with extraordinary emotional range across anime and gaming.',
+            ),
+            'kaji yuki' => array(
+                'native_name' => '梶裕貴',
+                'gender' => 'Male',
+                'birthday' => 'September 3, 1985',
+                'nationality' => 'Japan',
+                'image' => 'uploads/cast_kaji_yuki.png',
+                'bio' => 'Prominent Japanese voice actor and narrator affiliated with VIMS. Best known as Eren Yeager in Attack on Titan, winning consecutive Best Lead Actor honors at the Seiyu Awards.',
+            ),
+            'kenjiro tsuda' => array(
+                'native_name' => '津田健次郎',
+                'gender' => 'Male',
+                'birthday' => 'June 11, 1971',
+                'nationality' => 'Japan',
+                'image' => 'uploads/cast_kenjiro_tsuda.png',
+                'bio' => 'Veteran Japanese voice actor, stage actor, and film director renowned for his deep, magnetic baritone voice across high-profile anime, video games, and live-action dramas.',
+            ),
+            'gong yoo' => array(
+                'native_name' => '공유 (Gong Ji-cheol)',
+                'gender' => 'Male',
+                'birthday' => 'July 10, 1979',
+                'nationality' => 'South Korea',
+                'image' => 'uploads/cast_Gong_Yoo_commons.jpg',
+                'bio' => 'One of South Korea\'s most internationally celebrated leading actors, known for commanding performances in Train to Busan, Goblin, and Squid Game.',
+            ),
+            'ma dong-seok' => array(
+                'native_name' => '마동석 (Don Lee)',
+                'gender' => 'Male',
+                'birthday' => 'March 1, 1971',
+                'nationality' => 'South Korea / United States',
+                'image' => 'uploads/cast_Ma_Dong_seok_commons.jpg',
+                'bio' => 'Beloved Korean-American action powerhouse and producer, universally recognized for his breakout role in Train to Busan and The Roundup franchise.',
+            ),
+            'lee byung-hun' => array(
+                'native_name' => '이병헌 (Lee Byung-hun)',
+                'gender' => 'Male',
+                'birthday' => 'July 12, 1970',
+                'nationality' => 'South Korea',
+                'image' => 'uploads/cast_lee_byung_hun.jpg',
+                'bio' => 'Critically acclaimed international superstar whose filmography includes Squid Game, Inside Men, I Saw the Devil, Mr. Sunshine, and Hollywood titles.',
+            ),
+            'choi woo-shik' => array(
+                'native_name' => '최우식 (Choi Woo-shik)',
+                'gender' => 'Male',
+                'birthday' => 'March 26, 1990',
+                'nationality' => 'South Korea / Canada',
+                'image' => 'uploads/cast_Choi_Woo_shik_commons.png',
+                'bio' => 'Versatile Korean-Canadian actor who gained worldwide acclaim as Kim Ki-woo in Bong Joon-ho\'s Academy Award-winning Parasite and Train to Busan.',
+            ),
+            'zo in-sung' => array(
+                'native_name' => '조인성 (Zo In-sung)',
+                'gender' => 'Male',
+                'birthday' => 'July 28, 1981',
+                'nationality' => 'South Korea',
+                'image' => 'uploads/cast_zo_in_sung.jpg',
+                'bio' => 'Top South Korean leading actor renowned for compelling charismatic performances in Moving, Smugglers, The King, and It\'s Okay That\'s Love.',
+            ),
+            'son ye-jin' => array(
+                'native_name' => '손예진 (Son Ye-jin)',
+                'gender' => 'Female',
+                'birthday' => 'January 11, 1982',
+                'nationality' => 'South Korea',
+                'image' => 'uploads/cast_son_ye_jin.png',
+                'bio' => 'Beloved "Nation\'s First Love" and Hallyu icon who gained massive international praise for Crash Landing on You, The Classic, and Something in the Rain.',
+            ),
+            'song hye-kyo' => array(
+                'native_name' => '송혜교 (Song Hye-kyo)',
+                'gender' => 'Female',
+                'birthday' => 'November 22, 1981',
+                'nationality' => 'South Korea',
+                'image' => 'uploads/cast_song_hye_kyo.jpg',
+                'bio' => 'Internationally acclaimed South Korean superstar, winner of the Baeksang Arts Award for Best Actress for her tour-de-force in The Glory.',
+            ),
+            'han so-hee' => array(
+                'native_name' => '한소희 (Han So-hee)',
+                'gender' => 'Female',
+                'birthday' => 'November 18, 1994',
+                'nationality' => 'South Korea',
+                'image' => 'uploads/cast_han_so_hee.jpg',
+                'bio' => 'Rising global star known for intense, magnetic roles in Project Y, My Name, Gyeongseong Creature, and The World of the Married.',
+            ),
+            'kim tae-ri' => array(
+                'native_name' => '김태리 (Kim Tae-ri)',
+                'gender' => 'Female',
+                'birthday' => 'April 24, 1990',
+                'nationality' => 'South Korea',
+                'image' => 'uploads/cast_kim_tae_ri.jpg',
+                'bio' => 'One of the most acclaimed actresses of her generation, starring in The Handmaiden, Twenty-Five Twenty-One, Mr. Sunshine, and Lost in Starlight.',
+            ),
+            'hoyeon jung' => array(
+                'native_name' => '정호연 (Jung Ho-yeon)',
+                'gender' => 'Female',
+                'birthday' => 'June 23, 1994',
+                'nationality' => 'South Korea',
+                'image' => 'uploads/cast_hoyeon_jung.jpg',
+                'bio' => 'Screen Actors Guild Award winner and top international fashion icon who shot to worldwide superstardom in Squid Game.',
+            ),
+            'park ji-hoon' => array(
+                'native_name' => '박지훈 (Park Ji-hoon)',
+                'gender' => 'Male',
+                'birthday' => 'May 29, 1999',
+                'nationality' => 'South Korea',
+                'image' => 'uploads/cast_park_ji_hoon.jpg',
+                'bio' => 'Powerhouse young actor whose raw emotional performance in Weak Hero Class 1 and The King\'s Warden earned critical acclaim and multiple awards.',
+            ),
+            'park hae-soo' => array(
+                'native_name' => '박해수 (Park Hae-soo)',
+                'gender' => 'Male',
+                'birthday' => 'November 21, 1981',
+                'nationality' => 'South Korea',
+                'image' => 'uploads/cast_park_hae_soo.jpg',
+                'bio' => 'Emmy-nominated actor celebrated for riveting performances in Squid Game, Prison Playbook, Narco-Saints, and The Great Flood.',
+            ),
+            'lee min-ho' => array(
+                'native_name' => '이민호 (Lee Min-ho)',
+                'gender' => 'Male',
+                'birthday' => 'June 22, 1987',
+                'nationality' => 'South Korea',
+                'image' => 'uploads/cast_lee_min_ho.png',
+                'bio' => 'Global Hallyu megastar whose international reach spans Boys Over Flowers, The Heirs, Pachinko, and Omniscient Reader: The Prophecy.',
+            ),
+            'yoo hae-jin' => array(
+                'native_name' => '유해진 (Yoo Hae-jin)',
+                'gender' => 'Male',
+                'birthday' => 'January 4, 1970',
+                'nationality' => 'South Korea',
+                'image' => 'uploads/cast_yoo_hae_jin.png',
+                'bio' => 'Beloved veteran character actor and box office magnet known for Exhuma, Confidential Assignment, The King and the Clown, and Yadang: The Snitch.',
+            ),
+            'yeom hye-ran' => array(
+                'native_name' => '염혜란 (Yeom Hye-ran)',
+                'gender' => 'Female',
+                'birthday' => 'October 30, 1976',
+                'nationality' => 'South Korea',
+                'image' => 'uploads/cast_yeom_hye_ran.jpg',
+                'bio' => 'Revered character actress and Baeksang winner recognized for breathtaking dramatic intensity in The Glory, Mask Girl, and The Uncanny Counter.',
+            ),
+            'jeon jong-seo' => array(
+                'native_name' => '전종서 (Jeon Jong-seo)',
+                'gender' => 'Female',
+                'birthday' => 'July 5, 1994',
+                'nationality' => 'South Korea',
+                'image' => 'uploads/cast_jeon_jong_seo.png',
+                'bio' => 'Fierce Baeksang Best Actress winner who captured global attention in Lee Chang-dong\'s Burning, The Call, and Ballerina.',
+            ),
+            'kim hye-yoon' => array(
+                'native_name' => '김혜윤 (Kim Hye-yoon)',
+                'gender' => 'Female',
+                'birthday' => 'November 10, 1996',
+                'nationality' => 'South Korea',
+                'image' => 'uploads/cast_kim_hye_yoon.jpg',
+                'bio' => 'Acclaimed actress who captured hearts worldwide in Lovely Runner, SKY Castle, Extraordinary You, and The Girl on a Bulldozer.',
+            ),
+            'ahn hyo-seop' => array(
+                'native_name' => '안효섭 (Ahn Hyo-seop)',
+                'gender' => 'Male',
+                'birthday' => 'April 17, 1995',
+                'nationality' => 'South Korea / Canada',
+                'image' => 'uploads/cast_ahn_hyo_seop.jpg',
+                'bio' => 'Popular international star known for Business Proposal, Dr. Romantic 2 & 3, and headlining Omniscient Reader: The Prophecy as Kim Dok-ja.',
+            ),
+            'chae soo-bin' => array(
+                'native_name' => '채수빈 (Chae Soo-bin)',
+                'gender' => 'Female',
+                'birthday' => 'July 10, 1994',
+                'nationality' => 'South Korea',
+                'image' => 'uploads/cast_chae_soo_bin.png',
+                'bio' => 'Versatile leading actress known for I\'m Not a Robot, Rookie Cops, and Yoo Sang-ah in Omniscient Reader: The Prophecy.',
+            ),
+            'nana' => array(
+                'native_name' => '임진아 (Im Jin-ah)',
+                'gender' => 'Female',
+                'birthday' => 'September 14, 1991',
+                'nationality' => 'South Korea',
+                'image' => 'uploads/cast_nana.png',
+                'bio' => 'Critically lauded actress recognized for transformative roles in Mask Girl, The Good Wife, Glitch, and Omniscient Reader: The Prophecy.',
+            ),
+            'shin se-kyung' => array(
+                'native_name' => '신세경 (Shin Se-kyung)',
+                'gender' => 'Female',
+                'birthday' => 'July 29, 1990',
+                'nationality' => 'South Korea',
+                'image' => 'uploads/cast_shin_se_kyung.png',
+                'bio' => 'Accomplished South Korean actress known for Captivating the King, Rookie Historian Goo Hae-ryung, and Secret: Untold Melody.',
+            ),
+            'shin ye-eun' => array(
+                'native_name' => '신예은 (Shin Ye-eun)',
+                'gender' => 'Female',
+                'birthday' => 'January 18, 1998',
+                'nationality' => 'South Korea',
+                'image' => 'uploads/cast_shin_ye_eun.png',
+                'bio' => 'Breakout talent recognized with the Blue Dragon Series Award for her unforgettable villainous role in The Glory and Revenge of Others.',
+            ),
+            'moon sang-min' => array(
+                'native_name' => '문상민 (Moon Sang-min)',
+                'gender' => 'Male',
+                'birthday' => 'April 14, 2000',
+                'nationality' => 'South Korea',
+                'image' => 'uploads/cast_moon_sang_min.png',
+                'bio' => 'Baeksang Arts Award Best New Actor winner praised for Under the Queen\'s Umbrella, Wedding Impossible, and Pavane.',
+            ),
+            'christian bale' => array(
+                'native_name' => 'Christian Charles Philip Bale',
+                'gender' => 'Male',
+                'birthday' => 'January 30, 1974',
+                'nationality' => 'United Kingdom',
+                'image' => '',
+                'bio' => 'Academy Award-winning master of transformative screen presence, renowned for Christopher Nolan\'s The Dark Knight Trilogy, American Psycho, and The Prestige.',
+            ),
+            'leonardo dicaprio' => array(
+                'native_name' => 'Leonardo Wilhelm DiCaprio',
+                'gender' => 'Male',
+                'birthday' => 'November 11, 1974',
+                'nationality' => 'United States',
+                'image' => '',
+                'bio' => 'Academy Award winner and global icon whose films include Inception, Titanic, The Revenant, The Wolf of Wall Street, and Once Upon a Time in Hollywood.',
+            ),
+        );
+    }
+
+    public function getActorsList($search = '', $sort = 'movies_count') {
+        $games = $this->getGames();
+        $profiles = $this->getActorProfiles();
+        $actorMap = array();
+
+        foreach ($games as $game) {
+            if (empty($game['cast']) || !is_array($game['cast'])) continue;
+            foreach ($game['cast'] as $cast) {
+                $name = trim($cast['name'] ?? '');
+                if ($name === '') continue;
+                $key = strtolower($name);
+
+                if (!isset($actorMap[$key])) {
+                    $profile = $profiles[$key] ?? array();
+                    $img = !empty($cast['img']) ? $cast['img'] : ($profile['image'] ?? '');
+                    
+                    if (empty($img)) {
+                        $sanitizedName = str_replace(' ', '_', strtolower($name));
+                        $testPaths = array(
+                            "uploads/cast_{$sanitizedName}.png",
+                            "uploads/cast_{$sanitizedName}.jpg",
+                            "uploads/cast_{$sanitizedName}_commons.jpg",
+                            "uploads/cast_{$sanitizedName}_commons.png",
+                        );
+                        foreach ($testPaths as $tp) {
+                            if (file_exists($tp)) { $img = $tp; break; }
+                        }
+                    }
+
+                    $actorMap[$key] = array(
+                        'name' => $name,
+                        'slug' => urlencode($name),
+                        'image' => $img,
+                        'profile' => $profile,
+                        'native_name' => $profile['native_name'] ?? '',
+                        'gender' => $profile['gender'] ?? '',
+                        'birthday' => $profile['birthday'] ?? '',
+                        'nationality' => $profile['nationality'] ?? '',
+                        'bio' => $profile['bio'] ?? '',
+                        'movies' => array(),
+                        'movies_count' => 0,
+                    );
+                } else if (empty($actorMap[$key]['image']) && !empty($cast['img'])) {
+                    $actorMap[$key]['image'] = $cast['img'];
+                }
+
+                $movieEntry = array(
+                    'game_id' => $game['game_id'],
+                    'title' => $game['title'],
+                    'slug' => $game['slug'] ?? '',
+                    'image_path' => $game['image_path'] ?? '',
+                    'rating' => $game['rating'] ?? 0,
+                    'review_count' => $game['review_count'] ?? 0,
+                    'release_date' => $game['release_date'] ?? '',
+                    'media_type' => $game['media_type'] ?? 'movie',
+                    'platforms' => $game['platforms'] ?? array(),
+                    'role' => $cast['role'] ?? '',
+                );
+
+                $alreadyAdded = false;
+                foreach ($actorMap[$key]['movies'] as $m) {
+                    if ($m['game_id'] == $game['game_id']) { $alreadyAdded = true; break; }
+                }
+                if (!$alreadyAdded) {
+                    $actorMap[$key]['movies'][] = $movieEntry;
+                    $actorMap[$key]['movies_count']++;
+                }
+            }
+        }
+
+        // Only keep actors who currently have at least 1 valid movie in the database catalog
+        $actors = array_filter(array_values($actorMap), function($a) {
+            return !empty($a['movies_count']) && $a['movies_count'] > 0;
+        });
+        $actors = array_values($actors);
+
+        if ($search !== '') {
+            $searchLower = strtolower($search);
+            $actors = array_filter($actors, function($a) use ($searchLower) {
+                return (strpos(strtolower($a['name']), $searchLower) !== false)
+                    || (!empty($a['native_name']) && mb_stripos($a['native_name'], $searchLower) !== false)
+                    || (!empty($a['nationality']) && strpos(strtolower($a['nationality']), $searchLower) !== false);
+            });
+            $actors = array_values($actors);
+        }
+
+        usort($actors, function($a, $b) use ($sort) {
+            if ($sort === 'name') {
+                return strcasecmp($a['name'], $b['name']);
+            }
+
+            $hasImgA = (!empty($a['image']) && file_exists($a['image'])) ? 1 : 0;
+            $hasImgB = (!empty($b['image']) && file_exists($b['image'])) ? 1 : 0;
+            if ($hasImgA !== $hasImgB) {
+                return $hasImgB - $hasImgA;
+            }
+
+            if ($b['movies_count'] !== $a['movies_count']) {
+                return $b['movies_count'] - $a['movies_count'];
+            }
+            return strcasecmp($a['name'], $b['name']);
+        });
+
+        return array(
+            'actors' => $actors,
+            'total' => count($actors),
+        );
+    }
+
+    public function getActorDetail($name) {
+        $name = trim($name);
+        if ($name === '') return null;
+        $nameLower = strtolower($name);
+
+        $actorsData = $this->getActorsList();
+        $found = null;
+        foreach ($actorsData['actors'] as $actor) {
+            if (strtolower($actor['name']) === $nameLower) {
+                $found = $actor;
+                break;
+            }
+        }
+
+        if (!$found) {
+            foreach ($actorsData['actors'] as $actor) {
+                if (strpos(strtolower($actor['name']), $nameLower) !== false || (!empty($actor['native_name']) && mb_stripos($actor['native_name'], $nameLower) !== false)) {
+                    $found = $actor;
+                    break;
+                }
+            }
+        }
+
+        if (!$found) return null;
+
+        $totalRating = 0;
+        $totalReviews = 0;
+        foreach ($found['movies'] as $m) {
+            $totalRating += (float)$m['rating'];
+            $totalReviews += (int)$m['review_count'];
+        }
+        $avgRating = count($found['movies']) > 0 ? round($totalRating / count($found['movies']), 1) : 0;
+        $found['avg_rating'] = $avgRating;
+        $found['total_reviews'] = $totalReviews;
+
+        return $found;
     }
 }
 ?>

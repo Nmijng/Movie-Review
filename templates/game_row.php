@@ -11,7 +11,13 @@
         <div class="game-row-info">
             <div class="game-row-head">
                 <h3 class="game-row-title"><?php echo htmlspecialchars($game['title']); ?></h3>
-                <span class="game-row-stars"><i class="fa-solid fa-star"></i> <?php echo htmlspecialchars($game['rating']); ?>/5</span>
+                <span class="game-row-stars">
+                    <?php if ((float)($game['rating'] ?? 0) > 0): ?>
+                        <i class="fa-solid fa-star"></i> <?php echo htmlspecialchars($game['rating']); ?>/5
+                    <?php else: ?>
+                        <i class="fa-regular fa-star"></i> No ratings
+                    <?php endif; ?>
+                </span>
             </div>
             <div class="game-row-meta">
                 <span class="game-row-genres">

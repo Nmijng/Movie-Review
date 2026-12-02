@@ -1,0 +1,5 @@
+# Local mail credentials (contains SMTP app password)
+config/mail.local.php
+
+# Office temporary lock files
+~$*

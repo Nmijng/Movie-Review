@@ -12,18 +12,12 @@ switch ($action) {
         require_once 'controllers/game_controller.php';
         $gameController = new GameController($pdo);
         $featured_movies = $gameController->getFeaturedGames(6);
-        // Keep the six cards rating-led, but use Train to Busan as the home
-        // cinema spotlight when it exists in the current catalogue.
-        $home_hero_movie = null;
-        foreach ($gameController->getFeaturedGames(100) as $catalogueMovie) {
-            if (strcasecmp($catalogueMovie['title'], 'Train to Busan') === 0) {
-                $home_hero_movie = $catalogueMovie;
-                break;
-            }
-        }
-        if ($home_hero_movie === null && !empty($featured_movies)) {
-            $home_hero_movie = $featured_movies[0];
-        }
+        $latest_reviews = $gameController->getLatestAcceptedReviews(3);
+        $home_hero_movies = $gameController->getHomeHeroMovies(8);
+        $home_hero_movie = !empty($home_hero_movies) ? $home_hero_movies[0] : (!empty($featured_movies) ? $featured_movies[0] : null);
+        $discover = $gameController->discover();
+        $allGames = $discover['all_games'] ?? array();
+        $actorsData = $gameController->getActorsList();
         include 'templates/home.php';
         break;
     case 'login':
@@ -60,22 +54,46 @@ switch ($action) {
         include 'templates/register.php';
         break;
     case 'list':
+        require_once 'controllers/auth_controller.php';
         require_once 'controllers/movie_controller.php';
+        $authController = new AuthController($pdo);
+        if (!$authController->isAdmin()) {
+            header('Location: index.php?action=movies');
+            exit;
+        }
         $controller = new MovieController($pdo);
         $controller->listMovies();
         break;
     case 'add':
+        require_once 'controllers/auth_controller.php';
         require_once 'controllers/movie_controller.php';
+        $authController = new AuthController($pdo);
+        if (!$authController->isAdmin()) {
+            header('Location: index.php?action=movies');
+            exit;
+        }
         $controller = new MovieController($pdo);
         $controller->addMovie();
         break;
     case 'edit':
+        require_once 'controllers/auth_controller.php';
         require_once 'controllers/movie_controller.php';
+        $authController = new AuthController($pdo);
+        if (!$authController->isAdmin()) {
+            header('Location: index.php?action=movies');
+            exit;
+        }
         $controller = new MovieController($pdo);
         $controller->editMovie();
         break;
     case 'delete':
+        require_once 'controllers/auth_controller.php';
         require_once 'controllers/movie_controller.php';
+        $authController = new AuthController($pdo);
+        if (!$authController->isAdmin()) {
+            header('Location: index.php?action=movies');
+            exit;
+        }
         $controller = new MovieController($pdo);
         $controller->deleteMovie();
         break;
@@ -84,45 +102,136 @@ switch ($action) {
         $controller = new MovieController($pdo);
         $controller->contact();
         break;
+    case 'messages':
+        require_once 'controllers/auth_controller.php';
+        require_once 'controllers/movie_controller.php';
+        $authController = new AuthController($pdo);
+        if (!$authController->isAdmin()) {
+            header('Location: index.php?action=movies');
+            exit;
+        }
+        $controller = new MovieController($pdo);
+        $controller->listMessages();
+        break;
     case 'account':
         require_once 'controllers/auth_controller.php';
         require_once 'controllers/game_controller.php';
+        require_once 'controllers/movie_controller.php';
         $authController = new AuthController($pdo);
         $gameController = new GameController($pdo);
+        $movieController = new MovieController($pdo);
         if (!$authController->isLoggedIn()) {
             header('Location: index.php?action=login');
             exit;
         }
         $user = $authController->currentUser();
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_profile'])) {
-            $gameController->updateProfile($user['username'], $_POST['biography'] ?? '', $_POST['favorite_genres'] ?? '');
+            $genresInput = isset($_POST['favorite_genre_ids']) ? $_POST['favorite_genre_ids'] : ($_POST['favorite_genres'] ?? '');
+            $gameController->updateProfile($user['username'], $_POST['biography'] ?? '', $genresInput);
             header('Location: index.php?action=account&updated=1'); exit;
         }
         $dashboard = $gameController->getProfileDashboard($user['username']);
+        $reqUid = !empty($user['user_id']) ? (int) $user['user_id'] : 0;
+        $reqEmail = (string) ($user['email'] ?? '');
+        if ($reqUid > 0 && $reqEmail === '') {
+            $eStmt = $pdo->prepare("SELECT email FROM users WHERE user_id = ? LIMIT 1");
+            $eStmt->execute(array($reqUid));
+            $reqEmail = (string) ($eStmt->fetchColumn() ?: '');
+        }
+        $userRequestsData = $movieController->getUserContactNotifications($reqUid, $reqEmail, 30);
+        $userRequests = $userRequestsData['items'];
+        if (isset($_GET['tab']) && $_GET['tab'] === 'requests' && $userRequestsData['unread_count'] > 0) {
+            $movieController->markUserNotificationsRead($reqUid, $reqEmail);
+        }
         include 'templates/account.php';
         break;
+    case 'markNotificationsRead':
+        require_once 'controllers/auth_controller.php';
+        require_once 'controllers/movie_controller.php';
+        $authController = new AuthController($pdo);
+        header('Content-Type: application/json; charset=UTF-8');
+        if (!$authController->isLoggedIn()) {
+            http_response_code(401);
+            echo json_encode(array('ok' => false));
+            exit;
+        }
+        $user = $authController->currentUser();
+        $reqUid = !empty($user['user_id']) ? (int) $user['user_id'] : 0;
+        $reqEmail = (string) ($user['email'] ?? '');
+        if ($reqUid > 0 && $reqEmail === '') {
+            $eStmt = $pdo->prepare("SELECT email FROM users WHERE user_id = ? LIMIT 1");
+            $eStmt->execute(array($reqUid));
+            $reqEmail = (string) ($eStmt->fetchColumn() ?: '');
+        }
+        $movieController = new MovieController($pdo);
+        $ok = $movieController->markUserNotificationsRead($reqUid, $reqEmail);
+        echo json_encode(array('ok' => (bool) $ok));
+        exit;
+    case 'saveCookieConsent':
+        require_once 'controllers/cookie_controller.php';
+        $cookieController = new CookieController($pdo);
+        $rawBody = file_get_contents('php://input');
+        $jsonInput = is_string($rawBody) ? json_decode($rawBody, true) : null;
+        $payload = is_array($jsonInput) ? $jsonInput : $_POST;
+        $prefAllowed = !empty($payload['preferences']);
+        $analyticsAllowed = !empty($payload['analytics']);
+        $uid = !empty($_SESSION['user']['user_id']) ? (int) $_SESSION['user']['user_id'] : null;
+        $savedConsent = $cookieController->saveConsent($prefAllowed, $analyticsAllowed, $uid);
+        header('Content-Type: application/json; charset=UTF-8');
+        echo json_encode(array('ok' => true, 'consent' => $savedConsent));
+        exit;
+    case 'movies':
     case 'games':
         require_once 'controllers/game_controller.php';
+        require_once 'controllers/cookie_controller.php';
         $gameController = new GameController($pdo);
+        $cookieController = new CookieController($pdo);
+        $cookieUid = !empty($_SESSION['user']['user_id']) ? (int) $_SESSION['user']['user_id'] : null;
+        $cookieConsent = $cookieController->getConsent($cookieUid);
+        $usePrefCookies = !empty($cookieConsent['preferences']);
+
+        $resolvedSort = isset($_GET['sort'])
+            ? $_GET['sort']
+            : (($usePrefCookies && !empty($_COOKIE['mr_pref_sort'])) ? $_COOKIE['mr_pref_sort'] : 'rating');
+        $resolvedView = isset($_GET['view'])
+            ? $_GET['view']
+            : (($usePrefCookies && !empty($_COOKIE['mr_pref_view'])) ? $_COOKIE['mr_pref_view'] : 'list');
+
+        if ($usePrefCookies && (isset($_GET['view']) || isset($_GET['sort']))) {
+            $cookieController->rememberMoviePreferences(
+                isset($_GET['view']) ? (string) $_GET['view'] : null,
+                isset($_GET['sort']) ? (string) $_GET['sort'] : null,
+                $cookieUid
+            );
+        }
+
         $result = $gameController->listGames(
             isset($_GET['search']) ? $_GET['search'] : '',
             isset($_GET['genre']) ? $_GET['genre'] : '',
             isset($_GET['platform']) ? $_GET['platform'] : '',
-            isset($_GET['sort']) ? $_GET['sort'] : 'rating',
-            isset($_GET['view']) ? $_GET['view'] : 'grid',
-            isset($_GET['page']) ? $_GET['page'] : 1
+            $resolvedSort,
+            $resolvedView,
+            isset($_GET['page']) ? $_GET['page'] : 1,
+            isset($_GET['year']) ? $_GET['year'] : '',
+            isset($_GET['type']) ? $_GET['type'] : ''
         );
         include 'templates/game_list.php';
         break;
     case 'detail':
         require_once 'controllers/game_controller.php';
         require_once 'controllers/auth_controller.php';
+        require_once 'controllers/cookie_controller.php';
         $gameController = new GameController($pdo);
         $authController = new AuthController($pdo);
+        $cookieController = new CookieController($pdo);
         $detail = $gameController->getGameDetail(
             isset($_GET['id']) ? $_GET['id'] : 1,
             isset($_GET['sort']) ? $_GET['sort'] : 'recent'
         );
+        if ($detail !== null && !empty($detail['game']['game_id'])) {
+            $cookieUid = !empty($_SESSION['user']['user_id']) ? (int) $_SESSION['user']['user_id'] : null;
+            $cookieController->recordRecentMovie((int) $detail['game']['game_id'], $cookieUid);
+        }
         if ($detail === null) {
             // Movie not found - show the movies list with an empty state instead of crashing
             require_once 'controllers/game_controller.php';
@@ -132,19 +241,51 @@ switch ($action) {
             break;
         }
         $game = $detail['game'];
+        $currentUsername = $authController->isLoggedIn() ? $authController->currentUser()['username'] : '';
         $allReviews = $detail['reviews'];
-        $reviewPage = max(1, isset($_GET['reviewPage']) ? (int) $_GET['reviewPage'] : 1);
+        $targetReviewId = isset($_GET['reviewId']) ? max(0, (int) $_GET['reviewId']) : 0;
         $reviewsPerPage = 6;
         $totalReviewPages = max(1, (int) ceil(count($allReviews) / $reviewsPerPage));
+        $reviewPage = isset($_GET['reviewPage']) ? max(1, (int) $_GET['reviewPage']) : 0;
+        $targetFoundInPublic = false;
+        if ($targetReviewId > 0) {
+            foreach ($allReviews as $idx => $revItem) {
+                if ((int) ($revItem['review_id'] ?? 0) === $targetReviewId) {
+                    $targetFoundInPublic = true;
+                    if ($reviewPage === 0) {
+                        $reviewPage = (int) floor($idx / $reviewsPerPage) + 1;
+                    }
+                    break;
+                }
+            }
+        }
+        if ($reviewPage === 0) {
+            $reviewPage = 1;
+        }
         $reviewPage = min($reviewPage, $totalReviewPages);
         $reviews = array_slice($allReviews, ($reviewPage - 1) * $reviewsPerPage, $reviewsPerPage);
+        if ($targetReviewId > 0 && !$targetFoundInPublic && $currentUsername !== '') {
+            $ownTargetReview = $gameController->getUserSubmittedReviewById($currentUsername, (int) $game['game_id'], $targetReviewId);
+            if ($ownTargetReview !== null) {
+                $ownTargetReview['is_own_preview'] = true;
+                $ownTargetReview['is_target_highlight'] = true;
+                array_unshift($reviews, $ownTargetReview);
+            }
+        }
+        if ($targetReviewId > 0) {
+            foreach ($reviews as &$revCardItem) {
+                if ((int) ($revCardItem['review_id'] ?? 0) === $targetReviewId) {
+                    $revCardItem['is_target_highlight'] = true;
+                }
+            }
+            unset($revCardItem);
+        }
         $avg_rating = $detail['avg_rating'];
         $distribution = $detail['distribution'];
         $total_ratings = $detail['total_ratings'];
         $total_reviews = count($allReviews);
         $relatedGames = $gameController->getRelatedGames($game['game_id'], 6);
         $isFavorite = $authController->isLoggedIn() && $gameController->isFavorite($authController->currentUser()['username'], $game['game_id']);
-        $currentUsername = $authController->isLoggedIn() ? $authController->currentUser()['username'] : '';
         $isWatchlisted = $currentUsername !== '' && $gameController->isInWatchlist($currentUsername, $game['game_id']);
         include 'templates/game_detail.php';
         break;
@@ -173,8 +314,29 @@ switch ($action) {
         $gameController = new GameController($pdo); $authController = new AuthController($pdo);
         $reviewId = isset($_POST['review_id']) ? (int)$_POST['review_id'] : 0;
         $movieId = isset($_POST['movie_id']) ? (int)$_POST['movie_id'] : 0;
-        if ($authController->isLoggedIn() && $reviewId > 0) { $gameController->toggleReviewLike($authController->currentUser()['username'], $reviewId); header('Location: index.php?action=detail&id=' . $movieId . '#reviews'); }
-        else { header('Location: index.php?action=login'); }
+        $isAjax = (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest')
+            || (isset($_SERVER['HTTP_ACCEPT']) && stripos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false);
+        if ($authController->isLoggedIn() && $reviewId > 0) {
+            $liked = $gameController->toggleReviewLike($authController->currentUser()['username'], $reviewId);
+            if ($isAjax) {
+                header('Content-Type: application/json; charset=UTF-8');
+                echo json_encode(array(
+                    'ok' => true,
+                    'liked' => (bool)$liked,
+                    'likes' => $gameController->countReviewLikes($reviewId),
+                ));
+                exit;
+            }
+            header('Location: index.php?action=detail&id=' . $movieId . '#reviews');
+        } else {
+            if ($isAjax) {
+                http_response_code(401);
+                header('Content-Type: application/json; charset=UTF-8');
+                echo json_encode(array('ok' => false, 'redirect' => 'index.php?action=login'));
+                exit;
+            }
+            header('Location: index.php?action=login');
+        }
         exit;
     case 'addReviewComment':
         require_once 'controllers/game_controller.php'; require_once 'controllers/auth_controller.php';
@@ -184,14 +346,116 @@ switch ($action) {
         if ($authController->isLoggedIn() && $reviewId > 0) { $gameController->addReviewComment($authController->currentUser()['username'], $reviewId, $_POST['content'] ?? ''); header('Location: index.php?action=detail&id=' . $movieId . '#reviews'); }
         else { header('Location: index.php?action=login'); }
         exit;
+    case 'approveComment':
+        require_once 'controllers/game_controller.php';
+        require_once 'controllers/auth_controller.php';
+        $gameController = new GameController($pdo);
+        $authController = new AuthController($pdo);
+        if (!$authController->isAdmin()) {
+            header('Location: index.php?action=movies');
+            exit;
+        }
+        $commentId = isset($_REQUEST['comment_id']) ? (int)$_REQUEST['comment_id'] : 0;
+        $movieId = isset($_REQUEST['movie_id']) ? (int)$_REQUEST['movie_id'] : 0;
+        $from = isset($_REQUEST['from']) ? $_REQUEST['from'] : '';
+        if ($commentId > 0) {
+            $gameController->approveReviewComment($commentId);
+        }
+        if ($from === 'manage') {
+            header('Location: index.php?action=manageReviews#comments');
+        } elseif ($movieId > 0) {
+            header('Location: index.php?action=detail&id=' . $movieId . '#reviews');
+        } else {
+            header('Location: index.php?action=manageReviews#comments');
+        }
+        exit;
+    case 'rejectComment':
+        require_once 'controllers/game_controller.php';
+        require_once 'controllers/auth_controller.php';
+        $gameController = new GameController($pdo);
+        $authController = new AuthController($pdo);
+        if (!$authController->isAdmin()) {
+            header('Location: index.php?action=movies');
+            exit;
+        }
+        $commentId = isset($_REQUEST['comment_id']) ? (int)$_REQUEST['comment_id'] : 0;
+        $movieId = isset($_REQUEST['movie_id']) ? (int)$_REQUEST['movie_id'] : 0;
+        $from = isset($_REQUEST['from']) ? $_REQUEST['from'] : '';
+        if ($commentId > 0) {
+            $gameController->rejectReviewComment($commentId);
+        }
+        if ($from === 'manage') {
+            header('Location: index.php?action=manageReviews#comments');
+        } elseif ($movieId > 0) {
+            header('Location: index.php?action=detail&id=' . $movieId . '#reviews');
+        } else {
+            header('Location: index.php?action=manageReviews#comments');
+        }
+        exit;
+    case 'deleteReviewComment':
+        require_once 'controllers/game_controller.php';
+        require_once 'controllers/auth_controller.php';
+        $gameController = new GameController($pdo);
+        $authController = new AuthController($pdo);
+        if (!$authController->isLoggedIn()) {
+            header('Location: index.php?action=login');
+            exit;
+        }
+        $currentUser = $authController->currentUser();
+        $currentUserId = !empty($currentUser['id']) ? (int)$currentUser['id'] : (int)$gameController->resolveUserId($currentUser['username'] ?? '');
+        $isAdmin = $authController->isAdmin();
+
+        $commentId = isset($_POST['comment_id']) ? (int)$_POST['comment_id'] : (isset($_GET['comment_id']) ? (int)$_GET['comment_id'] : 0);
+        $movieId = isset($_POST['movie_id']) ? (int)$_POST['movie_id'] : (isset($_GET['movie_id']) ? (int)$_GET['movie_id'] : 0);
+        $from = isset($_REQUEST['from']) ? $_REQUEST['from'] : '';
+        if ($commentId > 0) {
+            $gameController->deleteReviewComment($commentId, $currentUserId, $isAdmin);
+        }
+        if ($from === 'manage' && $isAdmin) {
+            header('Location: index.php?action=manageReviews#comments');
+        } elseif ($from === 'account') {
+            header('Location: index.php?action=account&tab=comments');
+        } elseif ($movieId > 0) {
+            header('Location: index.php?action=detail&id=' . $movieId . '#reviews');
+        } else {
+            header('Location: index.php?action=account&tab=comments');
+        }
+        exit;
     case 'discover':
         require_once 'controllers/game_controller.php';
         $gameController = new GameController($pdo);
         $discover = $gameController->discover();
         include 'templates/discover.php';
         break;
-    case 'review':
+    case 'actors':
         require_once 'controllers/game_controller.php';
+        $gameController = new GameController($pdo);
+        $actorSearch = isset($_GET['search']) ? trim($_GET['search']) : '';
+        $actorSort = isset($_GET['sort']) ? trim($_GET['sort']) : 'movies_count';
+        $actorsData = $gameController->getActorsList($actorSearch, $actorSort);
+        $actors = $actorsData['actors'];
+        $totalActors = $actorsData['total'];
+        include 'templates/actor_list.php';
+        break;
+    case 'actor':
+        require_once 'controllers/game_controller.php';
+        $gameController = new GameController($pdo);
+        $actorName = isset($_GET['name']) ? trim($_GET['name']) : '';
+        $actor = $gameController->getActorDetail($actorName);
+        if (!$actor) {
+            header('Location: index.php?action=actors');
+            exit;
+        }
+        include 'templates/actor_detail.php';
+        break;
+    case 'review':
+        require_once 'controllers/auth_controller.php';
+        require_once 'controllers/game_controller.php';
+        $authController = new AuthController($pdo);
+        if (!$authController->isLoggedIn()) {
+            header('Location: index.php?action=login');
+            exit;
+        }
         $gameController = new GameController($pdo);
         $gameId = isset($_GET['id']) ? (int)$_GET['id'] : 1;
         $editIndex = isset($_GET['edit']) ? (int)$_GET['edit'] : -1;
@@ -209,7 +473,7 @@ switch ($action) {
         }
         $reviewGame = $gameController->getGame($gameId);
         if (!$reviewGame) {
-            header('Location: index.php?action=games');
+            header('Location: index.php?action=movies');
             exit;
         }
         $game = $reviewGame;
@@ -238,7 +502,7 @@ switch ($action) {
         $gameController = new GameController($pdo);
         $authController = new AuthController($pdo);
         if (!$authController->isAdmin()) {
-            header('Location: index.php?action=games');
+            header('Location: index.php?action=movies');
             exit;
         }
         $gameId = isset($_REQUEST['id']) ? (int) $_REQUEST['id'] : (isset($_REQUEST['movie_id']) ? (int) $_REQUEST['movie_id'] : 0);
@@ -264,7 +528,7 @@ switch ($action) {
         $gameController = new GameController($pdo);
         $authController = new AuthController($pdo);
         if (!$authController->isAdmin()) {
-            header('Location: index.php?action=games');
+            header('Location: index.php?action=movies');
             exit;
         }
         $gameId = isset($_REQUEST['id']) ? (int) $_REQUEST['id'] : (isset($_REQUEST['movie_id']) ? (int) $_REQUEST['movie_id'] : 0);
@@ -289,24 +553,31 @@ switch ($action) {
         require_once 'controllers/auth_controller.php';
         $gameController = new GameController($pdo);
         $authController = new AuthController($pdo);
-        if (!$authController->isAdmin()) {
-            header('Location: index.php?action=games');
+        if (!$authController->isLoggedIn()) {
+            header('Location: index.php?action=login');
             exit;
         }
+        $currentUser = $authController->currentUser();
+        $currentUserId = !empty($currentUser['id']) ? (int)$currentUser['id'] : (int)$gameController->resolveUserId($currentUser['username'] ?? '');
+        $isAdmin = $authController->isAdmin();
+
         $gameId = isset($_REQUEST['id']) ? (int) $_REQUEST['id'] : (isset($_REQUEST['movie_id']) ? (int) $_REQUEST['movie_id'] : 0);
         $index = isset($_REQUEST['index']) ? (int) $_REQUEST['index'] : (isset($_REQUEST['review_id']) ? (int) $_REQUEST['review_id'] : -1);
         $from = isset($_REQUEST['from']) ? (string) $_REQUEST['from'] : '';
         $returnStatus = isset($_REQUEST['status']) ? trim((string) $_REQUEST['status']) : '';
         $returnQuery = isset($_REQUEST['q']) ? trim((string) $_REQUEST['q']) : '';
-        $ok = $gameController->deleteSubmittedReview($gameId, $index);
-        if ($from === 'manage') {
+
+        $ok = $gameController->deleteSubmittedReview($gameId, $index, $currentUserId, $isAdmin);
+        if ($from === 'manage' && $isAdmin) {
             $params = array('action' => 'manageReviews');
             if (in_array($returnStatus, array('Pending', 'Accepted', 'Rejected'), true)) { $params['status'] = $returnStatus; }
             if ($returnQuery !== '') { $params['q'] = $returnQuery; }
             $params[$ok ? 'deleted' : 'error'] = '1';
             $redirect = 'index.php?' . http_build_query($params);
+        } elseif ($from === 'account') {
+            $redirect = 'index.php?action=account&tab=reviews';
         } else {
-            $redirect = 'index.php?action=detail&id=' . $gameId . ($ok ? '&deleted=1' : '&error=1');
+            $redirect = 'index.php?action=detail&id=' . $gameId . ($ok ? '&deleted=1' : '&error=1') . '#reviews';
         }
         header('Location: ' . $redirect);
         exit;
@@ -316,11 +587,12 @@ switch ($action) {
         $gameController = new GameController($pdo);
         $authController = new AuthController($pdo);
         if (!$authController->isAdmin()) {
-            header('Location: index.php?action=games');
+            header('Location: index.php?action=movies');
             exit;
         }
         $allReviews = $gameController->getAllSubmittedReviews();
         $moderationStats = $gameController->getReviewModerationStats();
+        $pendingComments = $gameController->getPendingComments();
         $moderationFlash = $gameController->consumeModerationFlash();
         include 'templates/manage_reviews.php';
         break;

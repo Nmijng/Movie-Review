@@ -8,7 +8,11 @@
 $detailModFlash = (!empty($gameController) && method_exists($gameController, 'consumeModerationFlash')) ? $gameController->consumeModerationFlash() : null;
 ?>
 <?php if (!empty($detailModFlash) && is_array($detailModFlash)): ?>
-    <div class="alert <?php echo ($detailModFlash['type'] ?? '') === 'error' ? 'error' : 'success'; ?>" role="status">
+    <?php 
+        $flashType = $detailModFlash['type'] ?? 'success';
+        $alertClass = ($flashType === 'error') ? 'error' : (($flashType === 'info') ? 'info' : 'success');
+    ?>
+    <div class="alert <?php echo $alertClass; ?>" role="status" style="<?php echo $alertClass === 'info' ? 'background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.3); color: #38bdf8;' : ''; ?>">
         <strong><?php echo htmlspecialchars((string) ($detailModFlash['text'] ?? '')); ?></strong>
     </div>
 <?php elseif (!empty($_GET['accepted']) && $_GET['accepted'] === '1'): ?>
@@ -21,7 +25,7 @@ $detailModFlash = (!empty($gameController) && method_exists($gameController, 'co
     </div>
 <?php elseif (!empty($_GET['deleted']) && $_GET['deleted'] === '1'): ?>
     <div class="alert success" role="status">
-        <strong>Your review has been deleted by the administrator.</strong>
+        <strong>The review has been permanently deleted.</strong>
     </div>
 <?php elseif (!empty($_GET['error']) && $_GET['error'] === '1'): ?>
     <div class="alert error" role="alert">
@@ -42,7 +46,7 @@ $detailModFlash = (!empty($gameController) && method_exists($gameController, 'co
     <div class="empty-state">
         <h2>Movie not found</h2>
         <p>The movie you are looking for does not exist.</p>
-        <a href="index.php?action=games" class="btn btn-primary">Back to All Reviews</a>
+        <a href="index.php?action=movies" class="btn btn-primary">Back to All Reviews</a>
     </div>
 <?php else: ?>
 <section class="cinematic-hero" style="background: linear-gradient(rgba(7,19,29,0.75), rgba(7,19,29,0.95)), url('<?php echo htmlspecialchars($game['image_path']); ?>') center/cover no-repeat;">
@@ -51,13 +55,16 @@ $detailModFlash = (!empty($gameController) && method_exists($gameController, 'co
             <img src="<?php echo htmlspecialchars($game['image_path']); ?>" alt="<?php echo htmlspecialchars($game['title']); ?>">
         </div>
         <div class="cinematic-hero-left">
-            <div class="hero-status-badge">Featured Movie</div>
             <h1 class="cinematic-hero-title"><?php echo htmlspecialchars($game['title']); ?></h1>
             <p class="cinematic-hero-tagline"><?php echo htmlspecialchars($game['tagline'] ?? ''); ?></p>
 
             <div class="cinematic-hero-rating-row">
                 <div class="rating-score">
-                    <span>&#9733;</span> <span><?php echo number_format((float) $avg_rating, 1); ?>/5</span>
+                    <?php if ((float)$avg_rating > 0): ?>
+                        <span>&#9733;</span> <span><?php echo number_format((float) $avg_rating, 1); ?>/5</span>
+                    <?php else: ?>
+                        <span>&#9734;</span> <span>No ratings yet</span>
+                    <?php endif; ?>
                 </div>
                 <div class="rating-count">Based on <?php echo number_format((int) ($game['review_count'] ?? 0)); ?> ratings</div>
             </div>
@@ -72,7 +79,7 @@ $detailModFlash = (!empty($gameController) && method_exists($gameController, 'co
                 </form>
                 <form method="post" action="index.php?action=toggleWatchlist" class="favorite-form">
                     <input type="hidden" name="id" value="<?php echo (int)$game['game_id']; ?>">
-                    <button type="submit" class="btn btn-dark"><i class="fas fa-bookmark" style="margin-right: 6px;"></i> <?php echo !empty($isWatchlisted) ? 'In Watchlist' : 'Watchlist'; ?></button>
+                    <button type="submit" class="btn btn-dark"><i class="<?php echo !empty($isWatchlisted) ? 'fas' : 'far'; ?> fa-bookmark" style="margin-right: 6px;"></i> <?php echo !empty($isWatchlisted) ? 'In Watchlist' : 'Watchlist'; ?></button>
                 </form>
             </div>
         </div>
@@ -85,7 +92,25 @@ $detailModFlash = (!empty($gameController) && method_exists($gameController, 'co
         <div class="section-head"><h2 id="castTitle" class="section-title">Cast</h2></div>
         <div class="cast-grid">
             <?php foreach ($game['cast'] as $castMember): ?>
-                <article class="cast-card"><img src="<?php echo htmlspecialchars($castMember['img']); ?>" alt="<?php echo htmlspecialchars($castMember['name']); ?>" onerror="this.onerror=null;this.src='uploads/cast_Gong_Yoo_commons.jpg';"><div><h3><?php echo htmlspecialchars($castMember['name']); ?></h3><p><?php echo htmlspecialchars($castMember['role']); ?></p></div></article>
+                <?php
+                    $castImg = trim((string)($castMember['img'] ?? ''));
+                    $nameParts = preg_split('/\s+/', trim((string)($castMember['name'] ?? '')));
+                    $initials = '';
+                    foreach ($nameParts as $np) {
+                        if ($np !== '' && strlen($initials) < 2) {
+                            $initials .= strtoupper(substr($np, 0, 1));
+                        }
+                    }
+                    if ($initials === '') { $initials = 'MV'; }
+                ?>
+                <a href="index.php?action=actor&name=<?php echo urlencode($castMember['name']); ?>" class="cast-card cast-card-link" title="View <?php echo htmlspecialchars($castMember['name']); ?>'s profile">
+                    <?php if ($castImg !== '' && $castImg !== 'assets/img/placeholder.svg'): ?>
+                        <img src="<?php echo htmlspecialchars($castImg); ?>" alt="<?php echo htmlspecialchars($castMember['name']); ?>" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                    <?php else: ?>
+                        <span class="cast-monogram" aria-hidden="true"><?php echo htmlspecialchars($initials); ?></span>
+                    <?php endif; ?>
+                    <div><h3><?php echo htmlspecialchars($castMember['name']); ?></h3><p><?php echo htmlspecialchars($castMember['role']); ?></p></div>
+                </a>
             <?php endforeach; ?>
         </div>
     </section>
@@ -99,7 +124,6 @@ $detailModFlash = (!empty($gameController) && method_exists($gameController, 'co
                     <option value="recent" <?php echo $currentReviewSort === 'recent' ? 'selected' : ''; ?>>Most Recent</option>
                     <option value="highest" <?php echo $currentReviewSort === 'highest' ? 'selected' : ''; ?>>Highest Rated</option>
                     <option value="lowest" <?php echo $currentReviewSort === 'lowest' ? 'selected' : ''; ?>>Lowest Rated</option>
-                    <option value="helpful" <?php echo $currentReviewSort === 'helpful' ? 'selected' : ''; ?>>Most Helpful</option>
                 </select>
                 <a href="index.php?action=review&amp;id=<?php echo (int)$game['game_id']; ?>" class="btn btn-primary">Write a Review</a>
             </div>
@@ -109,9 +133,13 @@ $detailModFlash = (!empty($gameController) && method_exists($gameController, 'co
             <div class="review-summary-score"><strong><?php echo number_format((float) $avg_rating, 1); ?></strong><span class="summary-star">&#9733;</span><b>Excellent</b><small>Based on <?php echo number_format((int) ($game['review_count'] ?? $total_ratings)); ?> audience ratings</small></div>
             <div class="review-summary-bars">
                 <?php foreach (array(5, 4, 3, 2, 1) as $stars): ?>
-                    <?php $percent = isset($distribution[$stars]) ? (float)$distribution[$stars]['percent'] : 0; ?><div class="rating-bar-row"><span><?php echo $stars; ?> <i class="fas fa-star" aria-hidden="true"></i></span><div class="rating-bar"><i style="width: <?php echo $percent; ?>%"></i></div><b><?php echo number_format($percent, 0); ?>%</b></div>
+                    <?php $percent = isset($distribution[$stars]) ? (float)$distribution[$stars]['percent'] : 0; ?><button type="button" class="rating-bar-row" data-rating-filter="<?php echo $stars; ?>" aria-pressed="false" title="Filter reviews by <?php echo $stars; ?> stars"><span><?php echo $stars; ?> <i class="fas fa-star" aria-hidden="true"></i></span><div class="rating-bar"><i style="width: <?php echo $percent; ?>%"></i></div><b><?php echo number_format($percent, 0); ?>%</b></button>
                 <?php endforeach; ?>
             </div>
+        </div>
+        <div class="rating-filter-bar" id="ratingFilterBar" hidden>
+            <span class="rating-filter-label">Filtering reviews by <strong id="ratingFilterText"></strong></span>
+            <button type="button" class="btn btn-ghost btn-sm" data-rating-clear>All ratings</button>
         </div>
 
         <?php $isAdminUser = !empty($authController) && method_exists($authController, 'isAdmin') && $authController->isAdmin(); ?>
@@ -136,6 +164,7 @@ $detailModFlash = (!empty($gameController) && method_exists($gameController, 'co
             </div>
         <?php endif; ?>
 
+        <div class="empty-state" id="ratingFilterEmpty" hidden><h3>No reviews match this star rating</h3><p>No reviews on this page have that rating. Try another star tier or view all ratings.</p></div>
         <div class="reviews-list">
             <?php if (empty($reviews)): ?>
                 <div class="empty-state"><h3>No reviews yet</h3><p>Be the first to share your thoughts!</p></div>

@@ -5,7 +5,9 @@
             <p class="manage-subtitle">Add, edit, or delete the movie records stored in the database.</p>
         </div>
         <div class="manage-movies-top-actions">
-            <a href="index.php?action=games" class="btn btn-ghost btn-sm manage-btn-subtle"><i class="fa-solid fa-eye" style="margin-right: 6px;"></i> Public Catalogue</a>
+            <a href="index.php?action=manageReviews" class="btn btn-ghost btn-sm manage-btn-subtle"><i class="fa-solid fa-comments" style="margin-right: 6px;"></i> Manage Reviews</a>
+            <a href="index.php?action=messages" class="btn btn-ghost btn-sm manage-btn-subtle"><i class="fa-solid fa-envelope" style="margin-right: 6px;"></i> Messages</a>
+            <a href="index.php?action=movies" class="btn btn-ghost btn-sm manage-btn-subtle"><i class="fa-solid fa-eye" style="margin-right: 6px;"></i> Public Catalogue</a>
             <a href="index.php?action=add" class="btn btn-primary btn-sm manage-btn-primary"><i class="fa-solid fa-plus" style="margin-right: 6px;"></i> Add New Movie</a>
         </div>
     </div>
@@ -14,6 +16,38 @@
             <?php echo htmlspecialchars($flash['text']); ?>
         </div>
     <?php endif; ?>
+
+    <?php
+        $manageSearch = isset($searchQuery) ? (string) $searchQuery : '';
+        $manageGenre = isset($selectedGenre) ? (string) $selectedGenre : '';
+        $manageGenres = isset($availableGenres) && is_array($availableGenres) ? $availableGenres : array();
+        $managePage = isset($currentPage) ? (int) $currentPage : 1;
+        $manageTotalPages = isset($totalPages) ? (int) $totalPages : 1;
+        $manageTotalMovies = isset($totalMovies) ? (int) $totalMovies : count($movies);
+        $hasManageFilters = ($manageSearch !== '' || $manageGenre !== '');
+    ?>
+    <form method="get" action="index.php" class="manage-filter-bar">
+        <input type="hidden" name="action" value="list">
+        <div class="manage-filter-controls">
+            <div class="manage-filter-search">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" name="q" value="<?php echo htmlspecialchars($manageSearch); ?>" placeholder="Search movies by title or summary..." aria-label="Search manage movies">
+            </div>
+            <select name="genre" class="manage-filter-select" aria-label="Filter manage movies by genre">
+                <option value="">All Genres</option>
+                <?php foreach ($manageGenres as $gName): ?>
+                    <option value="<?php echo htmlspecialchars($gName); ?>" <?php echo ($manageGenre === $gName) ? 'selected' : ''; ?>><?php echo htmlspecialchars($gName); ?></option>
+                <?php endforeach; ?>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+            <?php if ($hasManageFilters): ?>
+                <a href="index.php?action=list" class="btn btn-ghost btn-sm">Reset</a>
+            <?php endif; ?>
+        </div>
+        <div class="manage-filter-summary">
+            Showing <strong><?php echo count($movies); ?></strong> of <strong><?php echo $manageTotalMovies; ?></strong> movies
+        </div>
+    </form>
 
     <div class="movie-grid">
         <?php if (empty($movies)): ?>
@@ -30,12 +64,14 @@
                         $imgSrc = 'uploads/' . $rawImg;
                     }
                     $genreClass = 'genre-' . strtolower(preg_replace('/[^a-z0-9]+/i', '-', (string)($movie['genre_name'] ?? 'other')));
-                    $starRating = number_format(min(5, max(0, ((float)($movie['rating'] ?? 0)) / 2)), 1);
+                    $effectiveRating = array_key_exists('effective_rating', $movie) ? $movie['effective_rating'] : ($movie['rating'] ?? null);
+                    $hasRating = ($effectiveRating !== null && (float)$effectiveRating > 0);
+                    $starRatingLabel = $hasRating ? (number_format(min(5, max(0, ((float)$effectiveRating) / 2)), 1) . '/5') : 'No ratings';
                 ?>
                 <article class="movie-card">
                     <div class="movie-image">
                         <img src="<?php echo htmlspecialchars($imgSrc); ?>" alt="<?php echo htmlspecialchars($movie['title']); ?>" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
-                        <span class="movie-rating-pill"><i class="fa-solid fa-star"></i> <?php echo htmlspecialchars($starRating); ?>/5</span>
+                        <span class="movie-rating-pill"><i class="fa-solid fa-star"></i> <?php echo htmlspecialchars($starRatingLabel); ?></span>
                     </div>
                     <div class="movie-details">
                         <h3><a href="index.php?action=detail&amp;id=<?php echo (int)$movie['movie_id']; ?>"><?php echo htmlspecialchars($movie['title']); ?></a></h3>
@@ -54,6 +90,35 @@
             <?php endforeach; ?>
         <?php endif; ?>
     </div>
+
+    <?php if ($manageTotalPages > 1): ?>
+        <?php
+            $managePageBase = array('action' => 'list');
+            if ($manageSearch !== '') { $managePageBase['q'] = $manageSearch; }
+            if ($manageGenre !== '') { $managePageBase['genre'] = $manageGenre; }
+        ?>
+        <nav class="pagination manage-pagination" aria-label="Manage movies pagination">
+            <?php if ($managePage > 1): ?>
+                <a href="index.php?<?php echo htmlspecialchars(http_build_query(array_merge($managePageBase, array('page' => $managePage - 1)))); ?>" class="page-btn page-nav-btn"><i class="fa-solid fa-chevron-left"></i> Prev</a>
+            <?php else: ?>
+                <span class="page-btn page-nav-btn disabled"><i class="fa-solid fa-chevron-left"></i> Prev</span>
+            <?php endif; ?>
+
+            <?php for ($p = 1; $p <= $manageTotalPages; $p++): ?>
+                <?php if ($p === $managePage): ?>
+                    <span class="page-btn active" aria-current="page"><?php echo $p; ?></span>
+                <?php else: ?>
+                    <a href="index.php?<?php echo htmlspecialchars(http_build_query(array_merge($managePageBase, array('page' => $p)))); ?>" class="page-btn"><?php echo $p; ?></a>
+                <?php endif; ?>
+            <?php endfor; ?>
+
+            <?php if ($managePage < $manageTotalPages): ?>
+                <a href="index.php?<?php echo htmlspecialchars(http_build_query(array_merge($managePageBase, array('page' => $managePage + 1)))); ?>" class="page-btn page-nav-btn">Next <i class="fa-solid fa-chevron-right"></i></a>
+            <?php else: ?>
+                <span class="page-btn page-nav-btn disabled">Next <i class="fa-solid fa-chevron-right"></i></span>
+            <?php endif; ?>
+        </nav>
+    <?php endif; ?>
 </section>
 
 <style>
@@ -243,6 +308,69 @@
     background: rgba(220, 38, 38, 0.16);
     border-color: rgba(220, 38, 38, 0.45);
     color: #fca5a5;
+}
+.manage-filter-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    margin-bottom: 20px;
+    background: #0d1d2d;
+    border: 1px solid #1e2d3d;
+    border-radius: 10px;
+}
+.manage-filter-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+}
+.manage-filter-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 220px;
+    max-width: 360px;
+    background: #081523;
+    border: 1px solid #1e2d3d;
+    border-radius: 7px;
+    padding: 0 10px;
+}
+.manage-filter-search i { color: #64748b; font-size: 13px; }
+.manage-filter-search input {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: #f1f5f9;
+    font: inherit;
+    font-size: 13px;
+    padding: 8px 0;
+    outline: none;
+}
+.manage-filter-select {
+    background: #081523;
+    border: 1px solid #1e2d3d;
+    border-radius: 7px;
+    color: #cbd5e1;
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 13px;
+}
+.manage-filter-summary {
+    font-size: 12px;
+    color: #8ea0b2;
+}
+.manage-filter-summary strong { color: #f1f5f9; }
+.manage-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin-top: 28px;
 }
 @media (max-width: 992px) { .movie-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 768px) { .movie-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
