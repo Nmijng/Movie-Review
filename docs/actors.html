@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MovieReview — Discover films and TV shows, explore community star ratings, read moderated reviews, and track your watchlist.">
+    <title>MovieReview | Movie Reviews &amp; Ratings</title>
+    <script>
+        (function(){try{var t=localStorage.getItem('mr_theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+    </script>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .nav-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #e11d48;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 0 6px;
+            border-radius: 999px;
+            margin-left: 6px;
+            min-width: 18px;
+            height: 18px;
+            line-height: 18px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body class="has-solid-header">
+    <header class="site-header" id="siteHeader">
+        <nav class="container nav">
+            <div class="nav-left">
+                <a href="index.html" class="logo" aria-label="MovieReview home">
+                    <img src="uploads/logo2.png" alt="MovieReview Logo" class="logo-img">
+                    <span class="logo-text">Movie<em>Review</em></span>
+                </a>
+            </div>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html" class="" data-nav="home" aria-current="false">Home</a></li>
+                <li><a href="discover.html" class="" data-nav="discover" aria-current="false">Discover</a></li>
+                <li><a href="movies.html" class="" data-nav="movies" aria-current="false">Movies</a></li>
+                <li class="nav-genres-item">
+                    <button type="button" class="nav-genres-btn" id="navGenresBtn" aria-haspopup="true" aria-expanded="false" aria-controls="navGenresMenu">Genres <i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+                    <ul class="nav-genres-menu" id="navGenresMenu">
+                        <li><a href="movies.html" class="active">All Genres</a></li>
+                                                    <li><a href="movies.html?genre=Action">Action</a></li>
+                                                    <li><a href="movies.html?genre=Adventure">Adventure</a></li>
+                                                    <li><a href="movies.html?genre=Animation">Animation</a></li>
+                                                    <li><a href="movies.html?genre=Comedy">Comedy</a></li>
+                                                    <li><a href="movies.html?genre=Crime">Crime</a></li>
+                                                    <li><a href="movies.html?genre=Drama">Drama</a></li>
+                                                    <li><a href="movies.html?genre=Horror">Horror</a></li>
+                                                    <li><a href="movies.html?genre=Romance">Romance</a></li>
+                                                    <li><a href="movies.html?genre=Sci-Fi">Sci-Fi</a></li>
+                                                    <li><a href="movies.html?genre=Thriller">Thriller</a></li>
+                                            </ul>
+                </li>
+                <li><a href="actors.html" class="active" data-nav="actors" aria-current="page">Actors</a></li>
+                            </ul>
+            <div class="nav-right">
+                <form class="nav-search" action="index.html" method="get" role="search">
+                    <input type="hidden" name="action" value="games">
+                                                            <input type="search" name="search" list="movieSuggestions" placeholder="Search movies..." aria-label="Search movies" autocomplete="off" value="">
+                    <datalist id="movieSuggestions">
+                        <option value="The Dark Knight">
+                        <option value="Inception">
+                        <option value="Interstellar">
+                        <option value="The Godfather">
+                        <option value="Parasite">
+                        <option value="Pulp Fiction">
+                        <option value="The Matrix">
+                        <option value="Forrest Gump">
+                        <option value="The Silence of the Lambs">
+                        <option value="Titanic">
+                        <option value="Jurassic Park">
+                        <option value="The Lion King">
+                        <option value="Train to Busan">
+                        <option value="Demon Slayer: Infinity Castle">
+                        <option value="Death Note">
+                        <option value="The King's Warden">
+                        <option value="HUMINT">
+                        <option value="Project Y">
+                        <option value="Pavane">
+                        <option value="Hope">
+                        <option value="Colony">
+                        <option value="Salmokji: Whispering Water">
+                        <option value="No Other Choice">
+                        <option value="Yadang: The Snitch">
+                        <option value="My Daughter Is a Zombie">
+                        <option value="Dark Nuns">
+                        <option value="Hitman 2">
+                        <option value="Omniscient Reader: The Prophecy">
+                        <option value="Holy Night: Demon Hunters">
+                        <option value="Wall to Wall">
+                        <option value="The Great Flood">
+                        <option value="Lost in Starlight">
+                        <option value="Mantis">
+                        <option value="Secret: Untold Melody">
+                        <option value="The Match">
+                    </datalist>
+                    <button type="submit" class="nav-search-btn" aria-label="Search">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </button>
+                </form>
+                <button type="button" class="nav-theme-btn" id="themeToggleBtn" aria-label="Switch to light mode" aria-pressed="false" title="Toggle light / dark mode">
+                    <i class="fa-solid fa-sun" aria-hidden="true"></i>
+                </button>
+                                                    <a href="login.html" class="btn btn-ghost btn-sm">Login</a>
+                    <a href="register.html" class="btn btn-primary btn-sm">Register</a>
+                            </div>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </nav>
+    </header>
+
+    <main class="site-main">
+
+<style>
+/* Scoped & Bulletproof Styles for Actors List (Matching Image 1) */
+.actors-section-wrap {
+    padding: 30px 0 70px;
+    background-color: #0d1117;
+    min-height: calc(100vh - 80px);
+}
+
+.actors-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.actors-page-heading {
+    font-size: 26px;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.actors-page-heading .actors-badge-count {
+    font-size: 14px;
+    font-weight: 500;
+    color: #8b949e;
+}
+
+.actors-search-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.actors-search-input-wrap {
+    position: relative;
+    width: 280px;
+}
+
+.actors-search-input-wrap i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #8b949e;
+    font-size: 13px;
+    pointer-events: none;
+}
+
+.actors-search-input {
+    width: 100%;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 999px;
+    padding: 8px 36px 8px 38px;
+    color: #f0f6fc;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.actors-search-input:focus {
+    border-color: #e11d48;
+    box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.25);
+}
+
+.actors-search-clear {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #8b949e;
+    text-decoration: none;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.actors-search-clear:hover {
+    color: #ffffff;
+}
+
+/* 6-Column Card Grid (Matching Image 1) */
+.actors-card-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 18px;
+}
+
+@media (max-width: 1400px) {
+    .actors-card-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 16px;
+    }
+}
+
+@media (max-width: 1100px) {
+    .actors-card-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+    }
+}
+
+@media (max-width: 800px) {
+    .actors-card-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+}
+
+@media (max-width: 520px) {
+    .actors-card-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+}
+
+/* Actor Card (Exact Image 1 Style: Full-height portrait, rounded corners, centered name overlay) */
+.actor-portrait-card {
+    position: relative;
+    display: block;
+    aspect-ratio: 3 / 4;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #161b22;
+    text-decoration: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.actor-portrait-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(225, 29, 72, 0.45);
+    border-color: rgba(225, 29, 72, 0.5);
+}
+
+.actor-card-media-box {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.actor-card-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.actor-portrait-card:hover .actor-card-photo {
+    transform: scale(1.05);
+}
+
+.actor-card-monogram-box {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, #1f2937, #111827);
+    color: #e11d48;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+/* Subtle dark gradient at bottom of the card (Image 1) */
+.actor-gradient-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.45) 70%, rgba(0, 0, 0, 0.88) 100%);
+    pointer-events: none;
+}
+
+/* Actor Name centered at bottom of card in white bold font (Image 1) */
+.actor-name-caption {
+    position: absolute;
+    bottom: 14px;
+    left: 8px;
+    right: 8px;
+    text-align: center;
+    color: #ffffff !important;
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.25;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+    z-index: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin: 0;
+    padding: 0;
+}
+
+.actor-title-count-pill {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(13, 17, 23, 0.75);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f43f5e;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    z-index: 2;
+}
+
+/* Empty state */
+.actors-empty-banner {
+    text-align: center;
+    padding: 60px 20px;
+    background: #161b22;
+    border: 1px dashed #30363d;
+    border-radius: 14px;
+    color: #8b949e;
+}
+
+.actors-empty-banner h3 {
+    color: #ffffff;
+    margin-bottom: 8px;
+}
+</style>
+
+<div class="actors-section-wrap">
+    <div class="container">
+        <!-- Top Toolbar: Actors heading + Search (All English) -->
+        <div class="actors-top-bar">
+            <h1 class="actors-page-heading">
+                Actors &amp; Cast
+                <span class="actors-badge-count">(134)</span>
+            </h1>
+
+            <form action="index.html" method="get" class="actors-search-form" role="search">
+                <input type="hidden" name="action" value="actors">
+                <div class="actors-search-input-wrap">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" name="search" class="actors-search-input" placeholder="Search actors by name..." value="" autocomplete="off">
+                                    </div>
+            </form>
+        </div>
+
+        <!-- 6-Column Card Grid (Matching Image 1) -->
+                    <div class="actors-card-grid">
+                                                        <a href="actor-lee-byung-hun.html" class="actor-portrait-card" title="View Lee Byung-hun's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_lee_byung_hun.jpg" alt="Lee Byung-hun" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                                                            <span class="actor-title-count-pill" title="3 titles in catalog">3</span>
+                            
+                            <div class="actor-name-caption">Lee Byung-hun</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-yeom-hye-ran.html" class="actor-portrait-card" title="View Yeom Hye-ran's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_yeom_hye_ran.jpg" alt="Yeom Hye-ran" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                                                            <span class="actor-title-count-pill" title="3 titles in catalog">3</span>
+                            
+                            <div class="actor-name-caption">Yeom Hye-ran</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-zo-in-sung.html" class="actor-portrait-card" title="View Zo In-sung's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_zo_in_sung.jpg" alt="Zo In-sung" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                                                            <span class="actor-title-count-pill" title="3 titles in catalog">3</span>
+                            
+                            <div class="actor-name-caption">Zo In-sung</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-choi-woo-shik.html" class="actor-portrait-card" title="View Choi Woo-shik's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_Choi_Woo_shik.jpg" alt="Choi Woo-shik" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                                                            <span class="actor-title-count-pill" title="2 titles in catalog">2</span>
+                            
+                            <div class="actor-name-caption">Choi Woo-shik</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-gong-yoo.html" class="actor-portrait-card" title="View Gong Yoo's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_Gong_Yoo_commons.jpg" alt="Gong Yoo" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                                                            <span class="actor-title-count-pill" title="2 titles in catalog">2</span>
+                            
+                            <div class="actor-name-caption">Gong Yoo</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-hong-kyung.html" class="actor-portrait-card" title="View Hong Kyung's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_hong_kyung.jpg" alt="Hong Kyung" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                                                            <span class="actor-title-count-pill" title="2 titles in catalog">2</span>
+                            
+                            <div class="actor-name-caption">Hong Kyung</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-hoyeon-jung.html" class="actor-portrait-card" title="View HoYeon Jung's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_hoyeon_jung.jpg" alt="HoYeon Jung" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                                                            <span class="actor-title-count-pill" title="2 titles in catalog">2</span>
+                            
+                            <div class="actor-name-caption">HoYeon Jung</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-jo-woo-jin.html" class="actor-portrait-card" title="View Jo Woo-jin's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_jo_woo_jin.png" alt="Jo Woo-jin" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                                                            <span class="actor-title-count-pill" title="2 titles in catalog">2</span>
+                            
+                            <div class="actor-name-caption">Jo Woo-jin</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-kang-ha-neul.html" class="actor-portrait-card" title="View Kang Ha-neul's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_kang_ha_neul.jpg" alt="Kang Ha-neul" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                                                            <span class="actor-title-count-pill" title="2 titles in catalog">2</span>
+                            
+                            <div class="actor-name-caption">Kang Ha-neul</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-ma-dong-seok.html" class="actor-portrait-card" title="View Ma Dong-seok's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_Ma_Dong_seok_commons.jpg" alt="Ma Dong-seok" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                                                            <span class="actor-title-count-pill" title="2 titles in catalog">2</span>
+                            
+                            <div class="actor-name-caption">Ma Dong-seok</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-park-hae-soo.html" class="actor-portrait-card" title="View Park Hae-soo's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_park_hae_soo.jpg" alt="Park Hae-soo" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                                                            <span class="actor-title-count-pill" title="2 titles in catalog">2</span>
+                            
+                            <div class="actor-name-caption">Park Hae-soo</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-park-ji-hoon.html" class="actor-portrait-card" title="View Park Ji-hoon's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_park_ji_hoon.jpg" alt="Park Ji-hoon" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                                                            <span class="actor-title-count-pill" title="2 titles in catalog">2</span>
+                            
+                            <div class="actor-name-caption">Park Ji-hoon</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-son-ye-jin.html" class="actor-portrait-card" title="View Son Ye-jin's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_son_ye_jin.png" alt="Son Ye-jin" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                                                            <span class="actor-title-count-pill" title="2 titles in catalog">2</span>
+                            
+                            <div class="actor-name-caption">Son Ye-jin</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-song-hye-kyo.html" class="actor-portrait-card" title="View Song Hye-kyo's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_song_hye_kyo.jpg" alt="Song Hye-kyo" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                                                            <span class="actor-title-count-pill" title="2 titles in catalog">2</span>
+                            
+                            <div class="actor-name-caption">Song Hye-kyo</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-yoo-hae-jin.html" class="actor-portrait-card" title="View Yoo Hae-jin's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_yoo_hae_jin.png" alt="Yoo Hae-jin" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                                                            <span class="actor-title-count-pill" title="2 titles in catalog">2</span>
+                            
+                            <div class="actor-name-caption">Yoo Hae-jin</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-ahn-hyo-seop.html" class="actor-portrait-card" title="View Ahn Hyo-seop's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_ahn_hyo_seop.jpg" alt="Ahn Hyo-seop" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Ahn Hyo-seop</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-byun-yo-han.html" class="actor-portrait-card" title="View Byun Yo-han's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_byun_yo_han.png" alt="Byun Yo-han" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Byun Yo-han</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-chae-soo-bin.html" class="actor-portrait-card" title="View Chae Soo-bin's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_chae_soo_bin.png" alt="Chae Soo-bin" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Chae Soo-bin</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-do-kyung-soo.html" class="actor-portrait-card" title="View Do Kyung-soo's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_do_kyung_soo.png" alt="Do Kyung-soo" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Do Kyung-soo</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-go-ah-sung.html" class="actor-portrait-card" title="View Go Ah-sung's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_ko_a_sung.jpg" alt="Go Ah-sung" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Go Ah-sung</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-han-so-hee.html" class="actor-portrait-card" title="View Han So-hee's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_han_so_hee.jpg" alt="Han So-hee" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Han So-hee</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-hwang-jung-min.html" class="actor-portrait-card" title="View Hwang Jung-min's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_hwang_jung_min.jpg" alt="Hwang Jung-min" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Hwang Jung-min</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-jeon-jong-seo.html" class="actor-portrait-card" title="View Jeon Jong-seo's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_jeon_jong_seo.png" alt="Jeon Jong-seo" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Jeon Jong-seo</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-jeon-mi-do.html" class="actor-portrait-card" title="View Jeon Mi-do's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_jeon_mi_do.jpg" alt="Jeon Mi-do" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Jeon Mi-do</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-jeon-yeo-been.html" class="actor-portrait-card" title="View Jeon Yeo-been's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_jeon_yeo_been.png" alt="Jeon Yeo-been" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Jeon Yeo-been</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-ji-chang-wook.html" class="actor-portrait-card" title="View Ji Chang-wook's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_ji_chang_wook.jpg" alt="Ji Chang-wook" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Ji Chang-wook</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-jo-jung-suk.html" class="actor-portrait-card" title="View Jo Jung-suk's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_jo_jung_suk.png" alt="Jo Jung-suk" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Jo Jung-suk</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-jun-ji-hyun.html" class="actor-portrait-card" title="View Jun Ji-hyun's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_jun_ji_hyun.png" alt="Jun Ji-hyun" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Jun Ji-hyun</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-jung-joon-ho.html" class="actor-portrait-card" title="View Jung Joon-ho's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_jung_joon_ho.jpg" alt="Jung Joon-ho" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Jung Joon-ho</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-kim-da-mi.html" class="actor-portrait-card" title="View Kim Da-mi's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_kim_da_mi.png" alt="Kim Da-mi" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Kim Da-mi</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-kim-hye-yoon.html" class="actor-portrait-card" title="View Kim Hye-yoon's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_kim_hye_yoon.jpg" alt="Kim Hye-yoon" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Kim Hye-yoon</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-kim-tae-ri.html" class="actor-portrait-card" title="View Kim Tae-ri's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_kim_tae_ri.jpg" alt="Kim Tae-ri" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Kim Tae-ri</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-koo-kyo-hwan.html" class="actor-portrait-card" title="View Koo Kyo-hwan's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_koo_kyo_hwan.jpg" alt="Koo Kyo-hwan" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Koo Kyo-hwan</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-kwon-sang-woo.html" class="actor-portrait-card" title="View Kwon Sang-woo's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_kwon_sang_woo.jpg" alt="Kwon Sang-woo" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Kwon Sang-woo</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-lee-jin-wook.html" class="actor-portrait-card" title="View Lee Jin-wook's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_lee_jin_wook.png" alt="Lee Jin-wook" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Lee Jin-wook</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-lee-jong-won.html" class="actor-portrait-card" title="View Lee Jong-won's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/kr_salmokji.jpg" alt="Lee Jong-won" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Lee Jong-won</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-lee-jung-eun.html" class="actor-portrait-card" title="View Lee Jung-eun's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_lee_jung_eun.png" alt="Lee Jung-eun" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Lee Jung-eun</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-lee-min-ho.html" class="actor-portrait-card" title="View Lee Min-ho's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_lee_min_ho.png" alt="Lee Min-ho" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Lee Min-ho</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-moon-sang-min.html" class="actor-portrait-card" title="View Moon Sang-min's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_moon_sang_min.png" alt="Moon Sang-min" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Moon Sang-min</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-nana.html" class="actor-portrait-card" title="View Nana's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_nana.png" alt="Nana" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Nana</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-park-gyu-young.html" class="actor-portrait-card" title="View Park Gyu-young's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_park_gyu_young.jpg" alt="Park Gyu-young" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Park Gyu-young</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-park-hee-soon.html" class="actor-portrait-card" title="View Park Hee-soon's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_park_hee_soon.jpg" alt="Park Hee-soon" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Park Hee-soon</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-park-jeong-min.html" class="actor-portrait-card" title="View Park Jeong-min's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_park_jeong_min.jpg" alt="Park Jeong-min" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Park Jeong-min</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-seohyun.html" class="actor-portrait-card" title="View Seohyun's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_seohyun.jpg" alt="Seohyun" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Seohyun</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-shin-se-kyung.html" class="actor-portrait-card" title="View Shin Se-kyung's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_shin_se_kyung.png" alt="Shin Se-kyung" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Shin Se-kyung</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-shin-ye-eun.html" class="actor-portrait-card" title="View Shin Ye-eun's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_shin_ye_eun.png" alt="Shin Ye-eun" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Shin Ye-eun</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-won-jin-ah.html" class="actor-portrait-card" title="View Won Jin-ah's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_won_jin_ah.png" alt="Won Jin-ah" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Won Jin-ah</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-yim-si-wan.html" class="actor-portrait-card" title="View Yim Si-wan's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_yim_si_wan.png" alt="Yim Si-wan" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Yim Si-wan</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-yoo-ah-in.html" class="actor-portrait-card" title="View Yoo Ah-in's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_yoo_ah_in.jpg" alt="Yoo Ah-in" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Yoo Ah-in</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-yoo-ji-tae.html" class="actor-portrait-card" title="View Yoo Ji-tae's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_yoo_ji_tae.jpg" alt="Yoo Ji-tae" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Yoo Ji-tae</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-yuki-kaji.html" class="actor-portrait-card" title="View Yuki Kaji's profile">
+                        <div class="actor-card-media-box">
+                                                            <img src="uploads/cast_kaji_yuki.png" alt="Yuki Kaji" class="actor-card-photo" loading="lazy">
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Yuki Kaji</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-bob-odenkirk.html" class="actor-portrait-card" title="View Bob Odenkirk's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>BO</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                                                            <span class="actor-title-count-pill" title="2 titles in catalog">2</span>
+                            
+                            <div class="actor-name-caption">Bob Odenkirk</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-leonardo-dicaprio.html" class="actor-portrait-card" title="View Leonardo DiCaprio's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>LD</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                                                            <span class="actor-title-count-pill" title="2 titles in catalog">2</span>
+                            
+                            <div class="actor-name-caption">Leonardo DiCaprio</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-michael-caine.html" class="actor-portrait-card" title="View Michael Caine's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>MC</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                                                            <span class="actor-title-count-pill" title="2 titles in catalog">2</span>
+                            
+                            <div class="actor-name-caption">Michael Caine</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-aaron-eckhart.html" class="actor-portrait-card" title="View Aaron Eckhart's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>AE</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Aaron Eckhart</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-aaron-paul.html" class="actor-portrait-card" title="View Aaron Paul's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>AP</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Aaron Paul</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-akari-kito.html" class="actor-portrait-card" title="View Akari Kito's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>AK</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Akari Kito</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-al-pacino.html" class="actor-portrait-card" title="View Al Pacino's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>AP</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Al Pacino</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-anne-hathaway.html" class="actor-portrait-card" title="View Anne Hathaway's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>AH</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Anne Hathaway</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-anthony-hopkins.html" class="actor-portrait-card" title="View Anthony Hopkins's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>AH</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Anthony Hopkins</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-bella-ramsey.html" class="actor-portrait-card" title="View Bella Ramsey's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>BR</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Bella Ramsey</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-billy-zane.html" class="actor-portrait-card" title="View Billy Zane's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>BZ</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Billy Zane</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-bruce-willis.html" class="actor-portrait-card" title="View Bruce Willis's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>BW</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Bruce Willis</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-bryan-cranston.html" class="actor-portrait-card" title="View Bryan Cranston's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>BC</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Bryan Cranston</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-carrie-anne-moss.html" class="actor-portrait-card" title="View Carrie-Anne Moss's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>CM</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Carrie-Anne Moss</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-cho-yeo-jeong.html" class="actor-portrait-card" title="View Cho Yeo-jeong's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>CY</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Cho Yeo-jeong</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-choi-hyun-wook.html" class="actor-portrait-card" title="View Choi Hyun-wook's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>CH</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Choi Hyun-wook</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-christian-bale.html" class="actor-portrait-card" title="View Christian Bale's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>CB</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Christian Bale</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-david-harbour.html" class="actor-portrait-card" title="View David Harbour's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>DH</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">David Harbour</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-ella-purnell.html" class="actor-portrait-card" title="View Ella Purnell's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>EP</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Ella Purnell</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-elliot-page.html" class="actor-portrait-card" title="View Elliot Page's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>EP</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Elliot Page</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-emilia-clarke.html" class="actor-portrait-card" title="View Emilia Clarke's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>EC</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Emilia Clarke</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-ernie-sabella.html" class="actor-portrait-card" title="View Ernie Sabella's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>ES</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Ernie Sabella</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-gary-oldman.html" class="actor-portrait-card" title="View Gary Oldman's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>GO</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Gary Oldman</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-gary-sinise.html" class="actor-portrait-card" title="View Gary Sinise's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>GS</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Gary Sinise</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-hailee-steinfeld.html" class="actor-portrait-card" title="View Hailee Steinfeld's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>HS</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Hailee Steinfeld</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-han-hyo-joo.html" class="actor-portrait-card" title="View Han Hyo-joo's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>HH</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Han Hyo-joo</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-heath-ledger.html" class="actor-portrait-card" title="View Heath Ledger's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>HL</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Heath Ledger</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-hiro-shimono.html" class="actor-portrait-card" title="View Hiro Shimono's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>HS</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Hiro Shimono</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-hiroshi-kamiya.html" class="actor-portrait-card" title="View Hiroshi Kamiya's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>HK</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Hiroshi Kamiya</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-hugo-weaving.html" class="actor-portrait-card" title="View Hugo Weaving's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>HW</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Hugo Weaving</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-hyun-bin.html" class="actor-portrait-card" title="View Hyun Bin's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>HB</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Hyun Bin</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-james-caan.html" class="actor-portrait-card" title="View James Caan's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>JC</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">James Caan</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-james-earl-jones.html" class="actor-portrait-card" title="View James Earl Jones's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>JE</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">James Earl Jones</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-jeff-goldblum.html" class="actor-portrait-card" title="View Jeff Goldblum's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>JG</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Jeff Goldblum</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-jeremy-irons.html" class="actor-portrait-card" title="View Jeremy Irons's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>JI</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Jeremy Irons</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-jessica-chastain.html" class="actor-portrait-card" title="View Jessica Chastain's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>JC</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Jessica Chastain</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-jodie-foster.html" class="actor-portrait-card" title="View Jodie Foster's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>JF</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Jodie Foster</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-john-travolta.html" class="actor-portrait-card" title="View John Travolta's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>JT</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">John Travolta</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-jonathan-banks.html" class="actor-portrait-card" title="View Jonathan Banks's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>JB</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Jonathan Banks</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-joseph-gordon-levitt.html" class="actor-portrait-card" title="View Joseph Gordon-Levitt's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>JG</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Joseph Gordon-Levitt</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-kate-winslet.html" class="actor-portrait-card" title="View Kate Winslet's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>KW</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Kate Winslet</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-kathy-bates.html" class="actor-portrait-card" title="View Kathy Bates's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>KB</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Kathy Bates</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-keanu-reeves.html" class="actor-portrait-card" title="View Keanu Reeves's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>KR</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Keanu Reeves</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-ken-watanabe.html" class="actor-portrait-card" title="View Ken Watanabe's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>KW</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Ken Watanabe</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-kevin-alejandro.html" class="actor-portrait-card" title="View Kevin Alejandro's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>KA</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Kevin Alejandro</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-kira-amano.html" class="actor-portrait-card" title="View Kira Amano's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>KA</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Kira Amano</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-kit-harington.html" class="actor-portrait-card" title="View Kit Harington's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>KH</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Kit Harington</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-laura-dern.html" class="actor-portrait-card" title="View Laura Dern's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>LD</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Laura Dern</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-laurence-fishburne.html" class="actor-portrait-card" title="View Laurence Fishburne's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>LF</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Laurence Fishburne</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-lee-jung-jae.html" class="actor-portrait-card" title="View Lee Jung-jae's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>LJ</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Lee Jung-jae</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-lee-sun-kyun.html" class="actor-portrait-card" title="View Lee Sun-kyun's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>LS</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Lee Sun-kyun</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-lim-ji-yeon.html" class="actor-portrait-card" title="View Lim Ji-yeon's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>LJ</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Lim Ji-yeon</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-lisa-vicari.html" class="actor-portrait-card" title="View Lisa Vicari's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>LV</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Lisa Vicari</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-louis-hofmann.html" class="actor-portrait-card" title="View Louis Hofmann's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>LH</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Louis Hofmann</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-marlon-brando.html" class="actor-portrait-card" title="View Marlon Brando's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>MB</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Marlon Brando</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-matthew-broderick.html" class="actor-portrait-card" title="View Matthew Broderick's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>MB</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Matthew Broderick</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-matthew-mcconaughey.html" class="actor-portrait-card" title="View Matthew McConaughey's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>MM</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Matthew McConaughey</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-millie-bobby-brown.html" class="actor-portrait-card" title="View Millie Bobby Brown's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>MB</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Millie Bobby Brown</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-nathan-lane.html" class="actor-portrait-card" title="View Nathan Lane's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>NL</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Nathan Lane</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-natsuki-hanae.html" class="actor-portrait-card" title="View Natsuki Hanae's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>NH</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Natsuki Hanae</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-nishio-yuya.html" class="actor-portrait-card" title="View Nishio Yuya's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>NY</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Nishio Yuya</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-park-ji-hu.html" class="actor-portrait-card" title="View Park Ji-hu's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>PJ</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Park Ji-hu</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-pedro-pascal.html" class="actor-portrait-card" title="View Pedro Pascal's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>PP</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Pedro Pascal</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-peter-dinklage.html" class="actor-portrait-card" title="View Peter Dinklage's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>PD</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Peter Dinklage</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-rhea-seehorn.html" class="actor-portrait-card" title="View Rhea Seehorn's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>RS</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Rhea Seehorn</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-richard-attenborough.html" class="actor-portrait-card" title="View Richard Attenborough's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>RA</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Richard Attenborough</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-robert-duvall.html" class="actor-portrait-card" title="View Robert Duvall's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>RD</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Robert Duvall</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-robin-wright.html" class="actor-portrait-card" title="View Robin Wright's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>RW</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Robin Wright</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-ryu-seung-ryong.html" class="actor-portrait-card" title="View Ryu Seung-ryong's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>RS</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Ryu Seung-ryong</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-sally-field.html" class="actor-portrait-card" title="View Sally Field's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>SF</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Sally Field</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-sam-neill.html" class="actor-portrait-card" title="View Sam Neill's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>SN</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Sam Neill</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-samuel-l-jackson.html" class="actor-portrait-card" title="View Samuel L. Jackson's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>SL</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Samuel L. Jackson</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-scott-glenn.html" class="actor-portrait-card" title="View Scott Glenn's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>SG</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Scott Glenn</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-song-kang-ho.html" class="actor-portrait-card" title="View Song Kang-ho's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>SK</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Song Kang-ho</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-takaoka-ryo.html" class="actor-portrait-card" title="View Takaoka Ryo's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>TR</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Takaoka Ryo</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-ted-levine.html" class="actor-portrait-card" title="View Ted Levine's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>TL</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Ted Levine</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-tom-hanks.html" class="actor-portrait-card" title="View Tom Hanks's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>TH</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Tom Hanks</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-tom-hardy.html" class="actor-portrait-card" title="View Tom Hardy's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>TH</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Tom Hardy</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-uma-thurman.html" class="actor-portrait-card" title="View Uma Thurman's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>UT</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Uma Thurman</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-winona-ryder.html" class="actor-portrait-card" title="View Winona Ryder's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>WR</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Winona Ryder</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-yoon-chan-young.html" class="actor-portrait-card" title="View Yoon Chan-young's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>YC</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Yoon Chan-young</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-yoshitsugu-matsuoka.html" class="actor-portrait-card" title="View Yoshitsugu Matsuoka's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>YM</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Yoshitsugu Matsuoka</div>
+                        </div>
+                    </a>
+                                                        <a href="actor-yui-ishikawa.html" class="actor-portrait-card" title="View Yui Ishikawa's profile">
+                        <div class="actor-card-media-box">
+                                                            <div class="actor-card-monogram-box">
+                                    <span>YI</span>
+                                </div>
+                                                        
+                            <div class="actor-gradient-scrim"></div>
+
+                            
+                            <div class="actor-name-caption">Yui Ishikawa</div>
+                        </div>
+                    </a>
+                            </div>
+            </div>
+</div>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">
+                    <span class="logo-icon" aria-hidden="true"><i class="fas fa-film"></i></span>
+                    <span class="logo-text">Movie<em>Review</em></span>
+                </a>
+                <p class="footer-desc">Discover movies, explore ratings, and read reviews from movie lovers around the world.</p>
+            </div>
+            <div class="footer-col">
+                <h2 class="footer-col-title">Explore</h2>
+                <a href="index.html">Home</a>
+                <a href="discover.html">Discover</a>
+                <a href="movies.html">Movies</a>
+                <a href="discover.html#browse-genres">Genres</a>
+            </div>
+            <div class="footer-col">
+                <h2 class="footer-col-title">Community</h2>
+                <a href="contact.html">Contact</a>
+                <a href="contact.html">Support</a>
+                <a href="contact.html">Feedback</a>
+            </div>
+            <div class="footer-col">
+                <h2 class="footer-col-title">Popular</h2>
+                <a href="movies.html?sort=rating">Top Rated</a>
+                <a href="movies.html?sort=mostReviewed">Most Reviewed</a>
+                <a href="movies.html?sort=recent">New Releases</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container footer-bottom-row">
+                <p>&copy; <span id="footerYear">2026</span> MovieReview. All rights reserved.</p>
+                <button type="button" class="footer-cookie-link" id="openCookieSettingsBtn">
+                    <i class="fas fa-cookie-bite" aria-hidden="true"></i> Cookie Settings
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    
+    <!-- Cookie Consent Banner -->
+    <div class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie consent"            data-cookie-has-consent="0"
+           data-cookie-pref="0"
+           data-cookie-analytics="0">
+        <div class="cookie-banner-inner">
+            <div class="cookie-banner-text">
+                <h2><i class="fas fa-cookie-bite" aria-hidden="true"></i> We use cookies</h2>
+                <p>MovieReview uses essential cookies for login security and optional cookies to remember your display preferences and recently viewed movies.</p>
+            </div>
+            <div class="cookie-banner-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="cookieCustomizeBtn">Customize</button>
+                <button type="button" class="btn btn-dark btn-sm" id="cookieRejectBtn">Reject Non-Essential</button>
+                <button type="button" class="btn btn-primary btn-sm" id="cookieAcceptBtn">Accept All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cookie Preferences Modal -->
+    <div class="cookie-modal-backdrop" id="cookieModal" role="dialog" aria-modal="true" aria-labelledby="cookieModalTitle" hidden>
+        <div class="cookie-modal">
+            <div class="cookie-modal-head">
+                <h2 id="cookieModalTitle"><i class="fas fa-shield-halved" aria-hidden="true"></i> Cookie Preferences</h2>
+                <button type="button" class="cookie-modal-close" id="cookieModalClose" aria-label="Close cookie preferences">&times;</button>
+            </div>
+            <p class="cookie-modal-intro">Manage which cookies MovieReview may store on your browser. Your choice is saved for 180 days and recorded in our consent log.</p>
+
+            <div class="cookie-category">
+                <div class="cookie-category-info">
+                    <strong>Essential Cookies <span class="cookie-badge-req">Always Active</span></strong>
+                    <p>Required for sign-in sessions (<code>PHPSESSID</code>), security tokens, and saving your cookie choice.</p>
+                </div>
+                <label class="cookie-switch is-locked" aria-label="Essential cookies always active">
+                    <input type="checkbox" checked disabled>
+                    <span class="cookie-slider"></span>
+                </label>
+            </div>
+
+            <div class="cookie-category">
+                <div class="cookie-category-info">
+                    <strong>Preference Cookies</strong>
+                    <p>Remembers your preferred catalog layout (<code>Grid</code> / <code>List</code>) and sort order on the Movies page.</p>
+                </div>
+                <label class="cookie-switch" for="cookiePrefToggle">
+                    <input type="checkbox" id="cookiePrefToggle" >
+                    <span class="cookie-slider"></span>
+                </label>
+            </div>
+
+            <div class="cookie-category">
+                <div class="cookie-category-info">
+                    <strong>Analytics &amp; History Cookies</strong>
+                    <p>Remembers up to 5 recently viewed movies on your browser so you can pick up where you left off.</p>
+                </div>
+                <label class="cookie-switch" for="cookieAnalyticsToggle">
+                    <input type="checkbox" id="cookieAnalyticsToggle" >
+                    <span class="cookie-slider"></span>
+                </label>
+            </div>
+
+            <div class="cookie-modal-actions">
+                <button type="button" class="btn btn-dark btn-sm" id="cookieModalRejectBtn">Reject Non-Essential</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="cookieModalSaveBtn">Save Preferences</button>
+                <button type="button" class="btn btn-primary btn-sm" id="cookieModalAcceptBtn">Accept All</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/main.js?v=1797258501"></script>
+
+<script src="assets/js/static-demo.js"></script>
+</body>
+</html>

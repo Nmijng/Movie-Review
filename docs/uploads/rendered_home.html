@@ -1,0 +1,310 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MovieReview | Movie Reviews &amp; Ratings</title>
+    <link rel="stylesheet" href="assets/css/style.css?v=20261110-profile-community">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+    <header class="site-header" id="siteHeader">
+        <nav class="container nav">
+            <div class="nav-left">
+                <a href="index.php?action=home" class="logo" aria-label="MovieReview home">
+                    <img src="uploads/logo2.png" alt="MovieReview Logo" class="logo-img">
+                    <span class="logo-text">Movie<em>Review</em></span>
+                </a>
+            </div>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.php?action=home" class="active" data-nav="home" aria-current="page">Home</a></li>
+                <li><a href="index.php?action=discover" class="" data-nav="discover" aria-current="false">Discover</a></li>
+                <li><a href="index.php?action=games" class="" data-nav="games" aria-current="false">Movies</a></li>
+                <li class="nav-genres-item">
+                    <button type="button" class="nav-genres-btn" id="navGenresBtn" aria-haspopup="true" aria-expanded="false" aria-controls="navGenresMenu">Genres <i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+                    <ul class="nav-genres-menu" id="navGenresMenu">
+                        <li><a href="index.php?action=games" class="active">All Genres</a></li>
+                                                    <li><a href="index.php?action=games&genre=Action">Action</a></li>
+                                                    <li><a href="index.php?action=games&genre=Adventure">Adventure</a></li>
+                                                    <li><a href="index.php?action=games&genre=Animation">Animation</a></li>
+                                                    <li><a href="index.php?action=games&genre=Comedy">Comedy</a></li>
+                                                    <li><a href="index.php?action=games&genre=Crime">Crime</a></li>
+                                                    <li><a href="index.php?action=games&genre=Drama">Drama</a></li>
+                                                    <li><a href="index.php?action=games&genre=Horror">Horror</a></li>
+                                                    <li><a href="index.php?action=games&genre=Romance">Romance</a></li>
+                                                    <li><a href="index.php?action=games&genre=Sci-Fi">Sci-Fi</a></li>
+                                                    <li><a href="index.php?action=games&genre=Thriller">Thriller</a></li>
+                                            </ul>
+                </li>
+                <li><a href="index.php?action=list" class="" data-nav="manage" aria-current="false">Manage Movies</a></li>
+            </ul>
+            <div class="nav-right">
+                <form class="nav-search" action="index.php" method="get" role="search">
+                    <input type="hidden" name="action" value="games">
+                    <input type="search" name="search" list="movieSuggestions" placeholder="Search movies..." aria-label="Search movies" autocomplete="off" value="">
+                    <datalist id="movieSuggestions">
+                        <option value="The Dark Knight">
+                        <option value="Inception">
+                        <option value="Interstellar">
+                        <option value="The Godfather">
+                        <option value="Parasite">
+                        <option value="Pulp Fiction">
+                        <option value="The Matrix">
+                        <option value="Forrest Gump">
+                        <option value="The Silence of the Lambs">
+                        <option value="Titanic">
+                        <option value="Jurassic Park">
+                        <option value="The Lion King">
+                        <option value="Train to Busan">
+                        <option value="Death Note">
+                    </datalist>
+                    <button type="submit" class="nav-search-btn" aria-label="Search">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </button>
+                </form>
+                                                    <a href="index.php?action=login" class="btn btn-ghost btn-sm">Login</a>
+                    <a href="index.php?action=register" class="btn btn-primary btn-sm">Register</a>
+                            </div>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </nav>
+    </header>
+
+    <main class="site-main">
+
+<section class="home-video-hero has-video" style="--home-hero-poster: url('uploads/train_to_busan.jpg')" aria-labelledby="featuredMovieTitle">
+            <iframe class="home-video-hero-youtube" src="https://www.youtube-nocookie.com/embed/4qm59Rcq1Fw?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=4qm59Rcq1Fw&amp;controls=0&amp;playsinline=1&amp;rel=0&amp;modestbranding=1" title="" aria-hidden="true" tabindex="-1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <div class="home-video-hero-overlay" aria-hidden="true"></div>
+    <div class="container home-video-hero-content">
+        <span class="home-video-hero-kicker">Featured Movie</span>
+        <h1 class="home-video-hero-title" id="featuredMovieTitle">Train to Busan</h1>
+        <p class="home-video-hero-meta">
+            <span class="home-video-hero-rating"><i class="fas fa-star" aria-hidden="true"></i> 8.4/10</span>
+            <span>2016</span>            <span>Horror</span>
+        </p>
+        <p class="home-video-hero-description">A workaholic and his wife struggle to protect their daughter when a mysterious zombie outbreak spreads through South Korea, turning a high-speed train into a death trap.</p>
+        <div class="home-video-hero-actions"><a href="index.php?action=detail&amp;id=15#reviews" class="btn btn-primary">See Reviews</a></div>
+            </div>
+</section>
+
+<section class="section">
+    <div class="section-head">
+        <h2 class="section-title">Featured Movies</h2>
+        <a href="index.php?action=games" class="btn btn-ghost btn-sm">View all</a>
+    </div>
+    <div class="game-grid">
+                    <article class="game-card">
+    <a href="index.php?action=detail&id=1" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/movie_6ae94cfa760b6.jpg" alt="Inception" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-pg-13">PG-13</span>
+            <span class="game-card-overlay">
+                <span class="game-card-view">View Details</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <div class="game-card-stars" aria-label="Rating 4.2 out of 5">
+                <span class="star star-full">&#9733;</span> <span class="rating-val">4.2/5</span>
+            </div>
+            <h3 class="game-card-title">Inception</h3>
+            <div class="game-card-meta">
+                <span class="game-card-genres">
+                                                                    <span class="genre-tag genre-sci-fi">Sci-Fi</span>
+                                    </span>
+                <span class="game-card-year">Jul 16, 2010</span>
+            </div>
+            <div class="game-card-reviews">40 reviews</div>
+        </div>
+    </a>
+</article>
+                    <article class="game-card">
+    <a href="index.php?action=detail&id=2" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/movie_6ae94cbc089b3.jpg" alt="The Dark Knight" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-pg-13">PG-13</span>
+            <span class="game-card-overlay">
+                <span class="game-card-view">View Details</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <div class="game-card-stars" aria-label="Rating 4.2 out of 5">
+                <span class="star star-full">&#9733;</span> <span class="rating-val">4.2/5</span>
+            </div>
+            <h3 class="game-card-title">The Dark Knight</h3>
+            <div class="game-card-meta">
+                <span class="game-card-genres">
+                                                                    <span class="genre-tag genre-action">Action</span>
+                                    </span>
+                <span class="game-card-year">Jul 18, 2008</span>
+            </div>
+            <div class="game-card-reviews">40 reviews</div>
+        </div>
+    </a>
+</article>
+                    <article class="game-card">
+    <a href="index.php?action=detail&id=3" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/movie_6ae9641ad71fa.jpg" alt="Interstellar" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-pg-13">PG-13</span>
+            <span class="game-card-overlay">
+                <span class="game-card-view">View Details</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <div class="game-card-stars" aria-label="Rating 4.2 out of 5">
+                <span class="star star-full">&#9733;</span> <span class="rating-val">4.2/5</span>
+            </div>
+            <h3 class="game-card-title">Interstellar</h3>
+            <div class="game-card-meta">
+                <span class="game-card-genres">
+                                                                    <span class="genre-tag genre-sci-fi">Sci-Fi</span>
+                                    </span>
+                <span class="game-card-year">Nov 7, 2014</span>
+            </div>
+            <div class="game-card-reviews">40 reviews</div>
+        </div>
+    </a>
+</article>
+                    <article class="game-card">
+    <a href="index.php?action=detail&id=4" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/movie_6ae94aa792cca.jpg" alt="The Godfather" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-r">R</span>
+            <span class="game-card-overlay">
+                <span class="game-card-view">View Details</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <div class="game-card-stars" aria-label="Rating 4.2 out of 5">
+                <span class="star star-full">&#9733;</span> <span class="rating-val">4.2/5</span>
+            </div>
+            <h3 class="game-card-title">The Godfather</h3>
+            <div class="game-card-meta">
+                <span class="game-card-genres">
+                                                                    <span class="genre-tag genre-drama">Drama</span>
+                                    </span>
+                <span class="game-card-year">Mar 24, 1972</span>
+            </div>
+            <div class="game-card-reviews">40 reviews</div>
+        </div>
+    </a>
+</article>
+                    <article class="game-card">
+    <a href="index.php?action=detail&id=5" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/movie_6ae94ccb6fe7d.jpg" alt="Parasite" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-r">R</span>
+            <span class="game-card-overlay">
+                <span class="game-card-view">View Details</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <div class="game-card-stars" aria-label="Rating 4.2 out of 5">
+                <span class="star star-full">&#9733;</span> <span class="rating-val">4.2/5</span>
+            </div>
+            <h3 class="game-card-title">Parasite</h3>
+            <div class="game-card-meta">
+                <span class="game-card-genres">
+                                                                    <span class="genre-tag genre-drama">Drama</span>
+                                    </span>
+                <span class="game-card-year">May 30, 2019</span>
+            </div>
+            <div class="game-card-reviews">40 reviews</div>
+        </div>
+    </a>
+</article>
+                    <article class="game-card">
+    <a href="index.php?action=detail&id=8" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/pulp_fiction.jpg" alt="Pulp Fiction" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-r">R</span>
+            <span class="game-card-overlay">
+                <span class="game-card-view">View Details</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <div class="game-card-stars" aria-label="Rating 4.2 out of 5">
+                <span class="star star-full">&#9733;</span> <span class="rating-val">4.2/5</span>
+            </div>
+            <h3 class="game-card-title">Pulp Fiction</h3>
+            <div class="game-card-meta">
+                <span class="game-card-genres">
+                                                                    <span class="genre-tag genre-crime">Crime</span>
+                                    </span>
+                <span class="game-card-year">Oct 14, 1994</span>
+            </div>
+            <div class="game-card-reviews">40 reviews</div>
+        </div>
+    </a>
+</article>
+            </div>
+</section>
+
+<section class="section">
+    <div class="section-head">
+        <h2 class="section-title">Why MovieReview?</h2>
+    </div>
+    <div class="feature-grid">
+        <div class="feature-card">
+            <span class="feature-icon">&#127918;</span>
+            <h3>Curated Reviews</h3>
+            <p>Deep-dive movie reviews with ratings, watch statuses and spoiler warnings.</p>
+        </div>
+        <div class="feature-card">
+            <span class="feature-icon">&#9733;</span>
+            <h3>Rate &amp; Rank</h3>
+            <p>Rate movies from 1 to 5 stars and explore rating distributions.</p>
+        </div>
+        <div class="feature-card">
+            <span class="feature-icon">&#127918;</span>
+            <h3>Discover</h3>
+            <p>Find your next favorite film through popular, recent and highly-rated picks.</p>
+        </div>
+    </div>
+</section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <a href="index.php?action=home" class="logo">
+                    <span class="logo-icon" aria-hidden="true">&#127918;</span>
+                    <span class="logo-text">Movie<em>Review</em></span>
+                </a>
+                <p class="footer-desc">Discover movies, explore ratings, and read reviews from movie lovers around the world.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Explore</h4>
+                <a href="index.php?action=home">Home</a>
+                <a href="index.php?action=discover">Discover</a>
+                <a href="index.php?action=games">Movies</a>
+                <a href="index.php?action=games&genre=Sci-Fi">Genres</a>
+            </div>
+            <div class="footer-col">
+                <h4>Community</h4>
+                <a href="index.php?action=contact">Contact</a>
+                <a href="index.php?action=contact">Support</a>
+                <a href="index.php?action=contact">Feedback</a>
+            </div>
+            <div class="footer-col">
+                <h4>Popular</h4>
+                <a href="index.php?action=games&sort=highest">Top Rated</a>
+                <a href="index.php?action=games&sort=mostReviewed">Most Reviewed</a>
+                <a href="index.php?action=games&sort=recent">New Releases</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; <span id="footerYear">2026</span> MovieReview. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/main.js"></script>
+</body>
+</html>
+

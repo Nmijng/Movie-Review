@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MovieReview — Discover films and TV shows, explore community star ratings, read moderated reviews, and track your watchlist.">
+    <title>MovieReview | Movie Reviews &amp; Ratings</title>
+    <script>
+        (function(){try{var t=localStorage.getItem('mr_theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+    </script>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .nav-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #e11d48;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 0 6px;
+            border-radius: 999px;
+            margin-left: 6px;
+            min-width: 18px;
+            height: 18px;
+            line-height: 18px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body class="has-solid-header">
+    <header class="site-header" id="siteHeader">
+        <nav class="container nav">
+            <div class="nav-left">
+                <a href="index.html" class="logo" aria-label="MovieReview home">
+                    <img src="uploads/logo2.png" alt="MovieReview Logo" class="logo-img">
+                    <span class="logo-text">Movie<em>Review</em></span>
+                </a>
+            </div>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html" class="" data-nav="home" aria-current="false">Home</a></li>
+                <li><a href="discover.html" class="" data-nav="discover" aria-current="false">Discover</a></li>
+                <li><a href="movies.html" class="" data-nav="movies" aria-current="false">Movies</a></li>
+                <li class="nav-genres-item">
+                    <button type="button" class="nav-genres-btn" id="navGenresBtn" aria-haspopup="true" aria-expanded="false" aria-controls="navGenresMenu">Genres <i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+                    <ul class="nav-genres-menu" id="navGenresMenu">
+                        <li><a href="movies.html" class="active">All Genres</a></li>
+                                                    <li><a href="movies.html?genre=Action">Action</a></li>
+                                                    <li><a href="movies.html?genre=Adventure">Adventure</a></li>
+                                                    <li><a href="movies.html?genre=Animation">Animation</a></li>
+                                                    <li><a href="movies.html?genre=Comedy">Comedy</a></li>
+                                                    <li><a href="movies.html?genre=Crime">Crime</a></li>
+                                                    <li><a href="movies.html?genre=Drama">Drama</a></li>
+                                                    <li><a href="movies.html?genre=Horror">Horror</a></li>
+                                                    <li><a href="movies.html?genre=Romance">Romance</a></li>
+                                                    <li><a href="movies.html?genre=Sci-Fi">Sci-Fi</a></li>
+                                                    <li><a href="movies.html?genre=Thriller">Thriller</a></li>
+                                            </ul>
+                </li>
+                <li><a href="actors.html" class="" data-nav="actors" aria-current="false">Actors</a></li>
+                            </ul>
+            <div class="nav-right">
+                <form class="nav-search" action="index.html" method="get" role="search">
+                    <input type="hidden" name="action" value="games">
+                                                            <input type="search" name="search" list="movieSuggestions" placeholder="Search movies..." aria-label="Search movies" autocomplete="off" value="">
+                    <datalist id="movieSuggestions">
+                        <option value="The Dark Knight">
+                        <option value="Inception">
+                        <option value="Interstellar">
+                        <option value="The Godfather">
+                        <option value="Parasite">
+                        <option value="Pulp Fiction">
+                        <option value="The Matrix">
+                        <option value="Forrest Gump">
+                        <option value="The Silence of the Lambs">
+                        <option value="Titanic">
+                        <option value="Jurassic Park">
+                        <option value="The Lion King">
+                        <option value="Train to Busan">
+                        <option value="Demon Slayer: Infinity Castle">
+                        <option value="Death Note">
+                        <option value="The King's Warden">
+                        <option value="HUMINT">
+                        <option value="Project Y">
+                        <option value="Pavane">
+                        <option value="Hope">
+                        <option value="Colony">
+                        <option value="Salmokji: Whispering Water">
+                        <option value="No Other Choice">
+                        <option value="Yadang: The Snitch">
+                        <option value="My Daughter Is a Zombie">
+                        <option value="Dark Nuns">
+                        <option value="Hitman 2">
+                        <option value="Omniscient Reader: The Prophecy">
+                        <option value="Holy Night: Demon Hunters">
+                        <option value="Wall to Wall">
+                        <option value="The Great Flood">
+                        <option value="Lost in Starlight">
+                        <option value="Mantis">
+                        <option value="Secret: Untold Melody">
+                        <option value="The Match">
+                    </datalist>
+                    <button type="submit" class="nav-search-btn" aria-label="Search">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </button>
+                </form>
+                <button type="button" class="nav-theme-btn" id="themeToggleBtn" aria-label="Switch to light mode" aria-pressed="false" title="Toggle light / dark mode">
+                    <i class="fa-solid fa-sun" aria-hidden="true"></i>
+                </button>
+                                                    <a href="login.html" class="btn btn-ghost btn-sm">Login</a>
+                    <a href="register.html" class="btn btn-primary btn-sm">Register</a>
+                            </div>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </nav>
+    </header>
+
+    <main class="site-main">
+
+<section class="auth-container">
+    <div class="auth-card">
+        <h2 class="auth-title">Welcome Back</h2>
+        <p class="auth-sub">Log in to MovieReview to rate, review, and bookmark movies.</p>
+
+        
+        <form class="auth-form" method="post" action="login.html">
+            <div class="form-group">
+                <label for="loginUsername">Username or Email</label>
+                <input type="text" id="loginUsername" name="username" required autofocus placeholder="Username or email" value="">
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" name="password" required placeholder="Your password">
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-block">Login</button>
+            </div>
+        </form>
+
+        <p class="auth-switch">New to MovieReview? <a href="register.html">Create an account</a></p>
+
+        <div class="auth-demo-hint">
+            <strong><i class="fas fa-key" aria-hidden="true"></i> Demo Credentials:</strong>
+            <div>Admin: <code>admin</code> / <code>admin123</code></div>
+            <div>Player: <code>player</code> / <code>player123</code></div>
+        </div>
+    </div>
+</section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">
+                    <span class="logo-icon" aria-hidden="true"><i class="fas fa-film"></i></span>
+                    <span class="logo-text">Movie<em>Review</em></span>
+                </a>
+                <p class="footer-desc">Discover movies, explore ratings, and read reviews from movie lovers around the world.</p>
+            </div>
+            <div class="footer-col">
+                <h2 class="footer-col-title">Explore</h2>
+                <a href="index.html">Home</a>
+                <a href="discover.html">Discover</a>
+                <a href="movies.html">Movies</a>
+                <a href="discover.html#browse-genres">Genres</a>
+            </div>
+            <div class="footer-col">
+                <h2 class="footer-col-title">Community</h2>
+                <a href="contact.html">Contact</a>
+                <a href="contact.html">Support</a>
+                <a href="contact.html">Feedback</a>
+            </div>
+            <div class="footer-col">
+                <h2 class="footer-col-title">Popular</h2>
+                <a href="movies.html?sort=rating">Top Rated</a>
+                <a href="movies.html?sort=mostReviewed">Most Reviewed</a>
+                <a href="movies.html?sort=recent">New Releases</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container footer-bottom-row">
+                <p>&copy; <span id="footerYear">2026</span> MovieReview. All rights reserved.</p>
+                <button type="button" class="footer-cookie-link" id="openCookieSettingsBtn">
+                    <i class="fas fa-cookie-bite" aria-hidden="true"></i> Cookie Settings
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    
+    <!-- Cookie Consent Banner -->
+    <div class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie consent"            data-cookie-has-consent="0"
+           data-cookie-pref="0"
+           data-cookie-analytics="0">
+        <div class="cookie-banner-inner">
+            <div class="cookie-banner-text">
+                <h2><i class="fas fa-cookie-bite" aria-hidden="true"></i> We use cookies</h2>
+                <p>MovieReview uses essential cookies for login security and optional cookies to remember your display preferences and recently viewed movies.</p>
+            </div>
+            <div class="cookie-banner-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="cookieCustomizeBtn">Customize</button>
+                <button type="button" class="btn btn-dark btn-sm" id="cookieRejectBtn">Reject Non-Essential</button>
+                <button type="button" class="btn btn-primary btn-sm" id="cookieAcceptBtn">Accept All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cookie Preferences Modal -->
+    <div class="cookie-modal-backdrop" id="cookieModal" role="dialog" aria-modal="true" aria-labelledby="cookieModalTitle" hidden>
+        <div class="cookie-modal">
+            <div class="cookie-modal-head">
+                <h2 id="cookieModalTitle"><i class="fas fa-shield-halved" aria-hidden="true"></i> Cookie Preferences</h2>
+                <button type="button" class="cookie-modal-close" id="cookieModalClose" aria-label="Close cookie preferences">&times;</button>
+            </div>
+            <p class="cookie-modal-intro">Manage which cookies MovieReview may store on your browser. Your choice is saved for 180 days and recorded in our consent log.</p>
+
+            <div class="cookie-category">
+                <div class="cookie-category-info">
+                    <strong>Essential Cookies <span class="cookie-badge-req">Always Active</span></strong>
+                    <p>Required for sign-in sessions (<code>PHPSESSID</code>), security tokens, and saving your cookie choice.</p>
+                </div>
+                <label class="cookie-switch is-locked" aria-label="Essential cookies always active">
+                    <input type="checkbox" checked disabled>
+                    <span class="cookie-slider"></span>
+                </label>
+            </div>
+
+            <div class="cookie-category">
+                <div class="cookie-category-info">
+                    <strong>Preference Cookies</strong>
+                    <p>Remembers your preferred catalog layout (<code>Grid</code> / <code>List</code>) and sort order on the Movies page.</p>
+                </div>
+                <label class="cookie-switch" for="cookiePrefToggle">
+                    <input type="checkbox" id="cookiePrefToggle" >
+                    <span class="cookie-slider"></span>
+                </label>
+            </div>
+
+            <div class="cookie-category">
+                <div class="cookie-category-info">
+                    <strong>Analytics &amp; History Cookies</strong>
+                    <p>Remembers up to 5 recently viewed movies on your browser so you can pick up where you left off.</p>
+                </div>
+                <label class="cookie-switch" for="cookieAnalyticsToggle">
+                    <input type="checkbox" id="cookieAnalyticsToggle" >
+                    <span class="cookie-slider"></span>
+                </label>
+            </div>
+
+            <div class="cookie-modal-actions">
+                <button type="button" class="btn btn-dark btn-sm" id="cookieModalRejectBtn">Reject Non-Essential</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="cookieModalSaveBtn">Save Preferences</button>
+                <button type="button" class="btn btn-primary btn-sm" id="cookieModalAcceptBtn">Accept All</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/main.js?v=1797258501"></script>
+
+<script src="assets/js/static-demo.js"></script>
+</body>
+</html>

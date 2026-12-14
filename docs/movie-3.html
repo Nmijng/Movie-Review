@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MovieReview — Discover films and TV shows, explore community star ratings, read moderated reviews, and track your watchlist.">
+    <title>MovieReview | Movie Reviews &amp; Ratings</title>
+    <script>
+        (function(){try{var t=localStorage.getItem('mr_theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+    </script>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .nav-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #e11d48;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 0 6px;
+            border-radius: 999px;
+            margin-left: 6px;
+            min-width: 18px;
+            height: 18px;
+            line-height: 18px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body class="has-hero-header">
+    <header class="site-header" id="siteHeader">
+        <nav class="container nav">
+            <div class="nav-left">
+                <a href="index.html" class="logo" aria-label="MovieReview home">
+                    <img src="uploads/logo2.png" alt="MovieReview Logo" class="logo-img">
+                    <span class="logo-text">Movie<em>Review</em></span>
+                </a>
+            </div>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html" class="" data-nav="home" aria-current="false">Home</a></li>
+                <li><a href="discover.html" class="" data-nav="discover" aria-current="false">Discover</a></li>
+                <li><a href="movies.html" class="active" data-nav="movies" aria-current="page">Movies</a></li>
+                <li class="nav-genres-item">
+                    <button type="button" class="nav-genres-btn" id="navGenresBtn" aria-haspopup="true" aria-expanded="false" aria-controls="navGenresMenu">Genres <i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+                    <ul class="nav-genres-menu" id="navGenresMenu">
+                        <li><a href="movies.html" class="active">All Genres</a></li>
+                                                    <li><a href="movies.html?genre=Action">Action</a></li>
+                                                    <li><a href="movies.html?genre=Adventure">Adventure</a></li>
+                                                    <li><a href="movies.html?genre=Animation">Animation</a></li>
+                                                    <li><a href="movies.html?genre=Comedy">Comedy</a></li>
+                                                    <li><a href="movies.html?genre=Crime">Crime</a></li>
+                                                    <li><a href="movies.html?genre=Drama">Drama</a></li>
+                                                    <li><a href="movies.html?genre=Horror">Horror</a></li>
+                                                    <li><a href="movies.html?genre=Romance">Romance</a></li>
+                                                    <li><a href="movies.html?genre=Sci-Fi">Sci-Fi</a></li>
+                                                    <li><a href="movies.html?genre=Thriller">Thriller</a></li>
+                                            </ul>
+                </li>
+                <li><a href="actors.html" class="" data-nav="actors" aria-current="false">Actors</a></li>
+                            </ul>
+            <div class="nav-right">
+                <form class="nav-search" action="index.html" method="get" role="search">
+                    <input type="hidden" name="action" value="games">
+                                                            <input type="search" name="search" list="movieSuggestions" placeholder="Search movies..." aria-label="Search movies" autocomplete="off" value="">
+                    <datalist id="movieSuggestions">
+                        <option value="The Dark Knight">
+                        <option value="Inception">
+                        <option value="Interstellar">
+                        <option value="The Godfather">
+                        <option value="Parasite">
+                        <option value="Pulp Fiction">
+                        <option value="The Matrix">
+                        <option value="Forrest Gump">
+                        <option value="The Silence of the Lambs">
+                        <option value="Titanic">
+                        <option value="Jurassic Park">
+                        <option value="The Lion King">
+                        <option value="Train to Busan">
+                        <option value="Demon Slayer: Infinity Castle">
+                        <option value="Death Note">
+                        <option value="The King's Warden">
+                        <option value="HUMINT">
+                        <option value="Project Y">
+                        <option value="Pavane">
+                        <option value="Hope">
+                        <option value="Colony">
+                        <option value="Salmokji: Whispering Water">
+                        <option value="No Other Choice">
+                        <option value="Yadang: The Snitch">
+                        <option value="My Daughter Is a Zombie">
+                        <option value="Dark Nuns">
+                        <option value="Hitman 2">
+                        <option value="Omniscient Reader: The Prophecy">
+                        <option value="Holy Night: Demon Hunters">
+                        <option value="Wall to Wall">
+                        <option value="The Great Flood">
+                        <option value="Lost in Starlight">
+                        <option value="Mantis">
+                        <option value="Secret: Untold Melody">
+                        <option value="The Match">
+                    </datalist>
+                    <button type="submit" class="nav-search-btn" aria-label="Search">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </button>
+                </form>
+                <button type="button" class="nav-theme-btn" id="themeToggleBtn" aria-label="Switch to light mode" aria-pressed="false" title="Toggle light / dark mode">
+                    <i class="fa-solid fa-sun" aria-hidden="true"></i>
+                </button>
+                                                    <a href="login.html" class="btn btn-ghost btn-sm">Login</a>
+                    <a href="register.html" class="btn btn-primary btn-sm">Register</a>
+                            </div>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </nav>
+    </header>
+
+    <main class="site-main">
+
+<section class="cinematic-hero" style="background: linear-gradient(rgba(7,19,29,0.75), rgba(7,19,29,0.95)), url('uploads/movie_6ae9641ad71fa.jpg') center/cover no-repeat;">
+    <div class="container cinematic-hero-wrapper">
+        <div class="overview-poster">
+            <img src="uploads/movie_6ae9641ad71fa.jpg" alt="Interstellar">
+        </div>
+        <div class="cinematic-hero-left">
+            <h1 class="cinematic-hero-title">Interstellar</h1>
+            <p class="cinematic-hero-tagline">Mankind was born on Earth. It was never meant to die here.</p>
+
+            <div class="cinematic-hero-rating-row">
+                <div class="rating-score">
+                                            <span>&#9733;</span> <span>4.2/5</span>
+                                    </div>
+                <div class="rating-count">Based on 40 ratings</div>
+            </div>
+
+            <p class="cinematic-hero-description">A team of explorers travel through a wormhole in space in an attempt to ensure humanity survival.</p>
+
+            <div class="cinematic-hero-actions">
+                <a href="#reviews" class="btn btn-primary"><i class="fas fa-list" style="margin-right: 8px;"></i> Read Reviews</a>
+                <form method="post" action="index.html" class="favorite-form">
+                    <input type="hidden" name="id" value="3">
+                    <button type="submit" class="btn btn-dark"><i class="far fa-heart" style="margin-right: 6px; color: var(--accent);"></i> Save</button>
+                </form>
+                <form method="post" action="index.html" class="favorite-form">
+                    <input type="hidden" name="id" value="3">
+                    <button type="submit" class="btn btn-dark"><i class="far fa-bookmark" style="margin-right: 6px;"></i> Watchlist</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container cinematic-detail">
+        <section class="cast-section" aria-labelledby="castTitle">
+        <div class="section-head"><h2 id="castTitle" class="section-title">Cast</h2></div>
+        <div class="cast-grid">
+                                            <a href="actor-matthew-mcconaughey.html" class="cast-card cast-card-link" title="View Matthew McConaughey's profile">
+                                            <span class="cast-monogram" aria-hidden="true">MM</span>
+                                        <div><h3>Matthew McConaughey</h3><p>Joseph Cooper</p></div>
+                </a>
+                                            <a href="actor-anne-hathaway.html" class="cast-card cast-card-link" title="View Anne Hathaway's profile">
+                                            <span class="cast-monogram" aria-hidden="true">AH</span>
+                                        <div><h3>Anne Hathaway</h3><p>Dr. Amelia Brand</p></div>
+                </a>
+                                            <a href="actor-jessica-chastain.html" class="cast-card cast-card-link" title="View Jessica Chastain's profile">
+                                            <span class="cast-monogram" aria-hidden="true">JC</span>
+                                        <div><h3>Jessica Chastain</h3><p>Murphy Cooper</p></div>
+                </a>
+                                            <a href="actor-michael-caine.html" class="cast-card cast-card-link" title="View Michael Caine's profile">
+                                            <span class="cast-monogram" aria-hidden="true">MC</span>
+                                        <div><h3>Michael Caine</h3><p>Prof. Brand</p></div>
+                </a>
+                    </div>
+    </section>
+        <section id="reviews" class="reviews-section">
+        <div class="reviews-header">
+            <h2 class="section-title">Audience reviews</h2>
+            <div class="reviews-actions">
+                                <select name="reviewSort" id="reviewSort" class="select" data-game-id="3">
+                    <option value="recent" selected>Most Recent</option>
+                    <option value="highest" >Highest Rated</option>
+                    <option value="lowest" >Lowest Rated</option>
+                </select>
+                <a href="movie-3.html#reviews" class="btn btn-primary">Write a Review</a>
+            </div>
+        </div>
+
+        <div class="review-summary" aria-label="Audience rating summary">
+            <div class="review-summary-score"><strong>4.2</strong><span class="summary-star">&#9733;</span><b>Excellent</b><small>Based on 40 audience ratings</small></div>
+            <div class="review-summary-bars">
+                                    <button type="button" class="rating-bar-row" data-rating-filter="5" aria-pressed="false" title="Filter reviews by 5 stars"><span>5 <i class="fas fa-star" aria-hidden="true"></i></span><div class="rating-bar"><i style="width: 50%"></i></div><b>50%</b></button>
+                                    <button type="button" class="rating-bar-row" data-rating-filter="4" aria-pressed="false" title="Filter reviews by 4 stars"><span>4 <i class="fas fa-star" aria-hidden="true"></i></span><div class="rating-bar"><i style="width: 30%"></i></div><b>30%</b></button>
+                                    <button type="button" class="rating-bar-row" data-rating-filter="3" aria-pressed="false" title="Filter reviews by 3 stars"><span>3 <i class="fas fa-star" aria-hidden="true"></i></span><div class="rating-bar"><i style="width: 10%"></i></div><b>10%</b></button>
+                                    <button type="button" class="rating-bar-row" data-rating-filter="2" aria-pressed="false" title="Filter reviews by 2 stars"><span>2 <i class="fas fa-star" aria-hidden="true"></i></span><div class="rating-bar"><i style="width: 5%"></i></div><b>5%</b></button>
+                                    <button type="button" class="rating-bar-row" data-rating-filter="1" aria-pressed="false" title="Filter reviews by 1 stars"><span>1 <i class="fas fa-star" aria-hidden="true"></i></span><div class="rating-bar"><i style="width: 5%"></i></div><b>5%</b></button>
+                            </div>
+        </div>
+        <div class="rating-filter-bar" id="ratingFilterBar" hidden>
+            <span class="rating-filter-label">Filtering reviews by <strong id="ratingFilterText"></strong></span>
+            <button type="button" class="btn btn-ghost btn-sm" data-rating-clear>All ratings</button>
+        </div>
+
+                
+        <div class="empty-state" id="ratingFilterEmpty" hidden><h3>No reviews match this star rating</h3><p>No reviews on this page have that rating. Try another star tier or view all ratings.</p></div>
+        <div class="reviews-list">
+                                                <article class="review-card" data-review-id="0" data-rating="4">
+    <header class="review-header">
+        <div class="review-avatar" aria-hidden="true">J</div>
+        <div class="review-author">
+            <span class="review-user">Jordan Kim 2</span>
+            <span class="review-date">2026-12-12</span>
+                    </div>
+        <div class="review-header-right">
+            <span class="review-stars">
+                <span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span>                <span class="star star-empty">&#9733;</span>            </span>
+            <span class="review-status">Watched</span>
+                    </div>
+    </header>
+    <h3 class="review-title">Worth recommending</h3>
+        <div class="review-content-wrap">
+                        <p class="review-content-short">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+        <p class="review-content-full" style="display:none;">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+    </div>
+    <div class="review-actions">
+        <button type="button" class="btn btn-ghost btn-sm review-toggle">Read More</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-review-like>♥ Like (4)</button>
+            </div>
+    </article>
+                                    <article class="review-card" data-review-id="0" data-rating="5">
+    <header class="review-header">
+        <div class="review-avatar" aria-hidden="true">R</div>
+        <div class="review-author">
+            <span class="review-user">Riley Nguyen 3</span>
+            <span class="review-date">2026-12-11</span>
+                    </div>
+        <div class="review-header-right">
+            <span class="review-stars">
+                <span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span>                            </span>
+            <span class="review-status">Watched</span>
+                    </div>
+    </header>
+    <h3 class="review-title">Strong performances</h3>
+        <div class="review-content-wrap">
+                        <p class="review-content-short">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+        <p class="review-content-full" style="display:none;">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+    </div>
+    <div class="review-actions">
+        <button type="button" class="btn btn-ghost btn-sm review-toggle">Read More</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-review-like>♥ Like (6)</button>
+            </div>
+    </article>
+                                    <article class="review-card" data-review-id="0" data-rating="2">
+    <header class="review-header">
+        <div class="review-avatar" aria-hidden="true">C</div>
+        <div class="review-author">
+            <span class="review-user">Casey Park 4</span>
+            <span class="review-date">2026-12-10</span>
+                    </div>
+        <div class="review-header-right">
+            <span class="review-stars">
+                <span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span>                <span class="star star-empty">&#9733;</span><span class="star star-empty">&#9733;</span><span class="star star-empty">&#9733;</span>            </span>
+            <span class="review-status">Watched</span>
+                    </div>
+    </header>
+    <h3 class="review-title">Beautifully made</h3>
+        <div class="review-content-wrap">
+                        <p class="review-content-short">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+        <p class="review-content-full" style="display:none;">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+    </div>
+    <div class="review-actions">
+        <button type="button" class="btn btn-ghost btn-sm review-toggle">Read More</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-review-like>♥ Like (8)</button>
+            </div>
+    </article>
+                                    <article class="review-card" data-review-id="0" data-rating="5">
+    <header class="review-header">
+        <div class="review-avatar" aria-hidden="true">A</div>
+        <div class="review-author">
+            <span class="review-user">Avery Stone 5</span>
+            <span class="review-date">2026-12-09</span>
+                    </div>
+        <div class="review-header-right">
+            <span class="review-stars">
+                <span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span>                            </span>
+            <span class="review-status">Watched</span>
+                    </div>
+    </header>
+    <h3 class="review-title">A film I would revisit</h3>
+        <div class="review-content-wrap">
+                        <p class="review-content-short">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+        <p class="review-content-full" style="display:none;">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+    </div>
+    <div class="review-actions">
+        <button type="button" class="btn btn-ghost btn-sm review-toggle">Read More</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-review-like>♥ Like (10)</button>
+            </div>
+    </article>
+                                    <article class="review-card" data-review-id="0" data-rating="4">
+    <header class="review-header">
+        <div class="review-avatar" aria-hidden="true">R</div>
+        <div class="review-author">
+            <span class="review-user">Robin Patel 6</span>
+            <span class="review-date">2026-12-08</span>
+                    </div>
+        <div class="review-header-right">
+            <span class="review-stars">
+                <span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span>                <span class="star star-empty">&#9733;</span>            </span>
+            <span class="review-status">Watched</span>
+                    </div>
+    </header>
+    <h3 class="review-title">A memorable watch</h3>
+        <div class="review-content-wrap">
+                        <p class="review-content-short">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+        <p class="review-content-full" style="display:none;">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+    </div>
+    <div class="review-actions">
+        <button type="button" class="btn btn-ghost btn-sm review-toggle">Read More</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-review-like>♥ Like (12)</button>
+            </div>
+    </article>
+                                    <article class="review-card" data-review-id="0" data-rating="3">
+    <header class="review-header">
+        <div class="review-avatar" aria-hidden="true">C</div>
+        <div class="review-author">
+            <span class="review-user">Cameron Fox 7</span>
+            <span class="review-date">2026-12-07</span>
+                    </div>
+        <div class="review-header-right">
+            <span class="review-stars">
+                <span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span>                <span class="star star-empty">&#9733;</span><span class="star star-empty">&#9733;</span>            </span>
+            <span class="review-status">Watched</span>
+                    </div>
+    </header>
+    <h3 class="review-title">Worth recommending</h3>
+        <div class="review-content-wrap">
+                        <p class="review-content-short">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+        <p class="review-content-full" style="display:none;">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+    </div>
+    <div class="review-actions">
+        <button type="button" class="btn btn-ghost btn-sm review-toggle">Read More</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-review-like>♥ Like (14)</button>
+            </div>
+    </article>
+                                    <article class="review-card" data-review-id="0" data-rating="5">
+    <header class="review-header">
+        <div class="review-avatar" aria-hidden="true">A</div>
+        <div class="review-author">
+            <span class="review-user">Alex Morgan 8</span>
+            <span class="review-date">2026-12-06</span>
+                    </div>
+        <div class="review-header-right">
+            <span class="review-stars">
+                <span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span>                            </span>
+            <span class="review-status">Watched</span>
+                    </div>
+    </header>
+    <h3 class="review-title">Strong performances</h3>
+        <div class="review-content-wrap">
+                        <p class="review-content-short">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+        <p class="review-content-full" style="display:none;">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+    </div>
+    <div class="review-actions">
+        <button type="button" class="btn btn-ghost btn-sm review-toggle">Read More</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-review-like>♥ Like (16)</button>
+            </div>
+    </article>
+                                    <article class="review-card" data-review-id="0" data-rating="4">
+    <header class="review-header">
+        <div class="review-avatar" aria-hidden="true">S</div>
+        <div class="review-author">
+            <span class="review-user">Sam Lee 9</span>
+            <span class="review-date">2026-12-05</span>
+                    </div>
+        <div class="review-header-right">
+            <span class="review-stars">
+                <span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span>                <span class="star star-empty">&#9733;</span>            </span>
+            <span class="review-status">Watched</span>
+                    </div>
+    </header>
+    <h3 class="review-title">Beautifully made</h3>
+        <div class="review-content-wrap">
+                        <p class="review-content-short">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+        <p class="review-content-full" style="display:none;">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+    </div>
+    <div class="review-actions">
+        <button type="button" class="btn btn-ghost btn-sm review-toggle">Read More</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-review-like>♥ Like (18)</button>
+            </div>
+    </article>
+                                    <article class="review-card" data-review-id="0" data-rating="5">
+    <header class="review-header">
+        <div class="review-avatar" aria-hidden="true">J</div>
+        <div class="review-author">
+            <span class="review-user">Jamie Chen 10</span>
+            <span class="review-date">2026-12-04</span>
+                    </div>
+        <div class="review-header-right">
+            <span class="review-stars">
+                <span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span>                            </span>
+            <span class="review-status">Watched</span>
+                    </div>
+    </header>
+    <h3 class="review-title">A film I would revisit</h3>
+        <div class="review-content-wrap">
+                        <p class="review-content-short">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+        <p class="review-content-full" style="display:none;">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+    </div>
+    <div class="review-actions">
+        <button type="button" class="btn btn-ghost btn-sm review-toggle">Read More</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-review-like>♥ Like (20)</button>
+            </div>
+    </article>
+                                    <article class="review-card" data-review-id="0" data-rating="1">
+    <header class="review-header">
+        <div class="review-avatar" aria-hidden="true">T</div>
+        <div class="review-author">
+            <span class="review-user">Taylor Reed 11</span>
+            <span class="review-date">2026-12-03</span>
+                    </div>
+        <div class="review-header-right">
+            <span class="review-stars">
+                <span class="star star-full">&#9733;</span>                <span class="star star-empty">&#9733;</span><span class="star star-empty">&#9733;</span><span class="star star-empty">&#9733;</span><span class="star star-empty">&#9733;</span>            </span>
+            <span class="review-status">Watched</span>
+                    </div>
+    </header>
+    <h3 class="review-title">A memorable watch</h3>
+        <div class="review-content-wrap">
+                        <p class="review-content-short">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+        <p class="review-content-full" style="display:none;">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+    </div>
+    <div class="review-actions">
+        <button type="button" class="btn btn-ghost btn-sm review-toggle">Read More</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-review-like>♥ Like (22)</button>
+            </div>
+    </article>
+                                    <article class="review-card" data-review-id="0" data-rating="5">
+    <header class="review-header">
+        <div class="review-avatar" aria-hidden="true">J</div>
+        <div class="review-author">
+            <span class="review-user">Jordan Kim 12</span>
+            <span class="review-date">2026-12-02</span>
+                    </div>
+        <div class="review-header-right">
+            <span class="review-stars">
+                <span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span>                            </span>
+            <span class="review-status">Watched</span>
+                    </div>
+    </header>
+    <h3 class="review-title">Worth recommending</h3>
+        <div class="review-content-wrap">
+                        <p class="review-content-short">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+        <p class="review-content-full" style="display:none;">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+    </div>
+    <div class="review-actions">
+        <button type="button" class="btn btn-ghost btn-sm review-toggle">Read More</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-review-like>♥ Like (24)</button>
+            </div>
+    </article>
+                                    <article class="review-card" data-review-id="0" data-rating="5">
+    <header class="review-header">
+        <div class="review-avatar" aria-hidden="true">R</div>
+        <div class="review-author">
+            <span class="review-user">Riley Nguyen 13</span>
+            <span class="review-date">2026-12-01</span>
+                    </div>
+        <div class="review-header-right">
+            <span class="review-stars">
+                <span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span><span class="star star-full">&#9733;</span>                            </span>
+            <span class="review-status">Watched</span>
+                    </div>
+    </header>
+    <h3 class="review-title">Strong performances</h3>
+        <div class="review-content-wrap">
+                        <p class="review-content-short">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+        <p class="review-content-full" style="display:none;">This review is part of the movie community rating dataset. The rating and distribution are calculated from every submitted review for this movie.</p>
+    </div>
+    <div class="review-actions">
+        <button type="button" class="btn btn-ghost btn-sm review-toggle">Read More</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-review-like>♥ Like (26)</button>
+            </div>
+    </article>
+                                    </div>
+        <button type="button" class="btn btn-ghost review-show-more" data-review-show-more>Show more reviews</button>            </section>
+
+        <section class="related-section"><div class="section-head"><h2 class="section-title">Related movies</h2></div><div class="game-grid"><article class="game-card">
+    <a href="movie-37.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/tv_breaking_bad.jpg" alt="Breaking Bad" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-tv-ma">TV-MA</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.9                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Breaking Bad">Breaking Bad</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2008</span>
+                                                    <span class="genre-tag">Crime</span>
+                                <span class="game-card-reviews" title="7 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 7                </span>
+            </div>
+        </div>
+    </a>
+</article>
+<article class="game-card">
+    <a href="movie-17.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_kings_warden.png" alt="The King&#039;s Warden" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-12-">12+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.8                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="The King&#039;s Warden">The King&#039;s Warden</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2026</span>
+                                                    <span class="genre-tag">Drama</span>
+                                <span class="game-card-reviews" title="6 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 6                </span>
+            </div>
+        </div>
+    </a>
+</article>
+<article class="game-card">
+    <a href="movie-38.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/tv_attack_on_titan.jpg" alt="Attack on Titan" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-tv-ma">TV-MA</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.8                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Attack on Titan">Attack on Titan</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2013</span>
+                                                    <span class="genre-tag">Action</span>
+                                <span class="game-card-reviews" title="6 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 6                </span>
+            </div>
+        </div>
+    </a>
+</article>
+<article class="game-card">
+    <a href="movie-39.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/tv_better_call_saul.jpg" alt="Better Call Saul" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-tv-ma">TV-MA</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.8                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Better Call Saul">Better Call Saul</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2015</span>
+                                                    <span class="genre-tag">Crime</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+<article class="game-card">
+    <a href="movie-40.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/tv_arcane.jpg" alt="Arcane" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-tv-14">TV-14</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.8                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Arcane">Arcane</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2021</span>
+                                                    <span class="genre-tag">Animation</span>
+                                <span class="game-card-reviews" title="4 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 4                </span>
+            </div>
+        </div>
+    </a>
+</article>
+<article class="game-card">
+    <a href="movie-24.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_no_other_choice.jpg" alt="No Other Choice" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-15-">15+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.7                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="No Other Choice">No Other Choice</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2025</span>
+                                                    <span class="genre-tag">Thriller</span>
+                                <span class="game-card-reviews" title="6 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 6                </span>
+            </div>
+        </div>
+    </a>
+</article>
+</div></section>
+    </div>
+
+<!-- Trailer Modal -->
+<div id="trailerModal" class="trailer-modal">
+    <div class="trailer-modal-content">
+        <span class="close-trailer" onclick="closeTrailer()">&times;</span>
+        <div class="video-container">
+            <iframe id="trailerVideo" src="" frameborder="0" allowfullscreen></iframe>
+        </div>
+    </div>
+</div>
+
+<script>
+function openTrailer() {
+    const modal = document.getElementById('trailerModal');
+    const video = document.getElementById('trailerVideo');
+    // Replace this URL with a real trailer link from database if available
+    video.src = "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1";
+    modal.style.display = "flex";
+    document.body.style.overflow = "hidden";
+}
+function closeTrailer() {
+    const modal = document.getElementById('trailerModal');
+    const video = document.getElementById('trailerVideo');
+    video.src = "";
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+}
+window.onclick = function(event) {
+    if (event.target == document.getElementById('trailerModal')) {
+        closeTrailer();
+    }
+}
+</script>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">
+                    <span class="logo-icon" aria-hidden="true"><i class="fas fa-film"></i></span>
+                    <span class="logo-text">Movie<em>Review</em></span>
+                </a>
+                <p class="footer-desc">Discover movies, explore ratings, and read reviews from movie lovers around the world.</p>
+            </div>
+            <div class="footer-col">
+                <h2 class="footer-col-title">Explore</h2>
+                <a href="index.html">Home</a>
+                <a href="discover.html">Discover</a>
+                <a href="movies.html">Movies</a>
+                <a href="discover.html#browse-genres">Genres</a>
+            </div>
+            <div class="footer-col">
+                <h2 class="footer-col-title">Community</h2>
+                <a href="contact.html">Contact</a>
+                <a href="contact.html">Support</a>
+                <a href="contact.html">Feedback</a>
+            </div>
+            <div class="footer-col">
+                <h2 class="footer-col-title">Popular</h2>
+                <a href="movies.html?sort=rating">Top Rated</a>
+                <a href="movies.html?sort=mostReviewed">Most Reviewed</a>
+                <a href="movies.html?sort=recent">New Releases</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container footer-bottom-row">
+                <p>&copy; <span id="footerYear">2026</span> MovieReview. All rights reserved.</p>
+                <button type="button" class="footer-cookie-link" id="openCookieSettingsBtn">
+                    <i class="fas fa-cookie-bite" aria-hidden="true"></i> Cookie Settings
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    
+    <!-- Cookie Consent Banner -->
+    <div class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie consent"            data-cookie-has-consent="0"
+           data-cookie-pref="0"
+           data-cookie-analytics="0">
+        <div class="cookie-banner-inner">
+            <div class="cookie-banner-text">
+                <h2><i class="fas fa-cookie-bite" aria-hidden="true"></i> We use cookies</h2>
+                <p>MovieReview uses essential cookies for login security and optional cookies to remember your display preferences and recently viewed movies.</p>
+            </div>
+            <div class="cookie-banner-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="cookieCustomizeBtn">Customize</button>
+                <button type="button" class="btn btn-dark btn-sm" id="cookieRejectBtn">Reject Non-Essential</button>
+                <button type="button" class="btn btn-primary btn-sm" id="cookieAcceptBtn">Accept All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cookie Preferences Modal -->
+    <div class="cookie-modal-backdrop" id="cookieModal" role="dialog" aria-modal="true" aria-labelledby="cookieModalTitle" hidden>
+        <div class="cookie-modal">
+            <div class="cookie-modal-head">
+                <h2 id="cookieModalTitle"><i class="fas fa-shield-halved" aria-hidden="true"></i> Cookie Preferences</h2>
+                <button type="button" class="cookie-modal-close" id="cookieModalClose" aria-label="Close cookie preferences">&times;</button>
+            </div>
+            <p class="cookie-modal-intro">Manage which cookies MovieReview may store on your browser. Your choice is saved for 180 days and recorded in our consent log.</p>
+
+            <div class="cookie-category">
+                <div class="cookie-category-info">
+                    <strong>Essential Cookies <span class="cookie-badge-req">Always Active</span></strong>
+                    <p>Required for sign-in sessions (<code>PHPSESSID</code>), security tokens, and saving your cookie choice.</p>
+                </div>
+                <label class="cookie-switch is-locked" aria-label="Essential cookies always active">
+                    <input type="checkbox" checked disabled>
+                    <span class="cookie-slider"></span>
+                </label>
+            </div>
+
+            <div class="cookie-category">
+                <div class="cookie-category-info">
+                    <strong>Preference Cookies</strong>
+                    <p>Remembers your preferred catalog layout (<code>Grid</code> / <code>List</code>) and sort order on the Movies page.</p>
+                </div>
+                <label class="cookie-switch" for="cookiePrefToggle">
+                    <input type="checkbox" id="cookiePrefToggle" >
+                    <span class="cookie-slider"></span>
+                </label>
+            </div>
+
+            <div class="cookie-category">
+                <div class="cookie-category-info">
+                    <strong>Analytics &amp; History Cookies</strong>
+                    <p>Remembers up to 5 recently viewed movies on your browser so you can pick up where you left off.</p>
+                </div>
+                <label class="cookie-switch" for="cookieAnalyticsToggle">
+                    <input type="checkbox" id="cookieAnalyticsToggle" >
+                    <span class="cookie-slider"></span>
+                </label>
+            </div>
+
+            <div class="cookie-modal-actions">
+                <button type="button" class="btn btn-dark btn-sm" id="cookieModalRejectBtn">Reject Non-Essential</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="cookieModalSaveBtn">Save Preferences</button>
+                <button type="button" class="btn btn-primary btn-sm" id="cookieModalAcceptBtn">Accept All</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/main.js?v=1797258501"></script>
+
+<script src="assets/js/static-demo.js"></script>
+</body>
+</html>

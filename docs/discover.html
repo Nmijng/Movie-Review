@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MovieReview — Discover films and TV shows, explore community star ratings, read moderated reviews, and track your watchlist.">
+    <title>MovieReview | Movie Reviews &amp; Ratings</title>
+    <script>
+        (function(){try{var t=localStorage.getItem('mr_theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+    </script>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .nav-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #e11d48;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 0 6px;
+            border-radius: 999px;
+            margin-left: 6px;
+            min-width: 18px;
+            height: 18px;
+            line-height: 18px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body class="has-solid-header">
+    <header class="site-header" id="siteHeader">
+        <nav class="container nav">
+            <div class="nav-left">
+                <a href="index.html" class="logo" aria-label="MovieReview home">
+                    <img src="uploads/logo2.png" alt="MovieReview Logo" class="logo-img">
+                    <span class="logo-text">Movie<em>Review</em></span>
+                </a>
+            </div>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html" class="" data-nav="home" aria-current="false">Home</a></li>
+                <li><a href="discover.html" class="active" data-nav="discover" aria-current="page">Discover</a></li>
+                <li><a href="movies.html" class="" data-nav="movies" aria-current="false">Movies</a></li>
+                <li class="nav-genres-item">
+                    <button type="button" class="nav-genres-btn" id="navGenresBtn" aria-haspopup="true" aria-expanded="false" aria-controls="navGenresMenu">Genres <i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+                    <ul class="nav-genres-menu" id="navGenresMenu">
+                        <li><a href="movies.html" class="active">All Genres</a></li>
+                                                    <li><a href="movies.html?genre=Action">Action</a></li>
+                                                    <li><a href="movies.html?genre=Adventure">Adventure</a></li>
+                                                    <li><a href="movies.html?genre=Animation">Animation</a></li>
+                                                    <li><a href="movies.html?genre=Comedy">Comedy</a></li>
+                                                    <li><a href="movies.html?genre=Crime">Crime</a></li>
+                                                    <li><a href="movies.html?genre=Drama">Drama</a></li>
+                                                    <li><a href="movies.html?genre=Horror">Horror</a></li>
+                                                    <li><a href="movies.html?genre=Romance">Romance</a></li>
+                                                    <li><a href="movies.html?genre=Sci-Fi">Sci-Fi</a></li>
+                                                    <li><a href="movies.html?genre=Thriller">Thriller</a></li>
+                                            </ul>
+                </li>
+                <li><a href="actors.html" class="" data-nav="actors" aria-current="false">Actors</a></li>
+                            </ul>
+            <div class="nav-right">
+                <form class="nav-search" action="index.html" method="get" role="search">
+                    <input type="hidden" name="action" value="games">
+                                                            <input type="search" name="search" list="movieSuggestions" placeholder="Search movies..." aria-label="Search movies" autocomplete="off" value="">
+                    <datalist id="movieSuggestions">
+                        <option value="The Dark Knight">
+                        <option value="Inception">
+                        <option value="Interstellar">
+                        <option value="The Godfather">
+                        <option value="Parasite">
+                        <option value="Pulp Fiction">
+                        <option value="The Matrix">
+                        <option value="Forrest Gump">
+                        <option value="The Silence of the Lambs">
+                        <option value="Titanic">
+                        <option value="Jurassic Park">
+                        <option value="The Lion King">
+                        <option value="Train to Busan">
+                        <option value="Demon Slayer: Infinity Castle">
+                        <option value="Death Note">
+                        <option value="The King's Warden">
+                        <option value="HUMINT">
+                        <option value="Project Y">
+                        <option value="Pavane">
+                        <option value="Hope">
+                        <option value="Colony">
+                        <option value="Salmokji: Whispering Water">
+                        <option value="No Other Choice">
+                        <option value="Yadang: The Snitch">
+                        <option value="My Daughter Is a Zombie">
+                        <option value="Dark Nuns">
+                        <option value="Hitman 2">
+                        <option value="Omniscient Reader: The Prophecy">
+                        <option value="Holy Night: Demon Hunters">
+                        <option value="Wall to Wall">
+                        <option value="The Great Flood">
+                        <option value="Lost in Starlight">
+                        <option value="Mantis">
+                        <option value="Secret: Untold Melody">
+                        <option value="The Match">
+                    </datalist>
+                    <button type="submit" class="nav-search-btn" aria-label="Search">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </button>
+                </form>
+                <button type="button" class="nav-theme-btn" id="themeToggleBtn" aria-label="Switch to light mode" aria-pressed="false" title="Toggle light / dark mode">
+                    <i class="fa-solid fa-sun" aria-hidden="true"></i>
+                </button>
+                                                    <a href="login.html" class="btn btn-ghost btn-sm">Login</a>
+                    <a href="register.html" class="btn btn-primary btn-sm">Register</a>
+                            </div>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </nav>
+    </header>
+
+    <main class="site-main">
+
+
+<!-- Top 10 Strips -->
+
+
+<section class="section netflix-top10-section arc-top10-section" id="top10-ranking">
+    <div class="container arc-top10-container">
+        <div class="netflix-section-header">
+            <div class="netflix-header-left">
+                <span class="top10-red-bar" aria-hidden="true"></span>
+                <h2 class="netflix-section-title">Top 10 Movies</h2>
+                <span class="arc-range-badge" data-arc-range aria-live="polite">#1 / 10</span>
+            </div>
+            <div class="netflix-header-actions">
+                <div class="arc-header-nav" aria-label="Top 10 Movies navigation">
+                    <button type="button" class="arc-nav-btn arc-prev-btn" data-arc-prev aria-label="Previous Top 10 Movies">
+                        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="arc-nav-btn arc-next-btn" data-arc-next aria-label="Next Top 10 Movies">
+                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <a href="movies.html?type=movie&sort=rating" class="btn btn-ghost btn-sm">
+                    <span>All Movies</span> <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="arc-carousel fan-carousel" data-arc-carousel data-carousel-id="top10-ranking">
+            <button type="button" class="arc-side-btn prev-btn" data-arc-prev-side aria-label="Previous Top 10 Movies">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
+
+            <div class="arc-carousel-viewport fan-stage" data-arc-viewport tabindex="0" role="region" aria-label="Top 10 Movies Showcase Carousel">
+                <div class="arc-carousel-track fan-track" data-arc-track>
+                                                                    <article
+                            class="arc-poster-card netflix-top10-card"
+                            data-arc-card
+                            data-rank="1"
+                            data-card-index="0"
+                            data-title="The King&#039;s Warden"
+                            data-genre="Drama"
+                            data-rating="4.8"
+                            data-age="12+"
+                            data-reviews="6"
+                            data-url="movie-17.html"
+                        >
+                            <div class="arc-poster-box">
+                                <a href="movie-17.html" class="arc-poster-link" aria-label="View The King&#039;s Warden rank 1">
+                                    <div class="arc-poster-frame">
+                                        <img src="uploads/kr_kings_warden.png" alt="The King&#039;s Warden poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+
+                                        <span class="arc-rank-number" data-rank="1" aria-label="Rank 1">1</span>
+
+                                        <span class="netflix-card-age-pill">12+</span>
+
+                                        <span class="netflix-card-rating-pill">
+                                            <i class="fa-solid fa-star" aria-hidden="true"></i> 4.8                                        </span>
+
+                                        <div class="netflix-hover-overlay">
+                                            <div class="netflix-play-btn" aria-hidden="true">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <div class="netflix-hover-details">
+                                                <h4 class="netflix-hover-title">The King&#039;s Warden</h4>
+                                                <p class="netflix-hover-genre">Drama</p>
+                                                <span class="netflix-hover-cta">Read Reviews &rarr;</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </article>
+                                                                    <article
+                            class="arc-poster-card netflix-top10-card"
+                            data-arc-card
+                            data-rank="2"
+                            data-card-index="1"
+                            data-title="No Other Choice"
+                            data-genre="Thriller"
+                            data-rating="4.7"
+                            data-age="15+"
+                            data-reviews="6"
+                            data-url="movie-24.html"
+                        >
+                            <div class="arc-poster-box">
+                                <a href="movie-24.html" class="arc-poster-link" aria-label="View No Other Choice rank 2">
+                                    <div class="arc-poster-frame">
+                                        <img src="uploads/kr_no_other_choice.jpg" alt="No Other Choice poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+
+                                        <span class="arc-rank-number" data-rank="2" aria-label="Rank 2">2</span>
+
+                                        <span class="netflix-card-age-pill">15+</span>
+
+                                        <span class="netflix-card-rating-pill">
+                                            <i class="fa-solid fa-star" aria-hidden="true"></i> 4.7                                        </span>
+
+                                        <div class="netflix-hover-overlay">
+                                            <div class="netflix-play-btn" aria-hidden="true">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <div class="netflix-hover-details">
+                                                <h4 class="netflix-hover-title">No Other Choice</h4>
+                                                <p class="netflix-hover-genre">Thriller</p>
+                                                <span class="netflix-hover-cta">Read Reviews &rarr;</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </article>
+                                                                    <article
+                            class="arc-poster-card netflix-top10-card"
+                            data-arc-card
+                            data-rank="3"
+                            data-card-index="2"
+                            data-title="Hope"
+                            data-genre="Sci-Fi"
+                            data-rating="4.6"
+                            data-age="15+"
+                            data-reviews="5"
+                            data-url="movie-21.html"
+                        >
+                            <div class="arc-poster-box">
+                                <a href="movie-21.html" class="arc-poster-link" aria-label="View Hope rank 3">
+                                    <div class="arc-poster-frame">
+                                        <img src="uploads/kr_hope.png" alt="Hope poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+
+                                        <span class="arc-rank-number" data-rank="3" aria-label="Rank 3">3</span>
+
+                                        <span class="netflix-card-age-pill">15+</span>
+
+                                        <span class="netflix-card-rating-pill">
+                                            <i class="fa-solid fa-star" aria-hidden="true"></i> 4.6                                        </span>
+
+                                        <div class="netflix-hover-overlay">
+                                            <div class="netflix-play-btn" aria-hidden="true">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <div class="netflix-hover-details">
+                                                <h4 class="netflix-hover-title">Hope</h4>
+                                                <p class="netflix-hover-genre">Sci-Fi</p>
+                                                <span class="netflix-hover-cta">Read Reviews &rarr;</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </article>
+                                                                    <article
+                            class="arc-poster-card netflix-top10-card"
+                            data-arc-card
+                            data-rank="4"
+                            data-card-index="3"
+                            data-title="The Match"
+                            data-genre="Drama"
+                            data-rating="4.6"
+                            data-age="12+"
+                            data-reviews="5"
+                            data-url="movie-36.html"
+                        >
+                            <div class="arc-poster-box">
+                                <a href="movie-36.html" class="arc-poster-link" aria-label="View The Match rank 4">
+                                    <div class="arc-poster-frame">
+                                        <img src="uploads/kr_the_match.jpg" alt="The Match poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+
+                                        <span class="arc-rank-number" data-rank="4" aria-label="Rank 4">4</span>
+
+                                        <span class="netflix-card-age-pill">12+</span>
+
+                                        <span class="netflix-card-rating-pill">
+                                            <i class="fa-solid fa-star" aria-hidden="true"></i> 4.6                                        </span>
+
+                                        <div class="netflix-hover-overlay">
+                                            <div class="netflix-play-btn" aria-hidden="true">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <div class="netflix-hover-details">
+                                                <h4 class="netflix-hover-title">The Match</h4>
+                                                <p class="netflix-hover-genre">Drama</p>
+                                                <span class="netflix-hover-cta">Read Reviews &rarr;</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </article>
+                                                                    <article
+                            class="arc-poster-card netflix-top10-card"
+                            data-arc-card
+                            data-rank="5"
+                            data-card-index="4"
+                            data-title="HUMINT"
+                            data-genre="Action"
+                            data-rating="4.5"
+                            data-age="15+"
+                            data-reviews="6"
+                            data-url="movie-18.html"
+                        >
+                            <div class="arc-poster-box">
+                                <a href="movie-18.html" class="arc-poster-link" aria-label="View HUMINT rank 5">
+                                    <div class="arc-poster-frame">
+                                        <img src="uploads/kr_humint.png" alt="HUMINT poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+
+                                        <span class="arc-rank-number" data-rank="5" aria-label="Rank 5">5</span>
+
+                                        <span class="netflix-card-age-pill">15+</span>
+
+                                        <span class="netflix-card-rating-pill">
+                                            <i class="fa-solid fa-star" aria-hidden="true"></i> 4.5                                        </span>
+
+                                        <div class="netflix-hover-overlay">
+                                            <div class="netflix-play-btn" aria-hidden="true">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <div class="netflix-hover-details">
+                                                <h4 class="netflix-hover-title">HUMINT</h4>
+                                                <p class="netflix-hover-genre">Action</p>
+                                                <span class="netflix-hover-cta">Read Reviews &rarr;</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </article>
+                                                                    <article
+                            class="arc-poster-card netflix-top10-card"
+                            data-arc-card
+                            data-rank="6"
+                            data-card-index="5"
+                            data-title="Lost in Starlight"
+                            data-genre="Animation"
+                            data-rating="4.5"
+                            data-age="12+"
+                            data-reviews="6"
+                            data-url="movie-33.html"
+                        >
+                            <div class="arc-poster-box">
+                                <a href="movie-33.html" class="arc-poster-link" aria-label="View Lost in Starlight rank 6">
+                                    <div class="arc-poster-frame">
+                                        <img src="uploads/kr_lost_in_starlight.jpg" alt="Lost in Starlight poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+
+                                        <span class="arc-rank-number" data-rank="6" aria-label="Rank 6">6</span>
+
+                                        <span class="netflix-card-age-pill">12+</span>
+
+                                        <span class="netflix-card-rating-pill">
+                                            <i class="fa-solid fa-star" aria-hidden="true"></i> 4.5                                        </span>
+
+                                        <div class="netflix-hover-overlay">
+                                            <div class="netflix-play-btn" aria-hidden="true">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <div class="netflix-hover-details">
+                                                <h4 class="netflix-hover-title">Lost in Starlight</h4>
+                                                <p class="netflix-hover-genre">Animation</p>
+                                                <span class="netflix-hover-cta">Read Reviews &rarr;</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </article>
+                                                                    <article
+                            class="arc-poster-card netflix-top10-card"
+                            data-arc-card
+                            data-rank="7"
+                            data-card-index="6"
+                            data-title="My Daughter Is a Zombie"
+                            data-genre="Comedy"
+                            data-rating="4.5"
+                            data-age="12+"
+                            data-reviews="4"
+                            data-url="movie-26.html"
+                        >
+                            <div class="arc-poster-box">
+                                <a href="movie-26.html" class="arc-poster-link" aria-label="View My Daughter Is a Zombie rank 7">
+                                    <div class="arc-poster-frame">
+                                        <img src="uploads/kr_zombie_daughter.jpg" alt="My Daughter Is a Zombie poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+
+                                        <span class="arc-rank-number" data-rank="7" aria-label="Rank 7">7</span>
+
+                                        <span class="netflix-card-age-pill">12+</span>
+
+                                        <span class="netflix-card-rating-pill">
+                                            <i class="fa-solid fa-star" aria-hidden="true"></i> 4.5                                        </span>
+
+                                        <div class="netflix-hover-overlay">
+                                            <div class="netflix-play-btn" aria-hidden="true">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <div class="netflix-hover-details">
+                                                <h4 class="netflix-hover-title">My Daughter Is a Zombie</h4>
+                                                <p class="netflix-hover-genre">Comedy</p>
+                                                <span class="netflix-hover-cta">Read Reviews &rarr;</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </article>
+                                                                    <article
+                            class="arc-poster-card netflix-top10-card"
+                            data-arc-card
+                            data-rank="8"
+                            data-card-index="7"
+                            data-title="Project Y"
+                            data-genre="Crime"
+                            data-rating="4.4"
+                            data-age="15+"
+                            data-reviews="5"
+                            data-url="movie-19.html"
+                        >
+                            <div class="arc-poster-box">
+                                <a href="movie-19.html" class="arc-poster-link" aria-label="View Project Y rank 8">
+                                    <div class="arc-poster-frame">
+                                        <img src="uploads/kr_project_y.jpg" alt="Project Y poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+
+                                        <span class="arc-rank-number" data-rank="8" aria-label="Rank 8">8</span>
+
+                                        <span class="netflix-card-age-pill">15+</span>
+
+                                        <span class="netflix-card-rating-pill">
+                                            <i class="fa-solid fa-star" aria-hidden="true"></i> 4.4                                        </span>
+
+                                        <div class="netflix-hover-overlay">
+                                            <div class="netflix-play-btn" aria-hidden="true">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <div class="netflix-hover-details">
+                                                <h4 class="netflix-hover-title">Project Y</h4>
+                                                <p class="netflix-hover-genre">Crime</p>
+                                                <span class="netflix-hover-cta">Read Reviews &rarr;</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </article>
+                                                                    <article
+                            class="arc-poster-card netflix-top10-card"
+                            data-arc-card
+                            data-rank="9"
+                            data-card-index="8"
+                            data-title="Colony"
+                            data-genre="Horror"
+                            data-rating="4.4"
+                            data-age="15+"
+                            data-reviews="5"
+                            data-url="movie-22.html"
+                        >
+                            <div class="arc-poster-box">
+                                <a href="movie-22.html" class="arc-poster-link" aria-label="View Colony rank 9">
+                                    <div class="arc-poster-frame">
+                                        <img src="uploads/kr_colony.png" alt="Colony poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+
+                                        <span class="arc-rank-number" data-rank="9" aria-label="Rank 9">9</span>
+
+                                        <span class="netflix-card-age-pill">15+</span>
+
+                                        <span class="netflix-card-rating-pill">
+                                            <i class="fa-solid fa-star" aria-hidden="true"></i> 4.4                                        </span>
+
+                                        <div class="netflix-hover-overlay">
+                                            <div class="netflix-play-btn" aria-hidden="true">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <div class="netflix-hover-details">
+                                                <h4 class="netflix-hover-title">Colony</h4>
+                                                <p class="netflix-hover-genre">Horror</p>
+                                                <span class="netflix-hover-cta">Read Reviews &rarr;</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </article>
+                                                                    <article
+                            class="arc-poster-card netflix-top10-card"
+                            data-arc-card
+                            data-rank="10"
+                            data-card-index="9"
+                            data-title="Omniscient Reader: The Prophecy"
+                            data-genre="Adventure"
+                            data-rating="4.4"
+                            data-age="15+"
+                            data-reviews="5"
+                            data-url="movie-29.html"
+                        >
+                            <div class="arc-poster-box">
+                                <a href="movie-29.html" class="arc-poster-link" aria-label="View Omniscient Reader: The Prophecy rank 10">
+                                    <div class="arc-poster-frame">
+                                        <img src="uploads/kr_omniscient_reader.jpg" alt="Omniscient Reader: The Prophecy poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+
+                                        <span class="arc-rank-number" data-rank="10" aria-label="Rank 10">10</span>
+
+                                        <span class="netflix-card-age-pill">15+</span>
+
+                                        <span class="netflix-card-rating-pill">
+                                            <i class="fa-solid fa-star" aria-hidden="true"></i> 4.4                                        </span>
+
+                                        <div class="netflix-hover-overlay">
+                                            <div class="netflix-play-btn" aria-hidden="true">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <div class="netflix-hover-details">
+                                                <h4 class="netflix-hover-title">Omniscient Reader: The Prophecy</h4>
+                                                <p class="netflix-hover-genre">Adventure</p>
+                                                <span class="netflix-hover-cta">Read Reviews &rarr;</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </article>
+                                    </div>
+            </div>
+
+            <button type="button" class="arc-side-btn next-btn" data-arc-next-side aria-label="Next Top 10 Movies">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
+
+            <div class="fan-spotlight-meta" data-fan-meta>
+                <div class="fan-spotlight-title-row">
+                    <span class="fan-spotlight-rank" data-fan-rank>#1</span>
+                    <h3 class="fan-spotlight-title">
+                        <a href="movie-17.html" data-fan-title>The King&#039;s Warden</a>
+                    </h3>
+                </div>
+                <div class="fan-spotlight-sub">
+                    <span class="fan-spotlight-rating"><i class="fa-solid fa-star" aria-hidden="true"></i> <span data-fan-rating>4.8</span></span>
+                    <span class="fan-spotlight-dot" aria-hidden="true">•</span>
+                    <span data-fan-genre>Drama</span>
+                    <span class="fan-spotlight-dot" aria-hidden="true">•</span>
+                    <span><i class="fa-regular fa-comment-dots" aria-hidden="true"></i> <span data-fan-reviews>6</span> reviews</span>
+                </div>
+            </div>
+
+            <div class="arc-carousel-dots" data-arc-dots aria-label="Top 10 Movies items"></div>
+        </div>
+    </div>
+</section>
+<section class="section netflix-top10-section arc-top10-section" id="top10-tv-ranking">
+    <div class="container arc-top10-container">
+        <div class="netflix-section-header">
+            <div class="netflix-header-left">
+                <span class="top10-red-bar" aria-hidden="true"></span>
+                <h2 class="netflix-section-title">Top 10 TV Shows</h2>
+                <span class="arc-range-badge" data-arc-range aria-live="polite">#1 / 10</span>
+            </div>
+            <div class="netflix-header-actions">
+                <div class="arc-header-nav" aria-label="Top 10 TV Shows navigation">
+                    <button type="button" class="arc-nav-btn arc-prev-btn" data-arc-prev aria-label="Previous Top 10 TV Shows">
+                        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="arc-nav-btn arc-next-btn" data-arc-next aria-label="Next Top 10 TV Shows">
+                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <a href="movies.html?type=tv&sort=rating" class="btn btn-ghost btn-sm">
+                    <span>All TV Shows</span> <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="arc-carousel fan-carousel" data-arc-carousel data-carousel-id="top10-tv-ranking">
+            <button type="button" class="arc-side-btn prev-btn" data-arc-prev-side aria-label="Previous Top 10 TV Shows">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
+
+            <div class="arc-carousel-viewport fan-stage" data-arc-viewport tabindex="0" role="region" aria-label="Top 10 TV Shows Showcase Carousel">
+                <div class="arc-carousel-track fan-track" data-arc-track>
+                                                                    <article
+                            class="arc-poster-card netflix-top10-card"
+                            data-arc-card
+                            data-rank="1"
+                            data-card-index="0"
+                            data-title="Breaking Bad"
+                            data-genre="Crime"
+                            data-rating="4.9"
+                            data-age="TV-MA"
+                            data-reviews="7"
+                            data-url="movie-37.html"
+                        >
+                            <div class="arc-poster-box">
+                                <a href="movie-37.html" class="arc-poster-link" aria-label="View Breaking Bad rank 1">
+                                    <div class="arc-poster-frame">
+                                        <img src="uploads/tv_breaking_bad.jpg" alt="Breaking Bad poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+
+                                        <span class="arc-rank-number" data-rank="1" aria-label="Rank 1">1</span>
+
+                                        <span class="netflix-card-age-pill">TV-MA</span>
+
+                                        <span class="netflix-card-rating-pill">
+                                            <i class="fa-solid fa-star" aria-hidden="true"></i> 4.9                                        </span>
+
+                                        <div class="netflix-hover-overlay">
+                                            <div class="netflix-play-btn" aria-hidden="true">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <div class="netflix-hover-details">
+                                                <h4 class="netflix-hover-title">Breaking Bad</h4>
+                                                <p class="netflix-hover-genre">Crime</p>
+                                                <span class="netflix-hover-cta">Read Reviews &rarr;</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </article>
+                                                                    <article
+                            class="arc-poster-card netflix-top10-card"
+                            data-arc-card
+                            data-rank="2"
+                            data-card-index="1"
+                            data-title="Attack on Titan"
+                            data-genre="Action"
+                            data-rating="4.8"
+                            data-age="TV-MA"
+                            data-reviews="6"
+                            data-url="movie-38.html"
+                        >
+                            <div class="arc-poster-box">
+                                <a href="movie-38.html" class="arc-poster-link" aria-label="View Attack on Titan rank 2">
+                                    <div class="arc-poster-frame">
+                                        <img src="uploads/tv_attack_on_titan.jpg" alt="Attack on Titan poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+
+                                        <span class="arc-rank-number" data-rank="2" aria-label="Rank 2">2</span>
+
+                                        <span class="netflix-card-age-pill">TV-MA</span>
+
+                                        <span class="netflix-card-rating-pill">
+                                            <i class="fa-solid fa-star" aria-hidden="true"></i> 4.8                                        </span>
+
+                                        <div class="netflix-hover-overlay">
+                                            <div class="netflix-play-btn" aria-hidden="true">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <div class="netflix-hover-details">
+                                                <h4 class="netflix-hover-title">Attack on Titan</h4>
+                                                <p class="netflix-hover-genre">Action</p>
+                                                <span class="netflix-hover-cta">Read Reviews &rarr;</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </article>
+                                                                    <article
+                            class="arc-poster-card netflix-top10-card"
+                            data-arc-card
+                            data-rank="3"
+                            data-card-index="2"
+                            data-title="Better Call Saul"
+                            data-genre="Crime"
+                            data-rating="4.8"
+                            data-age="TV-MA"
+                            data-reviews="5"
+                            data-url="movie-39.html"
+                        >
+                            <div class="arc-poster-box">
+                                <a href="movie-39.html" class="arc-poster-link" aria-label="View Better Call Saul rank 3">
+                                    <div class="arc-poster-frame">
+                                        <img src="uploads/tv_better_call_saul.jpg" alt="Better Call Saul poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+
+                                        <span class="arc-rank-number" data-rank="3" aria-label="Rank 3">3</span>
+
+                                        <span class="netflix-card-age-pill">TV-MA</span>
+
+                                        <span class="netflix-card-rating-pill">
+                                            <i class="fa-solid fa-star" aria-hidden="true"></i> 4.8                                        </span>
+
+                                        <div class="netflix-hover-overlay">
+                                            <div class="netflix-play-btn" aria-hidden="true">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <div class="netflix-hover-details">
+                                                <h4 class="netflix-hover-title">Better Call Saul</h4>
+                                                <p class="netflix-hover-genre">Crime</p>
+                                                <span class="netflix-hover-cta">Read Reviews &rarr;</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </article>
+                                                                    <article
+                            class="arc-poster-card netflix-top10-card"
+                            data-arc-card
+                            data-rank="4"
+                            data-card-index="3"
+                            data-title="Arcane"
+                            data-genre="Animation"
+                            data-rating="4.8"
+                            data-age="TV-14"
+                            data-reviews="4"
+                            data-url="movie-40.html"
+                        >
+                            <div class="arc-poster-box">
+                                <a href="movie-40.html" class="arc-poster-link" aria-label="View Arcane rank 4">
+                                    <div class="arc-poster-frame">
+                                        <img src="uploads/tv_arcane.jpg" alt="Arcane poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+
+                                        <span class="arc-rank-number" data-rank="4" aria-label="Rank 4">4</span>
+
+                                        <span class="netflix-card-age-pill">TV-14</span>
+
+                                        <span class="netflix-card-rating-pill">
+                                            <i class="fa-solid fa-star" aria-hidden="true"></i> 4.8                                        </span>
+
+                                        <div class="netflix-hover-overlay">
+                                            <div class="netflix-play-btn" aria-hidden="true">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <div class="netflix-hover-details">
+                                                <h4 class="netflix-hover-title">Arcane</h4>
+                                                <p class="netflix-hover-genre">Animation</p>
+                                                <span class="netflix-hover-cta">Read Reviews &rarr;</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </article>
+                                                                    <article
+                            class="arc-poster-card netflix-top10-card"
+                            data-arc-card
+                            data-rank="5"
+                            data-card-index="4"
+                            data-title="Squid Game"
+                            data-genre="Thriller"
+                            data-rating="4.6"
+                            data-age="TV-MA"
+                            data-reviews="7"
+                            data-url="movie-41.html"
+                        >
+                            <div class="arc-poster-box">
+                                <a href="movie-41.html" class="arc-poster-link" aria-label="View Squid Game rank 5">
+                                    <div class="arc-poster-frame">
+                                        <img src="uploads/tv_squid_game.jpg" alt="Squid Game poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+
+                                        <span class="arc-rank-number" data-rank="5" aria-label="Rank 5">5</span>
+
+                                        <span class="netflix-card-age-pill">TV-MA</span>
+
+                                        <span class="netflix-card-rating-pill">
+                                            <i class="fa-solid fa-star" aria-hidden="true"></i> 4.6                                        </span>
+
+                                        <div class="netflix-hover-overlay">
+                                            <div class="netflix-play-btn" aria-hidden="true">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <div class="netflix-hover-details">
+                                                <h4 class="netflix-hover-title">Squid Game</h4>
+                                                <p class="netflix-hover-genre">Thriller</p>
+                                                <span class="netflix-hover-cta">Read Reviews &rarr;</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </article>
+                                                                    <article
+                            class="arc-poster-card netflix-top10-card"
+                            data-arc-card
+                            data-rank="6"
+                            data-card-index="5"
+                            data-title="Weak Hero: Class 1"
+                            data-genre="Action"
+                            data-rating="4.6"
+                            data-age="TV-MA"
+                            data-reviews="5"
+                            data-url="movie-42.html"
+                        >
+                            <div class="arc-poster-box">
+                                <a href="movie-42.html" class="arc-poster-link" aria-label="View Weak Hero: Class 1 rank 6">
+                                    <div class="arc-poster-frame">
+                                        <img src="uploads/tv_weak_hero.jpg" alt="Weak Hero: Class 1 poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+
+                                        <span class="arc-rank-number" data-rank="6" aria-label="Rank 6">6</span>
+
+                                        <span class="netflix-card-age-pill">TV-MA</span>
+
+                                        <span class="netflix-card-rating-pill">
+                                            <i class="fa-solid fa-star" aria-hidden="true"></i> 4.6                                        </span>
+
+                                        <div class="netflix-hover-overlay">
+                                            <div class="netflix-play-btn" aria-hidden="true">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <div class="netflix-hover-details">
+                                                <h4 class="netflix-hover-title">Weak Hero: Class 1</h4>
+                                                <p class="netflix-hover-genre">Action</p>
+                                                <span class="netflix-hover-cta">Read Reviews &rarr;</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </article>
+                                                                    <article
+                            class="arc-poster-card netflix-top10-card"
+                            data-arc-card
+                            data-rank="7"
+                            data-card-index="6"
+                            data-title="Moving"
+                            data-genre="Action"
+                            data-rating="4.6"
+                            data-age="TV-MA"
+                            data-reviews="5"
+                            data-url="movie-43.html"
+                        >
+                            <div class="arc-poster-box">
+                                <a href="movie-43.html" class="arc-poster-link" aria-label="View Moving rank 7">
+                                    <div class="arc-poster-frame">
+                                        <img src="uploads/tv_moving.jpg" alt="Moving poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+
+                                        <span class="arc-rank-number" data-rank="7" aria-label="Rank 7">7</span>
+
+                                        <span class="netflix-card-age-pill">TV-MA</span>
+
+                                        <span class="netflix-card-rating-pill">
+                                            <i class="fa-solid fa-star" aria-hidden="true"></i> 4.6                                        </span>
+
+                                        <div class="netflix-hover-overlay">
+                                            <div class="netflix-play-btn" aria-hidden="true">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <div class="netflix-hover-details">
+                                                <h4 class="netflix-hover-title">Moving</h4>
+                                                <p class="netflix-hover-genre">Action</p>
+                                                <span class="netflix-hover-cta">Read Reviews &rarr;</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </article>
+                                                                    <article
+                            class="arc-poster-card netflix-top10-card"
+                            data-arc-card
+                            data-rank="8"
+                            data-card-index="7"
+                            data-title="The Glory"
+                            data-genre="Drama"
+                            data-rating="4.5"
+                            data-age="TV-MA"
+                            data-reviews="4"
+                            data-url="movie-44.html"
+                        >
+                            <div class="arc-poster-box">
+                                <a href="movie-44.html" class="arc-poster-link" aria-label="View The Glory rank 8">
+                                    <div class="arc-poster-frame">
+                                        <img src="uploads/tv_the_glory.jpg" alt="The Glory poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+
+                                        <span class="arc-rank-number" data-rank="8" aria-label="Rank 8">8</span>
+
+                                        <span class="netflix-card-age-pill">TV-MA</span>
+
+                                        <span class="netflix-card-rating-pill">
+                                            <i class="fa-solid fa-star" aria-hidden="true"></i> 4.5                                        </span>
+
+                                        <div class="netflix-hover-overlay">
+                                            <div class="netflix-play-btn" aria-hidden="true">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <div class="netflix-hover-details">
+                                                <h4 class="netflix-hover-title">The Glory</h4>
+                                                <p class="netflix-hover-genre">Drama</p>
+                                                <span class="netflix-hover-cta">Read Reviews &rarr;</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </article>
+                                                                    <article
+                            class="arc-poster-card netflix-top10-card"
+                            data-arc-card
+                            data-rank="9"
+                            data-card-index="8"
+                            data-title="Dark"
+                            data-genre="Sci-Fi"
+                            data-rating="4.5"
+                            data-age="TV-MA"
+                            data-reviews="4"
+                            data-url="movie-45.html"
+                        >
+                            <div class="arc-poster-box">
+                                <a href="movie-45.html" class="arc-poster-link" aria-label="View Dark rank 9">
+                                    <div class="arc-poster-frame">
+                                        <img src="uploads/tv_dark.jpg" alt="Dark poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+
+                                        <span class="arc-rank-number" data-rank="9" aria-label="Rank 9">9</span>
+
+                                        <span class="netflix-card-age-pill">TV-MA</span>
+
+                                        <span class="netflix-card-rating-pill">
+                                            <i class="fa-solid fa-star" aria-hidden="true"></i> 4.5                                        </span>
+
+                                        <div class="netflix-hover-overlay">
+                                            <div class="netflix-play-btn" aria-hidden="true">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <div class="netflix-hover-details">
+                                                <h4 class="netflix-hover-title">Dark</h4>
+                                                <p class="netflix-hover-genre">Sci-Fi</p>
+                                                <span class="netflix-hover-cta">Read Reviews &rarr;</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </article>
+                                                                    <article
+                            class="arc-poster-card netflix-top10-card"
+                            data-arc-card
+                            data-rank="10"
+                            data-card-index="9"
+                            data-title="Stranger Things"
+                            data-genre="Sci-Fi"
+                            data-rating="4.4"
+                            data-age="TV-14"
+                            data-reviews="5"
+                            data-url="movie-46.html"
+                        >
+                            <div class="arc-poster-box">
+                                <a href="movie-46.html" class="arc-poster-link" aria-label="View Stranger Things rank 10">
+                                    <div class="arc-poster-frame">
+                                        <img src="uploads/tv_stranger_things.jpg" alt="Stranger Things poster" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+
+                                        <span class="arc-rank-number" data-rank="10" aria-label="Rank 10">10</span>
+
+                                        <span class="netflix-card-age-pill">TV-14</span>
+
+                                        <span class="netflix-card-rating-pill">
+                                            <i class="fa-solid fa-star" aria-hidden="true"></i> 4.4                                        </span>
+
+                                        <div class="netflix-hover-overlay">
+                                            <div class="netflix-play-btn" aria-hidden="true">
+                                                <i class="fa-solid fa-play"></i>
+                                            </div>
+                                            <div class="netflix-hover-details">
+                                                <h4 class="netflix-hover-title">Stranger Things</h4>
+                                                <p class="netflix-hover-genre">Sci-Fi</p>
+                                                <span class="netflix-hover-cta">Read Reviews &rarr;</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </article>
+                                    </div>
+            </div>
+
+            <button type="button" class="arc-side-btn next-btn" data-arc-next-side aria-label="Next Top 10 TV Shows">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
+
+            <div class="fan-spotlight-meta" data-fan-meta>
+                <div class="fan-spotlight-title-row">
+                    <span class="fan-spotlight-rank" data-fan-rank>#1</span>
+                    <h3 class="fan-spotlight-title">
+                        <a href="movie-37.html" data-fan-title>Breaking Bad</a>
+                    </h3>
+                </div>
+                <div class="fan-spotlight-sub">
+                    <span class="fan-spotlight-rating"><i class="fa-solid fa-star" aria-hidden="true"></i> <span data-fan-rating>4.9</span></span>
+                    <span class="fan-spotlight-dot" aria-hidden="true">•</span>
+                    <span data-fan-genre>Crime</span>
+                    <span class="fan-spotlight-dot" aria-hidden="true">•</span>
+                    <span><i class="fa-regular fa-comment-dots" aria-hidden="true"></i> <span data-fan-reviews>7</span> reviews</span>
+                </div>
+            </div>
+
+            <div class="arc-carousel-dots" data-arc-dots aria-label="Top 10 TV Shows items"></div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 2: BROWSE BY GENRE -->
+<section class="section discover-genres-section" id="browse-genres">
+    <div class="container">
+        <div class="section-head-cinema">
+            <div class="head-cinema-left">
+                <span class="section-tag-cinema purple"><i class="fa-solid fa-layer-group"></i> Cinematic Universes</span>
+                <h2 class="section-title-cinema">Browse by Genre</h2>
+                <p class="section-desc-cinema">Discover curated collections categorized by mood, theme, and storytelling atmosphere.</p>
+            </div>
+            <div class="head-cinema-right">
+                <a href="movies.html" class="btn btn-ghost btn-sm">Explore All Movies &rarr;</a>
+            </div>
+        </div>
+
+        <div class="cinema-genres-grid">
+                                            <a href="movies.html?genre=Action" class="cinema-genre-card genre-action" style="--genre-color: #ef4444; --genre-gradient: linear-gradient(135deg, rgba(239, 68, 68, 0.35) 0%, rgba(185, 28, 28, 0.08) 100%); --genre-border: rgba(239, 68, 68, 0.45);" aria-label="Explore Action movies (8 titles)">
+                                            <div class="genre-backdrop" style="background-image: url('uploads/movie_6ae94cbc089b3.jpg');" aria-hidden="true"></div>
+                                        <div class="genre-tint" aria-hidden="true"></div>
+
+                    <div class="genre-card-body">
+                        <div class="genre-card-top-row">
+                            <span class="genre-icon-container">
+                                <i class="fa-solid fa-fire-flame-curved" aria-hidden="true"></i>
+                            </span>
+                            <span class="genre-count-tag">
+                                8 Movies                            </span>
+                        </div>
+
+                        <div class="genre-card-bottom-row">
+                            <h3 class="genre-name">Action</h3>
+                            <p class="genre-tagline">Adrenaline-fueled blockbusters, martial arts &amp; epic showdowns</p>
+                            <div class="genre-link-action">
+                                <span class="genre-link-label">Browse collection</span>
+                                <span class="genre-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                                            <a href="movies.html?genre=Adventure" class="cinema-genre-card genre-adventure" style="--genre-color: #10b981; --genre-gradient: linear-gradient(135deg, rgba(16, 185, 129, 0.35) 0%, rgba(4, 120, 87, 0.08) 100%); --genre-border: rgba(16, 185, 129, 0.45);" aria-label="Explore Adventure movies (4 titles)">
+                                            <div class="genre-backdrop" style="background-image: url('uploads/movie_6ae9620557343.jpg');" aria-hidden="true"></div>
+                                        <div class="genre-tint" aria-hidden="true"></div>
+
+                    <div class="genre-card-body">
+                        <div class="genre-card-top-row">
+                            <span class="genre-icon-container">
+                                <i class="fa-solid fa-compass" aria-hidden="true"></i>
+                            </span>
+                            <span class="genre-count-tag">
+                                4 Movies                            </span>
+                        </div>
+
+                        <div class="genre-card-bottom-row">
+                            <h3 class="genre-name">Adventure</h3>
+                            <p class="genre-tagline">Daring expeditions, wilderness journeys &amp; legendary quests</p>
+                            <div class="genre-link-action">
+                                <span class="genre-link-label">Browse collection</span>
+                                <span class="genre-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                                            <a href="movies.html?genre=Animation" class="cinema-genre-card genre-animation" style="--genre-color: #ec4899; --genre-gradient: linear-gradient(135deg, rgba(236, 72, 153, 0.35) 0%, rgba(157, 23, 77, 0.08) 100%); --genre-border: rgba(236, 72, 153, 0.45);" aria-label="Explore Animation movies (4 titles)">
+                                            <div class="genre-backdrop" style="background-image: url('uploads/movie_6ae9607eb8bc8.jpg');" aria-hidden="true"></div>
+                                        <div class="genre-tint" aria-hidden="true"></div>
+
+                    <div class="genre-card-body">
+                        <div class="genre-card-top-row">
+                            <span class="genre-icon-container">
+                                <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                            </span>
+                            <span class="genre-count-tag">
+                                4 Movies                            </span>
+                        </div>
+
+                        <div class="genre-card-bottom-row">
+                            <h3 class="genre-name">Animation</h3>
+                            <p class="genre-tagline">Spellbinding visual art, enchanting worlds &amp; imaginative stories</p>
+                            <div class="genre-link-action">
+                                <span class="genre-link-label">Browse collection</span>
+                                <span class="genre-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                                            <a href="movies.html?genre=Comedy" class="cinema-genre-card genre-comedy" style="--genre-color: #f59e0b; --genre-gradient: linear-gradient(135deg, rgba(245, 158, 11, 0.35) 0%, rgba(180, 83, 9, 0.08) 100%); --genre-border: rgba(245, 158, 11, 0.45);" aria-label="Explore Comedy movies (2 titles)">
+                                            <div class="genre-backdrop" style="background-image: url('uploads/kr_zombie_daughter.jpg');" aria-hidden="true"></div>
+                                        <div class="genre-tint" aria-hidden="true"></div>
+
+                    <div class="genre-card-body">
+                        <div class="genre-card-top-row">
+                            <span class="genre-icon-container">
+                                <i class="fa-solid fa-face-laugh-beam" aria-hidden="true"></i>
+                            </span>
+                            <span class="genre-count-tag">
+                                2 Movies                            </span>
+                        </div>
+
+                        <div class="genre-card-bottom-row">
+                            <h3 class="genre-name">Comedy</h3>
+                            <p class="genre-tagline">Hilarious comedy, witty humor &amp; feel-good entertaining stories</p>
+                            <div class="genre-link-action">
+                                <span class="genre-link-label">Browse collection</span>
+                                <span class="genre-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                                            <a href="movies.html?genre=Crime" class="cinema-genre-card genre-crime" style="--genre-color: #94a3b8; --genre-gradient: linear-gradient(135deg, rgba(148, 163, 184, 0.35) 0%, rgba(51, 65, 85, 0.1) 100%); --genre-border: rgba(148, 163, 184, 0.45);" aria-label="Explore Crime movies (5 titles)">
+                                            <div class="genre-backdrop" style="background-image: url('uploads/pulp_fiction.jpg');" aria-hidden="true"></div>
+                                        <div class="genre-tint" aria-hidden="true"></div>
+
+                    <div class="genre-card-body">
+                        <div class="genre-card-top-row">
+                            <span class="genre-icon-container">
+                                <i class="fa-solid fa-handcuffs" aria-hidden="true"></i>
+                            </span>
+                            <span class="genre-count-tag">
+                                5 Movies                            </span>
+                        </div>
+
+                        <div class="genre-card-bottom-row">
+                            <h3 class="genre-name">Crime</h3>
+                            <p class="genre-tagline">Underworld syndicates, suspenseful noir mysteries &amp; master heists</p>
+                            <div class="genre-link-action">
+                                <span class="genre-link-label">Browse collection</span>
+                                <span class="genre-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                                            <a href="movies.html?genre=Drama" class="cinema-genre-card genre-drama" style="--genre-color: #8b5cf6; --genre-gradient: linear-gradient(135deg, rgba(139, 92, 246, 0.35) 0%, rgba(109, 40, 217, 0.08) 100%); --genre-border: rgba(139, 92, 246, 0.45);" aria-label="Explore Drama movies (7 titles)">
+                                            <div class="genre-backdrop" style="background-image: url('uploads/movie_6ae94aa792cca.jpg');" aria-hidden="true"></div>
+                                        <div class="genre-tint" aria-hidden="true"></div>
+
+                    <div class="genre-card-body">
+                        <div class="genre-card-top-row">
+                            <span class="genre-icon-container">
+                                <i class="fa-solid fa-masks-theater" aria-hidden="true"></i>
+                            </span>
+                            <span class="genre-count-tag">
+                                7 Movies                            </span>
+                        </div>
+
+                        <div class="genre-card-bottom-row">
+                            <h3 class="genre-name">Drama</h3>
+                            <p class="genre-tagline">Profound emotional journeys, character depth &amp; cinematic masterpieces</p>
+                            <div class="genre-link-action">
+                                <span class="genre-link-label">Browse collection</span>
+                                <span class="genre-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                                            <a href="movies.html?genre=Horror" class="cinema-genre-card genre-horror" style="--genre-color: #f43f5e; --genre-gradient: linear-gradient(135deg, rgba(244, 63, 94, 0.35) 0%, rgba(159, 18, 57, 0.08) 100%); --genre-border: rgba(244, 63, 94, 0.45);" aria-label="Explore Horror movies (5 titles)">
+                                            <div class="genre-backdrop" style="background-image: url('uploads/train_to_busan.jpg');" aria-hidden="true"></div>
+                                        <div class="genre-tint" aria-hidden="true"></div>
+
+                    <div class="genre-card-body">
+                        <div class="genre-card-top-row">
+                            <span class="genre-icon-container">
+                                <i class="fa-solid fa-ghost" aria-hidden="true"></i>
+                            </span>
+                            <span class="genre-count-tag">
+                                5 Movies                            </span>
+                        </div>
+
+                        <div class="genre-card-bottom-row">
+                            <h3 class="genre-name">Horror</h3>
+                            <p class="genre-tagline">Supernatural dread, psychological terror &amp; spine-chilling suspense</p>
+                            <div class="genre-link-action">
+                                <span class="genre-link-label">Browse collection</span>
+                                <span class="genre-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                                            <a href="movies.html?genre=Romance" class="cinema-genre-card genre-romance" style="--genre-color: #fb7185; --genre-gradient: linear-gradient(135deg, rgba(251, 113, 133, 0.35) 0%, rgba(190, 18, 60, 0.08) 100%); --genre-border: rgba(251, 113, 133, 0.45);" aria-label="Explore Romance movies (4 titles)">
+                                            <div class="genre-backdrop" style="background-image: url('uploads/movie_6ae961d012b80.jpg');" aria-hidden="true"></div>
+                                        <div class="genre-tint" aria-hidden="true"></div>
+
+                    <div class="genre-card-body">
+                        <div class="genre-card-top-row">
+                            <span class="genre-icon-container">
+                                <i class="fa-solid fa-heart" aria-hidden="true"></i>
+                            </span>
+                            <span class="genre-count-tag">
+                                4 Movies                            </span>
+                        </div>
+
+                        <div class="genre-card-bottom-row">
+                            <h3 class="genre-name">Romance</h3>
+                            <p class="genre-tagline">Passionate loves, timeless romance &amp; heartwarming connections</p>
+                            <div class="genre-link-action">
+                                <span class="genre-link-label">Browse collection</span>
+                                <span class="genre-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                                            <a href="movies.html?genre=Sci-Fi" class="cinema-genre-card genre-scifi" style="--genre-color: #06b6d4; --genre-gradient: linear-gradient(135deg, rgba(6, 182, 212, 0.35) 0%, rgba(14, 116, 144, 0.08) 100%); --genre-border: rgba(6, 182, 212, 0.45);" aria-label="Explore Sci-Fi movies (7 titles)">
+                                            <div class="genre-backdrop" style="background-image: url('uploads/movie_6ae94cfa760b6.jpg');" aria-hidden="true"></div>
+                                        <div class="genre-tint" aria-hidden="true"></div>
+
+                    <div class="genre-card-body">
+                        <div class="genre-card-top-row">
+                            <span class="genre-icon-container">
+                                <i class="fa-solid fa-rocket" aria-hidden="true"></i>
+                            </span>
+                            <span class="genre-count-tag">
+                                7 Movies                            </span>
+                        </div>
+
+                        <div class="genre-card-bottom-row">
+                            <h3 class="genre-name">Sci-Fi</h3>
+                            <p class="genre-tagline">Distant cosmos, cyberpunk futures &amp; mind-bending realities</p>
+                            <div class="genre-link-action">
+                                <span class="genre-link-label">Browse collection</span>
+                                <span class="genre-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                                            <a href="movies.html?genre=Thriller" class="cinema-genre-card genre-thriller" style="--genre-color: #3b82f6; --genre-gradient: linear-gradient(135deg, rgba(59, 130, 246, 0.35) 0%, rgba(29, 78, 216, 0.08) 100%); --genre-border: rgba(59, 130, 246, 0.45);" aria-label="Explore Thriller movies (5 titles)">
+                                            <div class="genre-backdrop" style="background-image: url('uploads/movie_6ae963ef95e96.jpg');" aria-hidden="true"></div>
+                                        <div class="genre-tint" aria-hidden="true"></div>
+
+                    <div class="genre-card-body">
+                        <div class="genre-card-top-row">
+                            <span class="genre-icon-container">
+                                <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+                            </span>
+                            <span class="genre-count-tag">
+                                5 Movies                            </span>
+                        </div>
+
+                        <div class="genre-card-bottom-row">
+                            <h3 class="genre-name">Thriller</h3>
+                            <p class="genre-tagline">Edge-of-your-seat suspense, tension &amp; unforgettable plot twists</p>
+                            <div class="genre-link-action">
+                                <span class="genre-link-label">Browse collection</span>
+                                <span class="genre-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                    </div>
+    </div>
+</section>
+
+<!-- SECTION 3: NEW RELEASES -->
+<section class="section discover-row-section" id="new-releases">
+    <div class="container">
+        <div class="section-head-cinema">
+            <div class="head-cinema-left">
+                <span class="section-tag-cinema cyan"><i class="fa-solid fa-sparkles"></i> Premiere Cinema</span>
+                <h2 class="section-title-cinema">New Releases</h2>
+                <p class="section-desc-cinema">The freshest arrivals, recent theatrical releases, and newly rated editions.</p>
+            </div>
+            <div class="head-cinema-right">
+                <a href="movies.html?sort=recent" class="btn btn-ghost btn-sm">View All New Releases &rarr;</a>
+            </div>
+        </div>
+        <div class="game-grid">
+                            <article class="game-card">
+    <a href="movie-21.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_hope.png" alt="Hope" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-15-">15+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.6                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Hope">Hope</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2026</span>
+                                                    <span class="genre-tag">Sci-Fi</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                            <article class="game-card">
+    <a href="movie-22.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_colony.png" alt="Colony" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-15-">15+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.4                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Colony">Colony</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2026</span>
+                                                    <span class="genre-tag">Horror</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                            <article class="game-card">
+    <a href="movie-23.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_salmokji.jpg" alt="Salmokji: Whispering Water" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-15-">15+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Salmokji: Whispering Water">Salmokji: Whispering Water</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2026</span>
+                                                    <span class="genre-tag">Horror</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                            <article class="game-card">
+    <a href="movie-20.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_pavane.png" alt="Pavane" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-12-">12+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.3                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Pavane">Pavane</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2026</span>
+                                                    <span class="genre-tag">Romance</span>
+                                <span class="game-card-reviews" title="4 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 4                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                            <article class="game-card">
+    <a href="movie-18.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_humint.png" alt="HUMINT" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-15-">15+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.5                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="HUMINT">HUMINT</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2026</span>
+                                                    <span class="genre-tag">Action</span>
+                                <span class="game-card-reviews" title="6 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 6                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                            <article class="game-card">
+    <a href="movie-17.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_kings_warden.png" alt="The King&#039;s Warden" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-12-">12+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.8                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="The King&#039;s Warden">The King&#039;s Warden</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2026</span>
+                                                    <span class="genre-tag">Drama</span>
+                                <span class="game-card-reviews" title="6 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 6                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                    </div>
+    </div>
+</section>
+
+<!-- SECTION 4: MOST REVIEWED -->
+<section class="section discover-row-section" id="most-reviewed">
+    <div class="container">
+        <div class="section-head-cinema">
+            <div class="head-cinema-left">
+                <span class="section-tag-cinema amber"><i class="fa-solid fa-comments"></i> Audience Consensus</span>
+                <h2 class="section-title-cinema">Most Reviewed Titles</h2>
+                <p class="section-desc-cinema">The most discussed, passionate, and widely rated movies by community critics.</p>
+            </div>
+            <div class="head-cinema-right">
+                <a href="movies.html?sort=mostReviewed" class="btn btn-ghost btn-sm">View All Top Reviewed &rarr;</a>
+            </div>
+        </div>
+        <div class="game-grid">
+                            <article class="game-card">
+    <a href="movie-54.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/demon_slayer_infinity_castle.jpg" alt="Demon Slayer: Infinity Castle" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-pg-13">PG-13</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Demon Slayer: Infinity Castle">Demon Slayer: Infinity Castle</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2024</span>
+                                                    <span class="genre-tag">Action</span>
+                                <span class="game-card-reviews" title="40 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 40                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                            <article class="game-card">
+    <a href="movie-5.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/movie_6ae94ccb6fe7d.jpg" alt="Parasite" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-r">R</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Parasite">Parasite</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2019</span>
+                                                    <span class="genre-tag">Drama</span>
+                                <span class="game-card-reviews" title="40 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 40                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                            <article class="game-card">
+    <a href="movie-15.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/train_to_busan.jpg" alt="Train to Busan" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-tv-ma">TV-MA</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Train to Busan">Train to Busan</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2016</span>
+                                                    <span class="genre-tag">Horror</span>
+                                <span class="game-card-reviews" title="40 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 40                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                            <article class="game-card">
+    <a href="movie-3.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/movie_6ae9641ad71fa.jpg" alt="Interstellar" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-pg-13">PG-13</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Interstellar">Interstellar</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2014</span>
+                                                    <span class="genre-tag">Sci-Fi</span>
+                                <span class="game-card-reviews" title="40 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 40                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                            <article class="game-card">
+    <a href="movie-1.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/movie_6ae94cfa760b6.jpg" alt="Inception" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-pg-13">PG-13</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Inception">Inception</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2010</span>
+                                                    <span class="genre-tag">Sci-Fi</span>
+                                <span class="game-card-reviews" title="40 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 40                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                            <article class="game-card">
+    <a href="movie-2.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/movie_6ae94cbc089b3.jpg" alt="The Dark Knight" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-pg-13">PG-13</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="The Dark Knight">The Dark Knight</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2008</span>
+                                                    <span class="genre-tag">Action</span>
+                                <span class="game-card-reviews" title="40 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 40                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                    </div>
+    </div>
+</section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">
+                    <span class="logo-icon" aria-hidden="true"><i class="fas fa-film"></i></span>
+                    <span class="logo-text">Movie<em>Review</em></span>
+                </a>
+                <p class="footer-desc">Discover movies, explore ratings, and read reviews from movie lovers around the world.</p>
+            </div>
+            <div class="footer-col">
+                <h2 class="footer-col-title">Explore</h2>
+                <a href="index.html">Home</a>
+                <a href="discover.html">Discover</a>
+                <a href="movies.html">Movies</a>
+                <a href="discover.html#browse-genres">Genres</a>
+            </div>
+            <div class="footer-col">
+                <h2 class="footer-col-title">Community</h2>
+                <a href="contact.html">Contact</a>
+                <a href="contact.html">Support</a>
+                <a href="contact.html">Feedback</a>
+            </div>
+            <div class="footer-col">
+                <h2 class="footer-col-title">Popular</h2>
+                <a href="movies.html?sort=rating">Top Rated</a>
+                <a href="movies.html?sort=mostReviewed">Most Reviewed</a>
+                <a href="movies.html?sort=recent">New Releases</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container footer-bottom-row">
+                <p>&copy; <span id="footerYear">2026</span> MovieReview. All rights reserved.</p>
+                <button type="button" class="footer-cookie-link" id="openCookieSettingsBtn">
+                    <i class="fas fa-cookie-bite" aria-hidden="true"></i> Cookie Settings
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    
+    <!-- Cookie Consent Banner -->
+    <div class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie consent"            data-cookie-has-consent="0"
+           data-cookie-pref="0"
+           data-cookie-analytics="0">
+        <div class="cookie-banner-inner">
+            <div class="cookie-banner-text">
+                <h2><i class="fas fa-cookie-bite" aria-hidden="true"></i> We use cookies</h2>
+                <p>MovieReview uses essential cookies for login security and optional cookies to remember your display preferences and recently viewed movies.</p>
+            </div>
+            <div class="cookie-banner-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="cookieCustomizeBtn">Customize</button>
+                <button type="button" class="btn btn-dark btn-sm" id="cookieRejectBtn">Reject Non-Essential</button>
+                <button type="button" class="btn btn-primary btn-sm" id="cookieAcceptBtn">Accept All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cookie Preferences Modal -->
+    <div class="cookie-modal-backdrop" id="cookieModal" role="dialog" aria-modal="true" aria-labelledby="cookieModalTitle" hidden>
+        <div class="cookie-modal">
+            <div class="cookie-modal-head">
+                <h2 id="cookieModalTitle"><i class="fas fa-shield-halved" aria-hidden="true"></i> Cookie Preferences</h2>
+                <button type="button" class="cookie-modal-close" id="cookieModalClose" aria-label="Close cookie preferences">&times;</button>
+            </div>
+            <p class="cookie-modal-intro">Manage which cookies MovieReview may store on your browser. Your choice is saved for 180 days and recorded in our consent log.</p>
+
+            <div class="cookie-category">
+                <div class="cookie-category-info">
+                    <strong>Essential Cookies <span class="cookie-badge-req">Always Active</span></strong>
+                    <p>Required for sign-in sessions (<code>PHPSESSID</code>), security tokens, and saving your cookie choice.</p>
+                </div>
+                <label class="cookie-switch is-locked" aria-label="Essential cookies always active">
+                    <input type="checkbox" checked disabled>
+                    <span class="cookie-slider"></span>
+                </label>
+            </div>
+
+            <div class="cookie-category">
+                <div class="cookie-category-info">
+                    <strong>Preference Cookies</strong>
+                    <p>Remembers your preferred catalog layout (<code>Grid</code> / <code>List</code>) and sort order on the Movies page.</p>
+                </div>
+                <label class="cookie-switch" for="cookiePrefToggle">
+                    <input type="checkbox" id="cookiePrefToggle" >
+                    <span class="cookie-slider"></span>
+                </label>
+            </div>
+
+            <div class="cookie-category">
+                <div class="cookie-category-info">
+                    <strong>Analytics &amp; History Cookies</strong>
+                    <p>Remembers up to 5 recently viewed movies on your browser so you can pick up where you left off.</p>
+                </div>
+                <label class="cookie-switch" for="cookieAnalyticsToggle">
+                    <input type="checkbox" id="cookieAnalyticsToggle" >
+                    <span class="cookie-slider"></span>
+                </label>
+            </div>
+
+            <div class="cookie-modal-actions">
+                <button type="button" class="btn btn-dark btn-sm" id="cookieModalRejectBtn">Reject Non-Essential</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="cookieModalSaveBtn">Save Preferences</button>
+                <button type="button" class="btn btn-primary btn-sm" id="cookieModalAcceptBtn">Accept All</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/main.js?v=1797258501"></script>
+
+<script src="assets/js/static-demo.js"></script>
+</body>
+</html>

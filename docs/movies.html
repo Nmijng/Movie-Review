@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MovieReview — Discover films and TV shows, explore community star ratings, read moderated reviews, and track your watchlist.">
+    <title>MovieReview | Movie Reviews &amp; Ratings</title>
+    <script>
+        (function(){try{var t=localStorage.getItem('mr_theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+    </script>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .nav-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #e11d48;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 0 6px;
+            border-radius: 999px;
+            margin-left: 6px;
+            min-width: 18px;
+            height: 18px;
+            line-height: 18px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body class="has-solid-header">
+    <header class="site-header" id="siteHeader">
+        <nav class="container nav">
+            <div class="nav-left">
+                <a href="index.html" class="logo" aria-label="MovieReview home">
+                    <img src="uploads/logo2.png" alt="MovieReview Logo" class="logo-img">
+                    <span class="logo-text">Movie<em>Review</em></span>
+                </a>
+            </div>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html" class="" data-nav="home" aria-current="false">Home</a></li>
+                <li><a href="discover.html" class="" data-nav="discover" aria-current="false">Discover</a></li>
+                <li><a href="movies.html" class="active" data-nav="movies" aria-current="page">Movies</a></li>
+                <li class="nav-genres-item">
+                    <button type="button" class="nav-genres-btn" id="navGenresBtn" aria-haspopup="true" aria-expanded="false" aria-controls="navGenresMenu">Genres <i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+                    <ul class="nav-genres-menu" id="navGenresMenu">
+                        <li><a href="movies.html" class="active">All Genres</a></li>
+                                                    <li><a href="movies.html?genre=Action">Action</a></li>
+                                                    <li><a href="movies.html?genre=Adventure">Adventure</a></li>
+                                                    <li><a href="movies.html?genre=Animation">Animation</a></li>
+                                                    <li><a href="movies.html?genre=Comedy">Comedy</a></li>
+                                                    <li><a href="movies.html?genre=Crime">Crime</a></li>
+                                                    <li><a href="movies.html?genre=Drama">Drama</a></li>
+                                                    <li><a href="movies.html?genre=Horror">Horror</a></li>
+                                                    <li><a href="movies.html?genre=Romance">Romance</a></li>
+                                                    <li><a href="movies.html?genre=Sci-Fi">Sci-Fi</a></li>
+                                                    <li><a href="movies.html?genre=Thriller">Thriller</a></li>
+                                            </ul>
+                </li>
+                <li><a href="actors.html" class="" data-nav="actors" aria-current="false">Actors</a></li>
+                            </ul>
+            <div class="nav-right">
+                <form class="nav-search" action="index.html" method="get" role="search">
+                    <input type="hidden" name="action" value="games">
+                                                                <input type="hidden" name="view" value="grid">
+                                        <input type="search" name="search" list="movieSuggestions" placeholder="Search movies..." aria-label="Search movies" autocomplete="off" value="">
+                    <datalist id="movieSuggestions">
+                        <option value="The Dark Knight">
+                        <option value="Inception">
+                        <option value="Interstellar">
+                        <option value="The Godfather">
+                        <option value="Parasite">
+                        <option value="Pulp Fiction">
+                        <option value="The Matrix">
+                        <option value="Forrest Gump">
+                        <option value="The Silence of the Lambs">
+                        <option value="Titanic">
+                        <option value="Jurassic Park">
+                        <option value="The Lion King">
+                        <option value="Train to Busan">
+                        <option value="Demon Slayer: Infinity Castle">
+                        <option value="Death Note">
+                        <option value="The King's Warden">
+                        <option value="HUMINT">
+                        <option value="Project Y">
+                        <option value="Pavane">
+                        <option value="Hope">
+                        <option value="Colony">
+                        <option value="Salmokji: Whispering Water">
+                        <option value="No Other Choice">
+                        <option value="Yadang: The Snitch">
+                        <option value="My Daughter Is a Zombie">
+                        <option value="Dark Nuns">
+                        <option value="Hitman 2">
+                        <option value="Omniscient Reader: The Prophecy">
+                        <option value="Holy Night: Demon Hunters">
+                        <option value="Wall to Wall">
+                        <option value="The Great Flood">
+                        <option value="Lost in Starlight">
+                        <option value="Mantis">
+                        <option value="Secret: Untold Melody">
+                        <option value="The Match">
+                    </datalist>
+                    <button type="submit" class="nav-search-btn" aria-label="Search">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </button>
+                </form>
+                <button type="button" class="nav-theme-btn" id="themeToggleBtn" aria-label="Switch to light mode" aria-pressed="false" title="Toggle light / dark mode">
+                    <i class="fa-solid fa-sun" aria-hidden="true"></i>
+                </button>
+                                                    <a href="login.html" class="btn btn-ghost btn-sm">Login</a>
+                    <a href="register.html" class="btn btn-primary btn-sm">Register</a>
+                            </div>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </nav>
+    </header>
+
+    <main class="site-main">
+
+
+<!-- GENRE HERO HEADER BANNER (Streaming Category Header) -->
+<section class="genre-hero-banner">
+    <div class="container genre-hero-container">
+        <div class="genre-hero-header">
+            <h1 class="genre-hero-title">
+                <span class="genre-hero-accent">Explore</span>
+                <span class="genre-hero-main">Movies</span>
+            </h1>
+        </div>
+    </div>
+</section>
+
+<!-- Filter & Search Toolbar -->
+<section class="toolbar movies-toolbar-wrap">
+    <form class="toolbar-form movies-toolbar-form" id="moviesFilterForm" action="index.html" method="get">
+        <div class="toolbar-row movies-toolbar-row">
+            <input type="hidden" name="action" value="games">
+            <input type="hidden" name="view" value="grid">
+            <input type="hidden" name="search" value="">
+
+            <div class="movies-select-group">
+                <label class="movies-select-wrap">
+                    <i class="fa-solid fa-masks-theater" aria-hidden="true"></i>
+                    <select name="genre" class="select" aria-label="Filter by genre">
+                        <option value="">All Genres</option>
+                                                    <option value="Sci-Fi" >Sci-Fi</option>
+                                                    <option value="Action" >Action</option>
+                                                    <option value="Drama" >Drama</option>
+                                                    <option value="Crime" >Crime</option>
+                                                    <option value="Thriller" >Thriller</option>
+                                                    <option value="Romance" >Romance</option>
+                                                    <option value="Adventure" >Adventure</option>
+                                                    <option value="Animation" >Animation</option>
+                                                    <option value="Horror" >Horror</option>
+                                                    <option value="Comedy" >Comedy</option>
+                                            </select>
+                </label>
+
+                <label class="movies-select-wrap">
+                    <i class="fa-solid fa-certificate" aria-hidden="true"></i>
+                    <select name="platform" class="select" aria-label="Filter by age rating">
+                        <option value="">All Age Ratings</option>
+                                                    <option value="PG-13" >Rated PG-13</option>
+                                                    <option value="R" >Rated R</option>
+                                                    <option value="G" >Rated G</option>
+                                                    <option value="TV-MA" >Rated TV-MA</option>
+                                                    <option value="12+" >Rated 12+</option>
+                                                    <option value="15+" >Rated 15+</option>
+                                                    <option value="18+" >Rated 18+</option>
+                                                    <option value="TV-14" >Rated TV-14</option>
+                                            </select>
+                </label>
+
+                <label class="movies-select-wrap">
+                    <i class="fa-solid fa-tv" aria-hidden="true"></i>
+                    <select name="type" class="select" aria-label="Filter by format">
+                        <option value="">Movies &amp; TV</option>
+                                                    <option value="movie" >Movies</option>
+                                                    <option value="tv" >TV Shows</option>
+                                            </select>
+                </label>
+
+                <label class="movies-select-wrap">
+                    <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+                    <select name="year" class="select" aria-label="Filter by release era">
+                        <option value="">All Years</option>
+                                                    <option value="2026" >2026 Premieres</option>
+                                                    <option value="2025" >2025 Releases</option>
+                                                    <option value="classics" >2024 &amp; Earlier</option>
+                                            </select>
+                </label>
+
+                <label class="movies-select-wrap">
+                    <i class="fa-solid fa-arrow-down-wide-short" aria-hidden="true"></i>
+                    <select name="sort" class="select" aria-label="Sort movies">
+                        <option value="rating" selected>Highest Rated</option>
+                        <option value="mostReviewed" >Most Reviewed</option>
+                        <option value="recent" >Recently Added</option>
+                        <option value="alpha" >Alphabetical</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="movies-toolbar-actions">
+                <button type="submit" class="btn btn-primary filter-submit">
+                    <i class="fa-solid fa-sliders" style="margin-right: 6px;"></i> Apply Filters
+                </button>
+                            </div>
+        </div>
+    </form>
+
+    <!-- Results Status Bar -->
+    <div class="movies-results-meta">
+        <div class="movies-results-count">
+            <span>Showing <strong>49</strong> of <strong>49</strong> movies</span>
+            <span class="movies-meta-sep">•</span>
+            <span>Sorted by <strong>Highest Rated</strong></span>
+        </div>
+        <div class="movies-results-right" style="display: flex; align-items: center; gap: 12px; margin-left: auto;">
+                        <div class="view-toggle movies-view-toggle" role="group" aria-label="View mode">
+                <a href="movies.html?view=grid" class="view-btn active" aria-label="Grid view" title="Grid View">
+                    <i class="fa-solid fa-grip"></i>
+                </a>
+                <a href="movies.html?view=list" class="view-btn " aria-label="List view" title="List View">
+                    <i class="fa-solid fa-list"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Movies Catalogue Listing -->
+<section class="section movies-catalogue-section">
+    <div class="container">
+                    <div class="game-grid movies-catalogue-grid">
+                                    <article class="game-card">
+    <a href="movie-37.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/tv_breaking_bad.jpg" alt="Breaking Bad" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-tv-ma">TV-MA</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.9                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Breaking Bad">Breaking Bad</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2008</span>
+                                                    <span class="genre-tag">Crime</span>
+                                <span class="game-card-reviews" title="7 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 7                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-17.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_kings_warden.png" alt="The King&#039;s Warden" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-12-">12+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.8                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="The King&#039;s Warden">The King&#039;s Warden</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2026</span>
+                                                    <span class="genre-tag">Drama</span>
+                                <span class="game-card-reviews" title="6 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 6                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-38.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/tv_attack_on_titan.jpg" alt="Attack on Titan" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-tv-ma">TV-MA</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.8                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Attack on Titan">Attack on Titan</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2013</span>
+                                                    <span class="genre-tag">Action</span>
+                                <span class="game-card-reviews" title="6 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 6                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-39.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/tv_better_call_saul.jpg" alt="Better Call Saul" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-tv-ma">TV-MA</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.8                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Better Call Saul">Better Call Saul</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2015</span>
+                                                    <span class="genre-tag">Crime</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-40.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/tv_arcane.jpg" alt="Arcane" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-tv-14">TV-14</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.8                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Arcane">Arcane</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2021</span>
+                                                    <span class="genre-tag">Animation</span>
+                                <span class="game-card-reviews" title="4 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 4                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-24.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_no_other_choice.jpg" alt="No Other Choice" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-15-">15+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.7                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="No Other Choice">No Other Choice</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2025</span>
+                                                    <span class="genre-tag">Thriller</span>
+                                <span class="game-card-reviews" title="6 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 6                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-41.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/tv_squid_game.jpg" alt="Squid Game" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-tv-ma">TV-MA</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.6                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Squid Game">Squid Game</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2021</span>
+                                                    <span class="genre-tag">Thriller</span>
+                                <span class="game-card-reviews" title="7 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 7                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-21.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_hope.png" alt="Hope" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-15-">15+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.6                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Hope">Hope</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2026</span>
+                                                    <span class="genre-tag">Sci-Fi</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-36.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_the_match.jpg" alt="The Match" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-12-">12+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.6                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="The Match">The Match</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2025</span>
+                                                    <span class="genre-tag">Drama</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-43.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/tv_moving.jpg" alt="Moving" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-tv-ma">TV-MA</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.6                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Moving">Moving</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2023</span>
+                                                    <span class="genre-tag">Action</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-42.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/tv_weak_hero.jpg" alt="Weak Hero: Class 1" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-tv-ma">TV-MA</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.6                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Weak Hero: Class 1">Weak Hero: Class 1</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2022</span>
+                                                    <span class="genre-tag">Action</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-18.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_humint.png" alt="HUMINT" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-15-">15+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.5                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="HUMINT">HUMINT</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2026</span>
+                                                    <span class="genre-tag">Action</span>
+                                <span class="game-card-reviews" title="6 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 6                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-33.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_lost_in_starlight.jpg" alt="Lost in Starlight" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-12-">12+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.5                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Lost in Starlight">Lost in Starlight</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2025</span>
+                                                    <span class="genre-tag">Animation</span>
+                                <span class="game-card-reviews" title="6 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 6                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-26.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_zombie_daughter.jpg" alt="My Daughter Is a Zombie" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-12-">12+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.5                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="My Daughter Is a Zombie">My Daughter Is a Zombie</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2025</span>
+                                                    <span class="genre-tag">Comedy</span>
+                                <span class="game-card-reviews" title="4 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 4                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-44.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/tv_the_glory.jpg" alt="The Glory" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-tv-ma">TV-MA</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.5                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="The Glory">The Glory</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2022</span>
+                                                    <span class="genre-tag">Drama</span>
+                                <span class="game-card-reviews" title="4 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 4                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-45.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/tv_dark.jpg" alt="Dark" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-tv-ma">TV-MA</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.5                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Dark">Dark</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2017</span>
+                                                    <span class="genre-tag">Sci-Fi</span>
+                                <span class="game-card-reviews" title="4 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 4                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-22.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_colony.png" alt="Colony" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-15-">15+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.4                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Colony">Colony</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2026</span>
+                                                    <span class="genre-tag">Horror</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-19.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_project_y.jpg" alt="Project Y" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-15-">15+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.4                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Project Y">Project Y</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2026</span>
+                                                    <span class="genre-tag">Crime</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-29.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_omniscient_reader.jpg" alt="Omniscient Reader: The Prophecy" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-15-">15+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.4                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Omniscient Reader: The Prophecy">Omniscient Reader: The Prophecy</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2025</span>
+                                                    <span class="genre-tag">Adventure</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-47.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/tv_the_last_of_us.jpg" alt="The Last of Us" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-tv-ma">TV-MA</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.4                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="The Last of Us">The Last of Us</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2023</span>
+                                                    <span class="genre-tag">Drama</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-46.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/tv_stranger_things.jpg" alt="Stranger Things" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-tv-14">TV-14</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.4                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Stranger Things">Stranger Things</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2016</span>
+                                                    <span class="genre-tag">Sci-Fi</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-25.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_yadang.jpg" alt="Yadang: The Snitch" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-18-">18+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.3                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Yadang: The Snitch">Yadang: The Snitch</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2025</span>
+                                                    <span class="genre-tag">Crime</span>
+                                <span class="game-card-reviews" title="6 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 6                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-20.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_pavane.png" alt="Pavane" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-12-">12+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.3                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Pavane">Pavane</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2026</span>
+                                                    <span class="genre-tag">Romance</span>
+                                <span class="game-card-reviews" title="4 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 4                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-35.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_secret_untold_melody.png" alt="Secret: Untold Melody" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-12-">12+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.3                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Secret: Untold Melody">Secret: Untold Melody</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2025</span>
+                                                    <span class="genre-tag">Romance</span>
+                                <span class="game-card-reviews" title="4 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 4                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-54.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/demon_slayer_infinity_castle.jpg" alt="Demon Slayer: Infinity Castle" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-pg-13">PG-13</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Demon Slayer: Infinity Castle">Demon Slayer: Infinity Castle</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2024</span>
+                                                    <span class="genre-tag">Action</span>
+                                <span class="game-card-reviews" title="40 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 40                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-5.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/movie_6ae94ccb6fe7d.jpg" alt="Parasite" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-r">R</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Parasite">Parasite</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2019</span>
+                                                    <span class="genre-tag">Drama</span>
+                                <span class="game-card-reviews" title="40 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 40                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-15.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/train_to_busan.jpg" alt="Train to Busan" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-tv-ma">TV-MA</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Train to Busan">Train to Busan</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2016</span>
+                                                    <span class="genre-tag">Horror</span>
+                                <span class="game-card-reviews" title="40 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 40                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-3.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/movie_6ae9641ad71fa.jpg" alt="Interstellar" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-pg-13">PG-13</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Interstellar">Interstellar</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2014</span>
+                                                    <span class="genre-tag">Sci-Fi</span>
+                                <span class="game-card-reviews" title="40 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 40                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-1.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/movie_6ae94cfa760b6.jpg" alt="Inception" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-pg-13">PG-13</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Inception">Inception</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2010</span>
+                                                    <span class="genre-tag">Sci-Fi</span>
+                                <span class="game-card-reviews" title="40 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 40                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-2.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/movie_6ae94cbc089b3.jpg" alt="The Dark Knight" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-pg-13">PG-13</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="The Dark Knight">The Dark Knight</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2008</span>
+                                                    <span class="genre-tag">Action</span>
+                                <span class="game-card-reviews" title="40 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 40                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-16.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/death_note.jpg" alt="Death Note" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-pg-13">PG-13</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Death Note">Death Note</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2006</span>
+                                                    <span class="genre-tag">Thriller</span>
+                                <span class="game-card-reviews" title="40 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 40                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-9.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/the_matrix.jpg" alt="The Matrix" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-pg-13">PG-13</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="The Matrix">The Matrix</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">1999</span>
+                                                    <span class="genre-tag">Sci-Fi</span>
+                                <span class="game-card-reviews" title="40 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 40                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-12.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/movie_6ae961d012b80.jpg" alt="Titanic" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-pg-13">PG-13</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Titanic">Titanic</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">1997</span>
+                                                    <span class="genre-tag">Romance</span>
+                                <span class="game-card-reviews" title="40 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 40                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-8.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/pulp_fiction.jpg" alt="Pulp Fiction" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-r">R</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Pulp Fiction">Pulp Fiction</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">1994</span>
+                                                    <span class="genre-tag">Crime</span>
+                                <span class="game-card-reviews" title="40 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 40                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-10.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/forrest_gump.jpg" alt="Forrest Gump" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-pg-13">PG-13</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Forrest Gump">Forrest Gump</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">1994</span>
+                                                    <span class="genre-tag">Drama</span>
+                                <span class="game-card-reviews" title="40 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 40                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-14.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/movie_6ae9607eb8bc8.jpg" alt="The Lion King" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-g">G</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="The Lion King">The Lion King</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">1994</span>
+                                                    <span class="genre-tag">Animation</span>
+                                <span class="game-card-reviews" title="40 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 40                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-13.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/movie_6ae9620557343.jpg" alt="Jurassic Park" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-pg-13">PG-13</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Jurassic Park">Jurassic Park</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">1993</span>
+                                                    <span class="genre-tag">Adventure</span>
+                                <span class="game-card-reviews" title="40 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 40                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-11.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/movie_6ae963ef95e96.jpg" alt="The Silence of the Lambs" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-pg-13">PG-13</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="The Silence of the Lambs">The Silence of the Lambs</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">1991</span>
+                                                    <span class="genre-tag">Thriller</span>
+                                <span class="game-card-reviews" title="40 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 40                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-4.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/movie_6ae94aa792cca.jpg" alt="The Godfather" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-r">R</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="The Godfather">The Godfather</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">1972</span>
+                                                    <span class="genre-tag">Drama</span>
+                                <span class="game-card-reviews" title="40 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 40                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-34.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_mantis.png" alt="Mantis" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-18-">18+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Mantis">Mantis</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2025</span>
+                                                    <span class="genre-tag">Action</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-48.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/tv_crash_landing_on_you.jpg" alt="Crash Landing on You" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-tv-14">TV-14</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Crash Landing on You">Crash Landing on You</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2019</span>
+                                                    <span class="genre-tag">Romance</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-49.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/tv_game_of_thrones.jpg" alt="Game of Thrones" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-tv-ma">TV-MA</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4.2                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Game of Thrones">Game of Thrones</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2011</span>
+                                                    <span class="genre-tag">Adventure</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-23.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_salmokji.jpg" alt="Salmokji: Whispering Water" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-15-">15+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Salmokji: Whispering Water">Salmokji: Whispering Water</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2026</span>
+                                                    <span class="genre-tag">Horror</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-27.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_dark_nuns.png" alt="Dark Nuns" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-15-">15+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Dark Nuns">Dark Nuns</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2025</span>
+                                                    <span class="genre-tag">Horror</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-50.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/tv_all_of_us_are_dead.jpg" alt="All of Us Are Dead" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-tv-ma">TV-MA</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 4                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="All of Us Are Dead">All of Us Are Dead</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2022</span>
+                                                    <span class="genre-tag">Horror</span>
+                                <span class="game-card-reviews" title="4 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 4                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-32.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_great_flood.jpg" alt="The Great Flood" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-15-">15+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 3.8                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="The Great Flood">The Great Flood</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2025</span>
+                                                    <span class="genre-tag">Sci-Fi</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-31.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_wall_to_wall.jpg" alt="Wall to Wall" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-15-">15+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 3.8                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Wall to Wall">Wall to Wall</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2025</span>
+                                                    <span class="genre-tag">Thriller</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-30.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_holy_night.jpg" alt="Holy Night: Demon Hunters" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-15-">15+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 3.8                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Holy Night: Demon Hunters">Holy Night: Demon Hunters</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2025</span>
+                                                    <span class="genre-tag">Action</span>
+                                <span class="game-card-reviews" title="5 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 5                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                                    <article class="game-card">
+    <a href="movie-28.html" class="game-card-link">
+        <div class="game-card-cover">
+            <img src="uploads/kr_hitman_2.jpg" alt="Hitman 2" loading="lazy" onerror="this.onerror=null;this.src='assets/img/placeholder.svg';">
+                        <span class="game-rating-badge game-age-badge featured-age-15-">15+</span>
+            <span class="game-card-score-pill" aria-hidden="true">
+                                    <i class="fa-solid fa-star"></i> 3.8                            </span>
+            <span class="game-card-overlay">
+                <span class="game-card-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                <span class="game-card-view">View Details &rarr;</span>
+            </span>
+        </div>
+        <div class="game-card-info">
+            <h3 class="game-card-title" title="Hitman 2">Hitman 2</h3>
+            <div class="game-card-meta">
+                                    <span class="game-card-year">2025</span>
+                                                    <span class="genre-tag">Comedy</span>
+                                <span class="game-card-reviews" title="4 community reviews">
+                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i> 4                </span>
+            </div>
+        </div>
+    </a>
+</article>
+                            </div>
+        
+            </div>
+</section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">
+                    <span class="logo-icon" aria-hidden="true"><i class="fas fa-film"></i></span>
+                    <span class="logo-text">Movie<em>Review</em></span>
+                </a>
+                <p class="footer-desc">Discover movies, explore ratings, and read reviews from movie lovers around the world.</p>
+            </div>
+            <div class="footer-col">
+                <h2 class="footer-col-title">Explore</h2>
+                <a href="index.html">Home</a>
+                <a href="discover.html">Discover</a>
+                <a href="movies.html">Movies</a>
+                <a href="discover.html#browse-genres">Genres</a>
+            </div>
+            <div class="footer-col">
+                <h2 class="footer-col-title">Community</h2>
+                <a href="contact.html">Contact</a>
+                <a href="contact.html">Support</a>
+                <a href="contact.html">Feedback</a>
+            </div>
+            <div class="footer-col">
+                <h2 class="footer-col-title">Popular</h2>
+                <a href="movies.html?sort=rating">Top Rated</a>
+                <a href="movies.html?sort=mostReviewed">Most Reviewed</a>
+                <a href="movies.html?sort=recent">New Releases</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container footer-bottom-row">
+                <p>&copy; <span id="footerYear">2026</span> MovieReview. All rights reserved.</p>
+                <button type="button" class="footer-cookie-link" id="openCookieSettingsBtn">
+                    <i class="fas fa-cookie-bite" aria-hidden="true"></i> Cookie Settings
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    
+    <!-- Cookie Consent Banner -->
+    <div class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookie consent"            data-cookie-has-consent="0"
+           data-cookie-pref="0"
+           data-cookie-analytics="0">
+        <div class="cookie-banner-inner">
+            <div class="cookie-banner-text">
+                <h2><i class="fas fa-cookie-bite" aria-hidden="true"></i> We use cookies</h2>
+                <p>MovieReview uses essential cookies for login security and optional cookies to remember your display preferences and recently viewed movies.</p>
+            </div>
+            <div class="cookie-banner-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="cookieCustomizeBtn">Customize</button>
+                <button type="button" class="btn btn-dark btn-sm" id="cookieRejectBtn">Reject Non-Essential</button>
+                <button type="button" class="btn btn-primary btn-sm" id="cookieAcceptBtn">Accept All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cookie Preferences Modal -->
+    <div class="cookie-modal-backdrop" id="cookieModal" role="dialog" aria-modal="true" aria-labelledby="cookieModalTitle" hidden>
+        <div class="cookie-modal">
+            <div class="cookie-modal-head">
+                <h2 id="cookieModalTitle"><i class="fas fa-shield-halved" aria-hidden="true"></i> Cookie Preferences</h2>
+                <button type="button" class="cookie-modal-close" id="cookieModalClose" aria-label="Close cookie preferences">&times;</button>
+            </div>
+            <p class="cookie-modal-intro">Manage which cookies MovieReview may store on your browser. Your choice is saved for 180 days and recorded in our consent log.</p>
+
+            <div class="cookie-category">
+                <div class="cookie-category-info">
+                    <strong>Essential Cookies <span class="cookie-badge-req">Always Active</span></strong>
+                    <p>Required for sign-in sessions (<code>PHPSESSID</code>), security tokens, and saving your cookie choice.</p>
+                </div>
+                <label class="cookie-switch is-locked" aria-label="Essential cookies always active">
+                    <input type="checkbox" checked disabled>
+                    <span class="cookie-slider"></span>
+                </label>
+            </div>
+
+            <div class="cookie-category">
+                <div class="cookie-category-info">
+                    <strong>Preference Cookies</strong>
+                    <p>Remembers your preferred catalog layout (<code>Grid</code> / <code>List</code>) and sort order on the Movies page.</p>
+                </div>
+                <label class="cookie-switch" for="cookiePrefToggle">
+                    <input type="checkbox" id="cookiePrefToggle" >
+                    <span class="cookie-slider"></span>
+                </label>
+            </div>
+
+            <div class="cookie-category">
+                <div class="cookie-category-info">
+                    <strong>Analytics &amp; History Cookies</strong>
+                    <p>Remembers up to 5 recently viewed movies on your browser so you can pick up where you left off.</p>
+                </div>
+                <label class="cookie-switch" for="cookieAnalyticsToggle">
+                    <input type="checkbox" id="cookieAnalyticsToggle" >
+                    <span class="cookie-slider"></span>
+                </label>
+            </div>
+
+            <div class="cookie-modal-actions">
+                <button type="button" class="btn btn-dark btn-sm" id="cookieModalRejectBtn">Reject Non-Essential</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="cookieModalSaveBtn">Save Preferences</button>
+                <button type="button" class="btn btn-primary btn-sm" id="cookieModalAcceptBtn">Accept All</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/main.js?v=1797258501"></script>
+<script>window.MR_STATIC_MOVIES = [{"id":37,"title":"Breaking Bad","tagline":"A mild-mannered chemistry teacher turns crystal empire mastermind.","genres":["Crime"],"platforms":["TV-MA"],"media_type":"tv","release_date":"Jan 20, 2008","rating":4.9,"review_count":7},{"id":17,"title":"The King's Warden","tagline":"Even in exile, loyalty binds a deposed monarch and his keeper.","genres":["Drama"],"platforms":["12+"],"media_type":"movie","release_date":"Feb 04, 2026","rating":4.8,"review_count":6},{"id":38,"title":"Attack on Titan","tagline":"Behind three towering walls, humanity confronts monstrous truth.","genres":["Action"],"platforms":["TV-MA"],"media_type":"tv","release_date":"Apr 07, 2013","rating":4.8,"review_count":6},{"id":39,"title":"Better Call Saul","tagline":"Before Heisenberg, Jimmy McGill learned how far compromises stretch.","genres":["Crime"],"platforms":["TV-MA"],"media_type":"tv","release_date":"Feb 08, 2015","rating":4.8,"review_count":5},{"id":40,"title":"Arcane","tagline":"Two sisters stand on opposite sides of a war between Piltover and Zaun.","genres":["Animation"],"platforms":["TV-14"],"media_type":"tv","release_date":"Nov 06, 2021","rating":4.8,"review_count":4},{"id":24,"title":"No Other Choice","tagline":"Desperation sharpens the sharpest dark satire of the decade.","genres":["Thriller"],"platforms":["15+"],"media_type":"movie","release_date":"Sep 24, 2025","rating":4.7,"review_count":6},{"id":41,"title":"Squid Game","tagline":"456 desperate players risk everything for childhood games.","genres":["Thriller"],"platforms":["TV-MA"],"media_type":"tv","release_date":"Sep 17, 2021","rating":4.6,"review_count":7},{"id":21,"title":"Hope","tagline":"Something beyond human comprehension has arrived at Hopo Port.","genres":["Sci-Fi"],"platforms":["15+"],"media_type":"movie","release_date":"Jul 15, 2026","rating":4.6,"review_count":5},{"id":36,"title":"The Match","tagline":"Master and disciple meet across the 19x19 Go board for supremacy.","genres":["Drama"],"platforms":["12+"],"media_type":"movie","release_date":"Mar 26, 2025","rating":4.6,"review_count":5},{"id":43,"title":"Moving","tagline":"Superpowered parents fight to protect their children from cold-war ghosts.","genres":["Action"],"platforms":["TV-MA"],"media_type":"tv","release_date":"Aug 09, 2023","rating":4.6,"review_count":5},{"id":42,"title":"Weak Hero: Class 1","tagline":"Brilliance, physics, and silent fury shatter brutal school hierarchies.","genres":["Action"],"platforms":["TV-MA"],"media_type":"tv","release_date":"Nov 18, 2022","rating":4.6,"review_count":5},{"id":18,"title":"HUMINT","tagline":"Trust is the deadliest currency at the northern border.","genres":["Action"],"platforms":["15+"],"media_type":"movie","release_date":"Feb 11, 2026","rating":4.5,"review_count":6},{"id":33,"title":"Lost in Starlight","tagline":"Between Earth and Mars, distance measures love in light-minutes.","genres":["Animation"],"platforms":["12+"],"media_type":"movie","release_date":"May 30, 2025","rating":4.5,"review_count":6},{"id":26,"title":"My Daughter Is a Zombie","tagline":"Parenting is hard enough—especially when your teen bites.","genres":["Comedy"],"platforms":["12+"],"media_type":"movie","release_date":"Jul 30, 2025","rating":4.5,"review_count":4},{"id":44,"title":"The Glory","tagline":"Years after brutal school abuse, every move on the Go board closes in.","genres":["Drama"],"platforms":["TV-MA"],"media_type":"tv","release_date":"Dec 30, 2022","rating":4.5,"review_count":4},{"id":45,"title":"Dark","tagline":"The question is not where the missing child went, but when.","genres":["Sci-Fi"],"platforms":["TV-MA"],"media_type":"tv","release_date":"Dec 01, 2017","rating":4.5,"review_count":4},{"id":22,"title":"Colony","tagline":"Quarantine protocols cannot contain what keeps evolving.","genres":["Horror"],"platforms":["15+"],"media_type":"movie","release_date":"May 21, 2026","rating":4.4,"review_count":5},{"id":19,"title":"Project Y","tagline":"Two outcasts. Eight billion won. One reckless night in Seoul.","genres":["Crime"],"platforms":["15+"],"media_type":"movie","release_date":"Jan 21, 2026","rating":4.4,"review_count":5},{"id":29,"title":"Omniscient Reader: The Prophecy","tagline":"He alone read the final chapter—now he must rewrite the end.","genres":["Adventure"],"platforms":["15+"],"media_type":"movie","release_date":"Jul 23, 2025","rating":4.4,"review_count":5},{"id":47,"title":"The Last of Us","tagline":"In fungal ruin across America, survival demands carrying hope.","genres":["Drama"],"platforms":["TV-MA"],"media_type":"tv","release_date":"Jan 15, 2023","rating":4.4,"review_count":5},{"id":46,"title":"Stranger Things","tagline":"Hawkins lights flicker whenever the Upside Down bleeds into the 1980s.","genres":["Sci-Fi"],"platforms":["TV-14"],"media_type":"tv","release_date":"Jul 15, 2016","rating":4.4,"review_count":5},{"id":25,"title":"Yadang: The Snitch","tagline":"Prosecutors hunt headlines. Informants sell the truth.","genres":["Crime"],"platforms":["18+"],"media_type":"movie","release_date":"Apr 16, 2025","rating":4.3,"review_count":6},{"id":20,"title":"Pavane","tagline":"Even in the shadows of a crowded city, gentle hearts find light.","genres":["Romance"],"platforms":["12+"],"media_type":"movie","release_date":"Feb 20, 2026","rating":4.3,"review_count":4},{"id":35,"title":"Secret: Untold Melody","tagline":"One timeless piano piece bridges two hearts separated by time.","genres":["Romance"],"platforms":["12+"],"media_type":"movie","release_date":"Jan 28, 2025","rating":4.3,"review_count":4},{"id":54,"title":"Demon Slayer: Infinity Castle","tagline":"Enter the infinite fortress. The final battle begins.","genres":["Action","Adventure","Animation"],"platforms":["PG-13"],"media_type":"movie","release_date":"Oct 16, 2024","rating":4.2,"review_count":40},{"id":5,"title":"Parasite","tagline":"Act like you own the place.","genres":["Drama"],"platforms":["R"],"media_type":"movie","release_date":"May 30, 2019","rating":4.2,"review_count":40},{"id":15,"title":"Train to Busan","tagline":"A deadly outbreak turns a speeding train into a fight for survival.","genres":["Horror"],"platforms":["TV-MA"],"media_type":"movie","release_date":"Aug 26, 2016","rating":4.2,"review_count":40},{"id":3,"title":"Interstellar","tagline":"Mankind was born on Earth. It was never meant to die here.","genres":["Sci-Fi"],"platforms":["PG-13"],"media_type":"movie","release_date":"Nov 7, 2014","rating":4.2,"review_count":40},{"id":1,"title":"Inception","tagline":"Your mind is the scene of the crime.","genres":["Sci-Fi"],"platforms":["PG-13"],"media_type":"movie","release_date":"Jul 16, 2010","rating":4.2,"review_count":40},{"id":2,"title":"The Dark Knight","tagline":"Why so serious?","genres":["Action"],"platforms":["PG-13"],"media_type":"movie","release_date":"Jul 18, 2008","rating":4.2,"review_count":40},{"id":16,"title":"Death Note","tagline":"A genius finds a notebook that kills anyone in its name.","genres":["Thriller"],"platforms":["PG-13"],"media_type":"tv","release_date":"Jun 25, 2006","rating":4.2,"review_count":40},{"id":9,"title":"The Matrix","tagline":"Free your mind.","genres":["Sci-Fi"],"platforms":["PG-13"],"media_type":"movie","release_date":"Mar 31, 1999","rating":4.2,"review_count":40},{"id":12,"title":"Titanic","tagline":"I'm the king of the world!","genres":["Romance"],"platforms":["PG-13"],"media_type":"movie","release_date":"Dec 19, 1997","rating":4.2,"review_count":40},{"id":8,"title":"Pulp Fiction","tagline":"You won't know the facts until you're in too deep.","genres":["Crime"],"platforms":["R"],"media_type":"movie","release_date":"Oct 14, 1994","rating":4.2,"review_count":40},{"id":10,"title":"Forrest Gump","tagline":"Life is like a box of chocolates.","genres":["Drama"],"platforms":["PG-13"],"media_type":"movie","release_date":"Jul 6, 1994","rating":4.2,"review_count":40},{"id":14,"title":"The Lion King","tagline":"The circle of life.","genres":["Animation"],"platforms":["G"],"media_type":"movie","release_date":"Jun 15, 1994","rating":4.2,"review_count":40},{"id":13,"title":"Jurassic Park","tagline":"Life finds a way.","genres":["Adventure"],"platforms":["PG-13"],"media_type":"movie","release_date":"Jun 11, 1993","rating":4.2,"review_count":40},{"id":11,"title":"The Silence of the Lambs","tagline":"To enter the mind of a killer, she must challenge the mind of a madman.","genres":["Thriller"],"platforms":["PG-13"],"media_type":"movie","release_date":"Feb 14, 1991","rating":4.2,"review_count":40},{"id":4,"title":"The Godfather","tagline":"An offer you can't refuse.","genres":["Drama"],"platforms":["R"],"media_type":"movie","release_date":"Mar 24, 1972","rating":4.2,"review_count":40},{"id":34,"title":"Mantis","tagline":"When the syndicate's rules collapse, every assassin wants the throne.","genres":["Action"],"platforms":["18+"],"media_type":"movie","release_date":"Sep 26, 2025","rating":4.2,"review_count":5},{"id":48,"title":"Crash Landing on You","tagline":"A freak paragliding storm sweeps an heiress across the DMZ.","genres":["Romance"],"platforms":["TV-14"],"media_type":"tv","release_date":"Dec 14, 2019","rating":4.2,"review_count":5},{"id":49,"title":"Game of Thrones","tagline":"Nine noble houses bleed for the Iron Throne while winter awakens.","genres":["Adventure"],"platforms":["TV-MA"],"media_type":"tv","release_date":"Apr 17, 2011","rating":4.2,"review_count":5},{"id":23,"title":"Salmokji: Whispering Water","tagline":"Never step near the reservoir when the fog stops moving.","genres":["Horror"],"platforms":["15+"],"media_type":"movie","release_date":"Apr 08, 2026","rating":4,"review_count":5},{"id":27,"title":"Dark Nuns","tagline":"When ordained rituals are forbidden, faith breaks every rule.","genres":["Horror"],"platforms":["15+"],"media_type":"movie","release_date":"Jan 24, 2025","rating":4,"review_count":5},{"id":50,"title":"All of Us Are Dead","tagline":"Trapped inside Hyosan High, classmates fight a sudden zombie outbreak.","genres":["Horror"],"platforms":["TV-MA"],"media_type":"tv","release_date":"Jan 28, 2022","rating":4,"review_count":4},{"id":32,"title":"The Great Flood","tagline":"As water claims every floor, humanity's last hope climbs higher.","genres":["Sci-Fi"],"platforms":["15+"],"media_type":"movie","release_date":"Dec 19, 2025","rating":3.8,"review_count":5},{"id":31,"title":"Wall to Wall","tagline":"His dream apartment came with sleepless whispers overhead.","genres":["Thriller"],"platforms":["15+"],"media_type":"movie","release_date":"Jul 18, 2025","rating":3.8,"review_count":5},{"id":30,"title":"Holy Night: Demon Hunters","tagline":"Evil fears steel, silver, and Ma Dong-seok's bare fists.","genres":["Action"],"platforms":["15+"],"media_type":"movie","release_date":"Apr 30, 2025","rating":3.8,"review_count":5},{"id":28,"title":"Hitman 2","tagline":"His sequel webtoon became a hit—and a terrorist blueprint.","genres":["Comedy"],"platforms":["15+"],"media_type":"movie","release_date":"Jan 22, 2025","rating":3.8,"review_count":4}];</script>
+<script src="assets/js/static-demo.js"></script>
+</body>
+</html>

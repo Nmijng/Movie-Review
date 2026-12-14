@@ -8,6 +8,9 @@
 [![MySQL](https://img.shields.io/badge/MySQL-MariaDB%20(3NF)-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
 [![PDO](https://img.shields.io/badge/Database-PDO%20Prepared%20Statements-005571?style=for-the-badge)](#database-schema)
 [![XAMPP](https://img.shields.io/badge/Environment-XAMPP%20Compatible-FB7A24?style=for-the-badge&logo=xampp&logoColor=white)](https://www.apachefriends.org/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-E11D48?style=for-the-badge&logo=githubpages&logoColor=white)](https://nmijng.github.io/Movie-Review/)
+
+🌐 **[Open Live Interactive Preview (GitHub Pages)](https://nmijng.github.io/Movie-Review/)** *(Static frontend preview of UI, movie catalog, cast profiles & community reviews)*
 
 *A full-stack PHP & MySQL movie review, discovery, and community moderation platform with hybrid AI/rule-based content triage, zero-dependency SMTP mailing, and a normalized 3NF relational database.*
 
