@@ -12,6 +12,8 @@
 
 🌐 **[Open Live Interactive Preview (GitHub Pages)](https://nmijng.github.io/Movie-Review/)** *(Static frontend preview of UI, movie catalog, cast profiles & community reviews)*
 
+> **Demo login:** GitHub Pages cannot execute PHP/MySQL. Use `admin` / `admin123` or `player` / `player123`, or register a temporary account that is stored only in the browser.
+
 *A full-stack PHP & MySQL movie review, discovery, and community moderation platform with hybrid AI/rule-based content triage, zero-dependency SMTP mailing, and a normalized 3NF relational database.*
 
 </div>
